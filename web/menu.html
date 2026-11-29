@@ -774,14 +774,15 @@ h1{font-family:'Manrope',sans-serif;margin:0;font-size:26px;font-weight:800;line
 .mm-row small{color:var(--ink-soft);font-size:12.5px}.mm-row small.r{text-align:right;white-space:nowrap}
 .mm-prog{grid-column:1/-1;height:8px;background:#3a3a3b;border-radius:4px;position:relative;margin-top:2px}
 .mm-prog b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}
-.mm-prog u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.mm-prog u{pointer-events:none;position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px #1d1e1b}
+.mm-pl{font-size:12px;color:var(--ink-soft);margin:2px 0 4px;display:flex;gap:12px;flex-wrap:wrap}.mm-pl i{display:inline-block;vertical-align:middle;margin-right:5px}
 .mm-pp{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
 .mm-pp:first-child{border-top:0}
 .mm-av{width:30px;height:30px;border-radius:50%;background:#3a3a3b;display:grid;place-items:center;font-family:'Manrope',sans-serif;font-weight:800;font-size:12px}
 .mm-pp small{color:var(--ink-soft);font-size:12.5px}
 .mm-tl{grid-column:2;position:relative;height:14px;background:#303031;border-radius:7px}
 .mm-tl i{position:absolute;top:2px;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-left:-5px;cursor:pointer}
-.mm-tl u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.mm-tl u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);pointer-events:none}
 .mm-ax{grid-column:2;display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft)}
 .mm-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .mm-chip{flex-shrink:0;border:1.5px solid var(--line);background:#303031;color:var(--ink);border-radius:12px;padding:6px 10px;text-align:left;cursor:pointer;font:600 12px system-ui,sans-serif}
@@ -2078,10 +2079,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       s += '<div class="mm-tabs" id="mmSolo"><button data-mms="todas" class="' + (MM.solo === "todas" ? "on" : "") + '">Todas</button>' + F.map(function(f){ return '<button data-mms="' + psEsc(f.k) + '" class="' + (MM.solo === f.k ? "on" : "") + '">' + psEsc(mmCorto(f.n)) + "</button>"; }).join("") + "</div>"
         + '<div class="mm-big"><span class="n">' + mmPlata(t) + "</span><small>" + mmPct(t, a) + " · a esta hora el promedio es " + mmPlata(a) + "</small></div>" + mmCurva(fs, 360, 150, false)
         + '<div class="mm-leg"><span><i style="background:#ffd100"></i>hoy</span><span><i style="background:repeating-linear-gradient(90deg,#8a847e 0 4px,transparent 4px 8px)"></i>promedio</span>' + (dia ? "<span>un día promedio cierra en " + mmPlata(dia) + "</span>" : "") + "</div>"
+        // 28/11 (Lucas: «no entiendo qué son las barritas blancas»): la marca es lo que ese lugar vende en promedio hasta esta hora; se explica y sin promedio no se dibuja
+        + '<div class="mm-pl"><span><i style="width:14px;height:6px;border-radius:3px;background:var(--accent)"></i>vendido hoy</span><span><i style="width:3px;height:12px;border-radius:2px;background:var(--ink)"></i>lo que se vende en promedio hasta esta hora</span></div>'
         + '<div>'
         + F.map(function(f){ const th = mmTot(f.hoy), av = mmHasta(f.avg, h), mx = Math.max(th, av) * 1.25 || 1, u = f.cob.length ? f.cob[f.cob.length - 1][0] : "";
             return '<button class="mm-row" data-mmf="' + psEsc(f.k) + '"><b>' + psEsc(f.n) + '</b><span class="m">' + mmPlata(th) + "</span><small>" + psEsc(f.vend || "sin vendedora") + (f.desde ? " · " + psEsc(f.desde) + " a " + psEsc(f.hasta) : "") + " · " + (f.cob.length ? f.cob.length + " cobro" + (f.cob.length === 1 ? "" : "s") + " · último " + psEsc(u) : "sin cobros cargados") + '</small><small class="r">' + (th ? mmPct(th, av) : '<span class="mm-sp">sin cobros</span>') + " ›</small>"
-              + '<span class="mm-prog"><b style="width:' + (th / mx * 100) + '%"></b><u style="left:' + (av / mx * 100) + '%"></u></span></button>'; }).join("") + "</div>";
+              + '<span class="mm-prog"><b style="width:' + (th / mx * 100) + '%"></b>' + (av > 0 ? '<u style="left:' + (av / mx * 100) + '%" title="promedio a esta hora: ' + mmPlata(av) + '"></u>' : '') + '</span></button>'; }).join("") + "</div>";
       // vendedoras: cada cobro es un punto en el día
       const pos = function(hm){ const p = String(hm).split(":"); return Math.max(0, Math.min(100, ((+p[0] + (+p[1] || 0) / 60) - 8) / 12 * 100)); };
       s += '<div class="mm-st" style="margin-top:6px">Vendedoras <em>cada punto es un cobro · la línea es ahora</em></div><div>'
@@ -2131,7 +2134,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     box.innerHTML = '<div class="mm-sec"><div class="mm-st">Hasta ahora <em>' + psEsc(f.vend || "") + (f.desde ? " · " + psEsc(f.desde) + " a " + psEsc(f.hasta) : "") + "</em></div>"
       + '<div class="mm-big"><span class="n">' + mmPlata(th) + "</span><small>" + (th ? mmPct(th, av) : '<span class="mm-sp">sin cobros</span>') + " · promedio a esta hora " + mmPlata(av) + "</small></div>"
       + '<div class="mm-g2"><div class="mm-in"><div class="mm-k">Cobros</div><div class="mm-v">' + f.cob.length + "</div><small>" + (f.cob.length ? "último " + psEsc(f.cob[f.cob.length - 1][0]) + " · " + mmHace(f.cob[f.cob.length - 1][0]) : "sin cobros cargados") + '</small></div><div class="mm-in"><div class="mm-k">Ticket promedio</div><div class="mm-v">' + (f.cob.length ? mmPlata(th / f.cob.length) : "—") + "</div><small>" + (f.dia ? "un día promedio: " + mmPlata(f.dia) : "todavía sin promedio") + "</small></div></div>"
-      + mmCurva([f], 360, 140, false) + '<div class="mm-leg"><span><i style="background:#ffd100"></i>hoy</span><span><i style="background:repeating-linear-gradient(90deg,#8a847e 0 4px,transparent 4px 8px)"></i>promedio (' + (f.nProm || 0) + " ferias)</span></div></div>"
+      + mmCurva([f], 360, 140, false) + '<div class="mm-leg"><span><i style="background:#ffd100"></i>hoy</span><span><i style="background:repeating-linear-gradient(90deg,#8a847e 0 4px,transparent 4px 8px)"></i>promedio (' + (f.nProm || 0) + " ferias" + (f.promDe ? " de " + f.promDe + " de otros lugares" : "") + ")</span></div></div>"
       + '<div class="mm-sec"><div class="mm-st">Hora por hora <em><span style="color:#ffd100">■</span> hoy · <span style="color:#8a847e">■</span> promedio</em></div>' + mmBarras(f) + '</div>'
       + (L.length ? '<div class="mm-sec"><div class="mm-st">Cómo cobraron</div>' + mmDonut(L) + '</div><div class="mm-sec"><div class="mm-st">Cobros de hoy</div><div>' + f.cob.slice().reverse().map(function(c){ return '<div class="mm-vt" style="cursor:default"><span class="h">' + psEsc(c[0] || "—") + "</span><span>" + psEsc(c[2] || "") + '</span><span class="m">' + mmPlata(c[1]) + "</span></div>"; }).join("") + "</div>"
           + (f.ini ? '<small class="m">Caja inicial: ' + mmPlata(f.ini) + " (no cuenta como venta)</small>" : "") + "</div>"

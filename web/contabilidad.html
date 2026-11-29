@@ -2102,8 +2102,12 @@ const V={},PEND={},TV={};
 function dat(fn){const a=[].slice.call(arguments,1),k=[fn].concat(a).join("|");
   const hay=Object.prototype.hasOwnProperty.call(V,k);
   if((!hay||(V[k]!==null&&Date.now()-TV[k]>180000))&&!PEND[k]){PEND[k]=1;
-    run.apply(null,[fn].concat(a)).then(r=>{delete PEND[k];if(r&&r.status==="denegado"){ir("noauth");return;}V[k]=(r&&r.status==="ok")?r:null;TV[k]=Date.now();repintar();});}
+    // 28/11 (Lucas 23:35: «no me lo mostraba»): de a 2 pedidos por vez. Al abrir salían 8–10 cuentas pesadas juntas (IVA, facturas, impuestos…),
+    // la base las hacía todas a la vez en la misma máquina y varias se cortaban por tiempo. En fila, cada una llega en 1–4 s.
+    DQ.push(()=>run.apply(null,[fn].concat(a)).then(r=>{delete PEND[k];if(r&&r.status==="denegado"){ir("noauth");return;}V[k]=(r&&r.status==="ok")?r:null;TV[k]=Date.now();repintar();}));dSig();}
   return hay?V[k]:undefined;}
+const DQ=[];let DQN=0;
+function dSig(){while(DQN<2&&DQ.length){DQN++;const f=DQ.shift();let ok=false;const fin=()=>{if(ok)return;ok=true;DQN--;dSig();};Promise.resolve().then(f).then(fin,fin);setTimeout(fin,40000);}}
 function olvidar(re){Object.keys(V).forEach(k=>{if(re.test(k)){delete V[k];delete TV[k];}});}
 function reintentar(){Object.keys(V).forEach(k=>{if(V[k]===null){delete V[k];delete TV[k];}});repintar();}
 function repintar(){clearTimeout(repintar.h);repintar.h=setTimeout(()=>{(PINT[CUR]||(()=>{}))();},30);}

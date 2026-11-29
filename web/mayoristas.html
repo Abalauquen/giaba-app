@@ -821,6 +821,13 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 .v3-stats2 .st.tap{border:2px solid transparent;text-align:left;color:var(--ink);font-family:inherit;cursor:pointer}
 .v3-stats2 .st.tap.on{border-color:var(--accent)}
 .v3-stats2 .st small{font-size:13px;color:var(--ink-soft);font-weight:600}
+.cm-w{background:var(--warn-bg,#fff4e0);color:var(--warn-ink,#7a4b00);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}
+.grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.cm-j .o{font-size:13px;padding-left:2px;padding-right:2px}
+.cm-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.cm-chip button{border:1px solid var(--line,#ddd);background:transparent;border-radius:999px;padding:4px 10px;font-size:12px;color:inherit}
+.cm-opc[hidden]{display:none}.cm-opc{display:flex;flex-wrap:wrap;gap:6px}.cm-opc button{border:1px solid var(--line,#ddd);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;color:inherit}
+.cm-opc button.on{background:var(--ink,#1d1e1b);color:var(--bg,#fff);border-color:transparent}
 </style>
 <!-- GIABA v3 · estilo común de TODAS las pantallas (aprobado 22/10). Se incluye en cada Index*.html; cambiar acá cambia toda la app. -->
 <script>
@@ -1461,8 +1468,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <span class="label">Dirección de entrega</span>
   <input class="inp" id="cnDir" placeholder="Calle y número, localidad">
   <input class="inp" id="cnNotaEnt" placeholder="Entre calles, timbre, horario (opcional)">
-  <span class="label">Provincia · define la jurisdicción de la factura</span>
+  <span class="label">Provincia del cliente (la real)</span>
   <select class="inp" id="cnProv"></select>
+  <div class="cm-w" id="cnProvW" hidden></div>
+  <span class="label">Jurisdicción para Convenio</span>
+  <div class="grid g5 cm-j" id="cnJur"></div>
+  <div class="hint" id="cnJurH"></div>
   <div class="grid">
     <div><span class="label">Localidad</span><input class="inp" id="cnLoc"></div>
     <div><span class="label">Código postal</span><input class="inp" id="cnCp" inputmode="numeric"></div>
@@ -2197,7 +2208,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (!DATOS){ el("cliList").innerHTML = '<div class="empty">Cargando…</div>'; show("cli"); cargarDatos().then(pintarClientes); } else { pintarClientes(); show("cli"); }
   });
   function abrirEditarCliente(c){
-    CN = { id: c.id, iva: c.iva || "Cons. final", tipo: c.tipo || "Comercio", zona: c.zona || "CABA", prov: c.provincia || "", provManual: !!c.provincia, arca: c.arca || "", consultado: String(c.cuit || "").replace(/\D/g, "") };
+    CN = { id: c.id, iva: c.iva || "Cons. final", tipo: c.tipo || "Comercio", zona: c.zona || "CABA", prov: c.provincia || "", provManual: !!c.provincia, arca: c.arca || "", consultado: String(c.cuit || "").replace(/\D/g, ""), jurisConv: (c.cm && c.cm.manual === "cli") ? c.cm.juris : "" };
     el("cnNombre").value = c.nombre || ""; el("cnCuit").value = c.cuit || ""; el("cnTel").value = c.tel || ""; el("cnMail").value = c.email || ""; el("cnDir").value = c.direccion || ""; el("cnNotaEnt").value = c.notaEntrega || "";
     el("cnLoc").value = c.localidad || ""; el("cnCp").value = c.cp || ""; el("cnDomF").value = c.domFiscal || ""; el("cnArcaBox").hidden = true;
     el("cnTitulo").textContent = "Editar cliente"; el("cnOk").textContent = "Guardar cambios";
@@ -2245,23 +2256,41 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     CN = { iva: "Monotributo", tipo: "Comercio", zona: "CABA" };
     el("cnTitulo").textContent = "Cliente nuevo"; el("cnOk").textContent = CLI_MODO === "editar" ? "Guardar cliente" : "Guardar y armar pedido";
     el("cnNombre").value = el("cliBuscar").value.trim(); el("cnCuit").value = ""; el("cnTel").value = ""; el("cnMail").value = ""; el("cnDir").value = ""; el("cnNotaEnt").value = "";
-    el("cnLoc").value = ""; el("cnCp").value = ""; el("cnDomF").value = ""; el("cnArcaBox").hidden = true; CN.arca = ""; CN.consultado = ""; CN.prov = "";
+    el("cnLoc").value = ""; el("cnCp").value = ""; el("cnDomF").value = ""; el("cnArcaBox").hidden = true; CN.arca = ""; CN.consultado = ""; CN.prov = ""; CN.provManual = false; CN.jurisConv = "";
     pintarCN(); show("clinew");
   });
   function pintarCN(){
     opts(el("cnIva"), "o", ["Resp. Inscripto","Monotributo","Cons. final","Exento"], CN.iva, function(v){ CN.iva = v; pintarCN(); }, function(v){ return esc(v.replace("Resp. Inscripto","Resp. Inscr.")); });
     opts(el("cnTipo"), "o", ["Distribuidor","Comercio"], CN.tipo, function(v){ CN.tipo = v; pintarCN(); });
     opts(el("cnZona"), "o", ["CABA","Sur"], CN.zona, function(v){ CN.zona = v; if (!CN.provManual) CN.prov = ""; pintarCN(); });
-    const prov = CN.prov || (CN.zona === "Sur" ? "Chubut" : "CABA");
+    const provDir = cmProvTexto([el("cnDir").value, el("cnLoc").value, el("cnDomF").value].join(", "));
+    if (!CN.provManual && provDir) CN.prov = provDir;   // 28/11: la provincia sale de la dirección / ARCA, no de la zona (así quedaron mal Veggies y Koonek)
+    const prov = CN.prov || provDir || (CN.zona === "Sur" ? "Chubut" : "CABA");
     el("cnProv").innerHTML = PROVINCIAS.map(function(x){ return '<option'+(x===prov?' selected':'')+'>'+esc(x)+'</option>'; }).join("");
+    const w = el("cnProvW"); w.hidden = !(provDir && provDir !== prov);
+    if (!w.hidden) w.innerHTML = "⚠ La dirección dice <b>" + esc(provDir) + "</b> y la provincia es <b>" + esc(prov) + "</b>. Revisá cuál es la correcta.";
+    const auto = cmJuris(prov), jur = CN.jurisConv || auto;
+    el("cnJur").innerHTML = ['<div class="o'+(!CN.jurisConv?' on':'')+'" data-j="">Auto</div>'].concat(CM_OPC.map(function(j){ return '<div class="o'+(CN.jurisConv===j?' on':'')+'" data-j="'+j+'">'+esc(j)+'</div>'; })).join("");
+    Array.prototype.forEach.call(el("cnJur").querySelectorAll("[data-j]"), function(o){ o.addEventListener("click", function(){ CN.jurisConv = o.dataset.j; pintarCN(); }); });
+    el("cnJurH").innerHTML = CN.jurisConv ? "Puesta a mano: <b>" + esc(cmNombre(jur)) + "</b> (con la regla sería " + esc(cmNombre(auto)) + "). Tocá «Auto» para volver a la regla."
+      : "Con la regla: <b>" + esc(cmNombre(auto)) + "</b>" + (cmN(prov) !== cmN(cmNombre(auto)) ? " (" + esc(prov) + " no tiene alta)" : "") + ". Las facturas guardan la provincia real y esta.";
     const lista = (CN.tipo === "Distribuidor" ? "Distribuidor " : "Comercio ") + CN.zona;
     const fac = CN.iva === "Monotributo" ? "Factura C · vende Lucas · sin IVA" : (CN.iva === "Resp. Inscripto" ? "Factura A · Abalauquen · +IVA 21%" : "Factura B · Abalauquen · +IVA 21%");
     el("cnHint").innerHTML = "Lista <b>" + esc(lista) + "</b> · " + esc(fac) + ". Por defecto sale de <b>" + (CN.zona === "Sur" ? "Fábrica" : "CABA") + "</b> (se puede cambiar en el pedido).";
     el("cnOk").classList.toggle("off", !el("cnNombre").value.trim());
   }
   el("cnNombre").addEventListener("input", pintarCN);
+  ["cnDir","cnLoc","cnDomF"].forEach(function(k){ el(k).addEventListener("change", pintarCN); });
   const PROVINCIAS = ["CABA","Buenos Aires","Catamarca","Chaco","Chubut","Córdoba","Corrientes","Entre Ríos","Formosa","Jujuy","La Pampa","La Rioja","Mendoza","Misiones","Neuquén","Río Negro","Salta","San Juan","San Luis","Santa Cruz","Santa Fe","Santiago del Estero","Tierra del Fuego","Tucumán"];
-  el("cnProv").addEventListener("change", function(){ CN.prov = el("cnProv").value; CN.provManual = true; });
+  el("cnProv").addEventListener("change", function(){ CN.prov = el("cnProv").value; CN.provManual = true; pintarCN(); });
+  // 28/11 (Lucas): provincia real del cliente + jurisdicción para Convenio (sale sola con la regla, se puede cambiar)
+  // misma regla que el servidor (zConvenio.gs · cmJurisDeProv_): Santa Cruz, Tierra del Fuego y Río Negro → Chubut · el resto sin alta → CABA
+  const CM_OPC = ["CABA","PBA","Chubut","Neuquén"];
+  function cmN(t){ return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
+  function cmJuris(prov){ const p = cmN(prov); if (!p) return ""; if (/^(caba|capital|ciudad autonoma|c\.?a\.?b\.?a)/.test(p)) return "CABA"; if (/buenos aires|^pba$|^bs\.? ?as/.test(p)) return "PBA"; if (/chubut|santa cruz|tierra del fuego|rio negro/.test(p)) return "Chubut"; if (/neuquen/.test(p)) return "Neuquén"; return "CABA"; }
+  function cmProvTexto(t){ const n = cmN(t); if (!n) return ""; const L = [["capital federal","CABA"],["caba","CABA"],["c.a.b.a","CABA"],["ciudad autonoma","CABA"],["santa cruz","Santa Cruz"],["tierra del fuego","Tierra del Fuego"],["rio grande","Tierra del Fuego"],["ushuaia","Tierra del Fuego"],["el chalten","Santa Cruz"],["el calafate","Santa Cruz"],["rio gallegos","Santa Cruz"],["rio negro","Río Negro"],["bariloche","Río Negro"],["el bolson","Río Negro"],["neuquen","Neuquén"],["chubut","Chubut"],["cordoba","Córdoba"],["santa fe","Santa Fe"],["mendoza","Mendoza"],["buenos aires","Buenos Aires"]];
+    for (let i = 0; i < L.length; i++) if (n.indexOf(L[i][0]) !== -1) return L[i][1]; return ""; }
+  function cmNombre(j){ return j === "PBA" ? "Buenos Aires" : j; }
   // ---- buscar el CUIT en ARCA (vía TusFacturas) ----
   let buscandoCuit = false;
   function buscarCuit(){
@@ -2322,10 +2351,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (!CN.id && !CN.idNuevo) CN.idNuevo = "CLI-" + Date.now();
     run("guardarClienteVM", { id: CN.id || CN.idNuevo, nombre: el("cnNombre").value.trim(), cuit: el("cnCuit").value.trim(), tel: el("cnTel").value.trim(), email: el("cnMail").value.trim(), iva: CN.iva, tipo: CN.tipo, zona: CN.zona,
       direccion: el("cnDir").value.trim(), notaEntrega: el("cnNotaEnt").value.trim(),
-      provincia: el("cnProv").value, localidad: el("cnLoc").value.trim(), cp: el("cnCp").value.trim(), domFiscal: el("cnDomF").value.trim(), arca: CN.arca || "" }).then(function(r){
+      provincia: el("cnProv").value, localidad: el("cnLoc").value.trim(), cp: el("cnCp").value.trim(), domFiscal: el("cnDomF").value.trim(), arca: CN.arca || "", jurisConv: CN.jurisConv || "" }).then(function(r){
       guardandoCli = false; el("cnOk").textContent = CLI_MODO === "editar" ? "Guardar cambios" : "Guardar y armar pedido";
       if (!r || r.status !== "ok"){ toast((r && r.msg) || "No se pudo guardar", true); return; }
       CN.idNuevo = null;
+      if (r.cliente){ const pv = cmProvTexto([r.cliente.direccion, r.cliente.domFiscal, r.cliente.localidad].join(", ")) || r.cliente.provincia || "", au = cmJuris(pv); r.cliente.cm = { prov: pv, auto: au, juris: CN.jurisConv || au, manual: CN.jurisConv ? "cli" : "" }; }
       // 26/11: si la lista de clientes no había llegado (la base tardó), se trae y se sigue: nunca queda trabado sin avisar
       const seguir = function(){
         if (!DATOS){ toast("Cliente guardado ✓ · no pude traer la lista: volvé a abrir Mayoristas", true); return; }
@@ -3334,6 +3364,29 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       items: p.items.filter(function(i){ return i.sku; }).map(function(i){ return { nombre: i.nombre, sku: i.sku, cant: i.cant, precio: i.precio }; }) });
   });
   // ---- factura del pedido ----
+  // 28/11: jurisdicción de Convenio de ESTE pedido (sale del cliente; se puede cambiar solo para este pedido antes de facturar)
+  function cmPedInfo(p){
+    const cli = DATOS && DATOS.clientes.filter(function(c){ return c.id === p.clienteId; })[0];
+    const cm = (cli && cli.cm) || {}, ped = DATOS && DATOS.cmPed && DATOS.cmPed[p.id];
+    return { juris: ped || cm.juris || "", prov: cm.prov || (cli && cli.provincia) || "", manual: ped ? "ped" : (cm.manual || ""), auto: cm.juris || "" };
+  }
+  function cmPedHtml(p){
+    if (!DATOS) return "";
+    const i = cmPedInfo(p);
+    return '<div class="cm-chip" id="dfCm"><span>Convenio: <b>'+esc(i.juris ? cmNombre(i.juris) : "sin dato")+'</b>'+(i.prov && cmN(i.prov) !== cmN(cmNombre(i.juris)) ? ' · cliente en '+esc(i.prov) : '')+(i.manual === "ped" ? ' · <i>puesta para este pedido</i>' : (i.manual === "cli" ? ' · <i>la del cliente</i>' : ''))+'</span><button type="button" id="dfCmB">Cambiar</button></div>'
+      + '<div class="cm-opc" id="dfCmO" hidden>'+['<button type="button" data-j=""'+(i.manual !== "ped"?' class="on"':'')+'>Como el cliente</button>'].concat(CM_OPC.map(function(j){ return '<button type="button" data-j="'+j+'"'+(i.manual === "ped" && i.juris === j ? ' class="on"' : '')+'>'+esc(j)+'</button>'; })).join("")+'</div>';
+  }
+  function cmPedEventos(p){
+    const b = el("dfCmB"); if (!b) return;
+    b.addEventListener("click", function(){ el("dfCmO").hidden = !el("dfCmO").hidden; });
+    Array.prototype.forEach.call(el("dfCmO").querySelectorAll("[data-j]"), function(o){ o.addEventListener("click", function(){
+      const j = o.dataset.j; o.textContent = "…";
+      run("cmJurisSet", "ped", p.id, j).then(function(r){
+        if (!r || r.status !== "ok"){ toast((r && r.msg) || "No se pudo cambiar", true); pintarFactDet(p); return; }
+        DATOS.cmPed = r.ovr.ped || {}; toast(j ? "Convenio de este pedido: " + cmNombre(j) + " ✓" : "Vuelve a la del cliente ✓"); pintarFactDet(p);
+      });
+    }); });
+  }
   function pintarFactDet(p){
     const box = el("dtFact"), x = p.fact || {};
     box.classList.remove("fact-ok", "fact-bad", "fact-anul");
@@ -3347,6 +3400,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         + '<div class="r"><span>Número</span><b>'+esc(x.factura.numero)+'</b></div>'
         + (x.factura.cae ? '<div class="r"><span>CAE</span><b>'+esc(x.factura.cae)+'</b></div>' : '')
         + '<div class="r"><span>Mail</span><b style="font-family:inherit;font-size:13px">'+esc(x.factura.mail || "no se mandó")+'</b></div>'
+        + (x.factura.juris ? '<div class="r"><span>Convenio</span><b style="font-family:inherit;font-size:13px">'+esc(cmNombre(x.factura.juris))+(x.factura.provReal && cmN(x.factura.provReal) !== cmN(cmNombre(x.factura.juris)) ? ' · cliente en '+esc(x.factura.provReal) : '')+'</b></div>' : '')
         + (x.nc ? '<div class="r"><span>Nota de crédito</span><b>'+esc(x.nc.tipo.replace("NOTA DE CREDITO","NC")+" "+x.nc.numero)+'</b></div>' : '')
         + (anul && !x.nc && x.ncError ? '<span class="hint" style="color:var(--terra-ink)">'+esc(x.ncError.msg)+'</span>' : '')
         + '<div class="grid'+(x.nc?' g3':'')+'"><div class="o" id="dfPdf">'+(x.nc ? "PDF factura" : "Ver PDF")+'</div>'
@@ -3359,6 +3413,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       if (x.error) box.classList.add("fact-bad");
       h = '<div class="r"><span style="font-weight:700;color:'+(x.error?'var(--terra-ink)':'var(--ink-soft)')+'">'+(x.error ? "La factura falló" : "Sin facturar")+'</span><b style="font-family:inherit">'+esc(p.medio || "")+'</b></div>'
         + (x.error ? '<span class="hint">'+esc(x.error.msg)+'</span>' : '')
+        + cmPedHtml(p)
         + '<button class="btn" id="dfFact" style="height:46px;font-size:15px">'+(x.error ? "Reintentar factura" : "Facturar ahora")+'</button>'
         + '<button class="btn2" id="dfManBtn" style="height:44px;font-size:14px">✍️ Ya la facturé a mano</button>'
         + '<div id="dfMan" hidden style="display:flex;flex-direction:column;gap:8px">'
@@ -3370,6 +3425,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         + '</div>';
     }
     box.innerHTML = h; box.hidden = !h;
+    cmPedEventos(p);
     // ---- ya facturada a mano ----
     const bMan = el("dfManBtn");
     if (bMan){

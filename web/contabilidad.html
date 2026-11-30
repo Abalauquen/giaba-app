@@ -335,7 +335,7 @@
     window.addEventListener("error", function (e) { if (!e || !(e.message || e.error)) return; errAnotar(e.message || (e.error && e.error.message), String(e.filename || "").split("/").pop().split("?")[0] + ":" + (e.lineno || 0) + ":" + (e.colno || 0)); });
     window.addEventListener("unhandledrejection", function (e) { var r = e && e.reason; errAnotar("promesa: " + ((r && r.message) || r), ""); });
   } catch (_) {}
-  var LIBRES = /^(registrarTiemposApp|apToken|vfToken|vfProcesar|vfLog|validarAcceso|biSubirAhora|vmtProcesar|borradoresListar|reclamosDeVenta|personas|get)/;   // 19/11: vfProcesar/vmtProcesar son el «empujón» a Google (con la base como dueña no hacen nada)
+  var LIBRES = /^(registrarTiemposApp|apToken|vfToken|vfProcesar|vfLog|validarAcceso|biSubirAhora|vmtProcesar|borradoresListar|reclamosDeVenta|personas|feriaIniciada$|get)/;   // 29/11: feriaIniciada solo lee (iba como guardado y esperaba el candado: Julieta 69 s el 28/11 12:10) · 19/11: vfProcesar/vmtProcesar son el «empujón» a Google (con la base como dueña no hacen nada)
   function envolver(t, ok, fail, uo) {
     return new Proxy(t, { get: function (tt, k) {
       if (k === "withSuccessHandler") return function (f) { return envolver(tt.withSuccessHandler(f), f, fail, uo); };
@@ -1572,6 +1572,15 @@ input[type=date].txt{color-scheme:dark;display:block;-webkit-appearance:none;app
 .info b{color:var(--blue)}
 .wrb{background:var(--warn-soft);border:2px solid var(--warn);color:#ffd9b0;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600}
 .wrb b{color:#fff}
+.cc-hero{display:flex;align-items:baseline;gap:8px}.cc-hero b{font-size:38px;letter-spacing:-.03em;line-height:1}.cc-hero span{color:var(--ink-soft);font-weight:600}
+.cc-bar{display:flex;height:9px;border-radius:6px;overflow:hidden;background:var(--s2);margin:10px 0 4px}.cc-bar i{display:block}
+.cc-ch{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.cc-ch button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 11px;font:700 13px inherit;display:flex;gap:6px;align-items:center}
+.cc-ch button.on{background:var(--ink);color:var(--bg);border-color:transparent}.cc-ch i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cc-dw,.cc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cc-dw span{text-align:center;font-size:11px;color:var(--ink-soft);font-weight:700}
+.cc-d{aspect-ratio:1/1.05;border-radius:11px;border:0;background:var(--s2);color:var(--ink);font:800 14px inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.cc-d.ok{background:var(--good-soft);color:var(--good)}.cc-d.pe{background:var(--warn-soft);color:var(--ink)}.cc-d.vac{background:transparent}.cc-d.fut{opacity:.3}.cc-d.dim{opacity:.25}.cc-d.hoy{outline:2px solid var(--ink);outline-offset:1px}.cc-d.sel{outline:2px solid var(--accent);outline-offset:1px}
+.cc-d u{display:flex;gap:2px;height:5px;text-decoration:none}.cc-d u i{width:5px;height:5px;border-radius:50%}.cc-d small{font-size:10px;line-height:1}
+.cc-lg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:10px}.cc-lg span{display:flex;gap:5px;align-items:center}.cc-lg i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .okb{background:var(--good-soft);border:2px solid var(--good);color:var(--good);border-radius:14px;padding:12px 14px;font-size:16px;font-weight:800;line-height:1.4}
 .nuevo{display:inline-block;font-size:13px;font-weight:800;color:#1a1305;background:var(--warn);border-radius:8px;padding:3px 8px;white-space:nowrap;letter-spacing:0;text-transform:none}
 /* inicio */
@@ -2720,7 +2729,7 @@ const pdmy=s=>{const a=String(s).split("/");return new Date(+a[2],+a[1]-1,+a[0])
 const diaTxt=s=>DSEM[pdmy(s).getDay()]+" "+String(s).slice(0,5);
 const AYER=dmy(new Date(HOYD.getFullYear(),HOYD.getMonth(),HOYD.getDate()-1)), HOY_DMY=dmy(HOYD);
 let CDIA=AYER, CMES=HOY_MES;
-const CD={sel:{},conf:false,busy:false,res:null,excl:{}}, CM={conf:false,busy:false,res:null};
+const CD={sel:{},conf:false,busy:false,res:null,excl:{}}, CM={conf:false,busy:false,res:null,calF:"todo",dia:null};
 /* 16/11 · «¿Cuadra con MP?» (mockup-cuadra-mp v2, aprobado): cobros cargados que no entraron a MP Fábrica */
 const CQ={sel:{},real:{},conf:false,busy:false,res:""};
 const CQOP=[["rep","Estaba repetido","se anula el cobro"],["mon","El monto estaba mal","escribís el real"],["desp","Lo reviso después",""]];
@@ -2928,6 +2937,28 @@ function cdConfirmar(){if(CD.busy)return;const r=cdDat();if(!r||r.error)return;c
     cdPint();window.scrollTo(0,0);});}
 
 function cmDat(){return dat("getCierreMes",CMES);}
+const CC_T={preg:{l:"Transferencias",c:"var(--blue)",ic:"💬",t:"sin contestar",d:"¿De quién es y por qué entró?"},fac:{l:"Facturar",c:"var(--red)",ic:"🧾",t:"para facturar",d:"Cobros que todavía no tienen factura"},fer:{l:"Ferias",c:"var(--lila)",ic:"🧺",t:"cobros de feria sin aclarar",d:"Se cobraron en la feria y no aparecen en MP"}};
+function ccPend(x,f){return !x?0:f==="todo"?(x.fac+x.preg+x.fer):(x[f]||0);}
+function cmCal(r){
+  const C=r.cal||{},p=CMES.split("-"),y=+p[0],m=+p[1],nd=new Date(y,m,0).getDate(),hoyD=new Date(),esMes=hoyD.getFullYear()===y&&hoyD.getMonth()+1===m,hasta=esMes?hoyD.getDate():nd;
+  const fk=n=>String(n).padStart(2,"0")+"/"+String(m).padStart(2,"0")+"/"+y,F=CM.calF||"todo";
+  const ks=Object.keys(C),pen=ks.filter(k=>ccPend(C[k],"todo")>0).sort((a,b)=>a.slice(0,2)-b.slice(0,2)),tot={preg:0,fac:0,fer:0};pen.forEach(k=>{tot.preg+=C[k].preg;tot.fac+=C[k].fac;tot.fer+=C[k].fer;});
+  const sum=tot.preg+tot.fac+tot.fer||1;
+  let h=`<div class="card">${pen.length?`<div class="cc-hero"><b>${pen.length}</b><span>día${pen.length===1?"":"s"} por cerrar</span></div><div class="hint" style="margin-top:6px">${ks.length-pen.length} cerrados · ${tot.preg} transferencia${tot.preg===1?"":"s"} sin contestar · ${tot.fac} para facturar · ${tot.fer} cobro${tot.fer===1?"":"s"} de feria sin aclarar</div>
+    <div class="cc-bar">${["preg","fac","fer"].map(k=>`<i style="width:${tot[k]/sum*100}%;background:${CC_T[k].c}"></i>`).join("")}</div>`:`<div class="okb">✓ Todos los días del mes con movimientos están cerrados</div>`}
+    <div class="cc-ch">${[["todo","Todo",null,pen.length+" días"]].concat(["preg","fac","fer"].map(k=>[k,CC_T[k].l,CC_T[k].c,tot[k]])).map(c=>`<button class="${F===c[0]?"on":""}" onclick="CM.calF='${c[0]}';cmPint()">${c[2]?`<i style="background:${c[2]}"></i>`:""}${c[1]} <span style="opacity:.6">${c[3]}</span></button>`).join("")}</div>
+    <div class="cc-dw"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cc-g" style="margin-top:5px">`;
+  for(let i=0,o=(new Date(y,m-1,1).getDay()+6)%7;i<o;i++)h+=`<span class="cc-d vac"></span>`;
+  for(let n=1;n<=nd;n++){const k=fk(n),x=C[k],pp=ccPend(x,"todo"),pf=ccPend(x,F),fut=n>hasta;
+    h+=`<button class="cc-d${fut?" fut":!x?"":pp?" pe":" ok"}${esMes&&n===hasta?" hoy":""}${F!=="todo"&&!fut&&!pf?" dim":""}${CM.dia===k?" sel":""}" ${fut?"disabled":`onclick="CM.dia=CM.dia==='${k}'?null:'${k}';cmPint()"`}>${n}${x&&!fut?(pp?`<u>${["preg","fac","fer"].filter(t=>x[t]).map(t=>`<i style="background:${CC_T[t].c}"></i>`).join("")}</u>`:`<small>✓</small>`):""}</button>`;}
+  h+=`</div><div class="cc-lg"><span><i style="background:var(--good-soft);outline:1px solid var(--good)"></i>cerrado</span><span><i style="background:var(--warn-soft);outline:1px solid var(--warn)"></i>falta</span><span><i style="background:var(--s2)"></i>sin movimientos</span></div>`;
+  if(CM.dia){const x=C[CM.dia],n=+CM.dia.slice(0,2),dw=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][new Date(y,m-1,n).getDay()],fz=(r.dias||[]).filter(d=>d.fs===CM.dia)[0];
+    h+=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><b style="font-size:17px">${dw.charAt(0).toUpperCase()+dw.slice(1)} ${CM.dia.slice(0,5)}</b><div class="hint">${x?x.mov+" movimiento"+(x.mov===1?"":"s")+" de MP"+(ccPend(x,"todo")?" · "+ccPend(x,"todo")+" por resolver":" · cerrado")+(fz?" · falta facturar "+fm(fz.total):""):"Sin movimientos de Mercado Pago"}</div>
+      ${x&&ccPend(x,"todo")?["preg","fac","fer"].filter(t=>x[t]).map(t=>`<div class="rr"><span>${CC_T[t].ic} ${x[t]} ${CC_T[t].t}<small>${CC_T[t].d}</small></span><b style="color:${CC_T[t].c}">${x[t]}</b></div>`).join(""):x?`<div class="okb" style="margin-top:8px">✓ Día cerrado</div>`:""}
+      ${x?`<button class="btn ${ccPend(x,"todo")?"y":"ol"}" style="margin-top:10px" onclick="ciAbrir('cierre-dia|${jsq(CM.dia)}')">${ccPend(x,"todo")?"Abrir el cierre del "+n+" ›":"Ver el cierre del "+n+" ›"}</button>`:""}</div>`;}
+  else if(pen.length)h+=`<button class="btn y" style="margin-top:12px" onclick="ciAbrir('cierre-dia|${jsq(pen[0])}')">Seguí por el ${+pen[0].slice(0,2)} · el más viejo que falta (${ccPend(C[pen[0]],"todo")} cosas) ›</button>`;
+  return h+`<div class="hint" style="margin-top:8px">Cada día se cierra solo cuando no le queda nada: transferencias contestadas, lo de facturar facturado y los cobros de feria aclarados contra MP.</div></div>`;
+}
 function cmVolver(){if(CM.busy)return;ir("home");}
 function cmPint(){
   const r=cmDat(), ml=mesCorto(CMES).toLowerCase();
@@ -2938,6 +2969,8 @@ function cmPint(){
   if(r.esUltimo)h+=`<div class="wrb">Hoy es el <b>último día del mes</b>. Las facturas de ${ml} se tienen que hacer <b>antes de las 24 h</b>: después ARCA no deja ponerles fecha de ${ml} y hay que hacerlas a mano.</div>`;
   else if(r.faltanDias>0&&r.faltanDias<=3)h+=`<div class="wrb">Faltan <b>${r.faltanDias} día${r.faltanDias===1?"":"s"}</b> para el último día del mes (${esc(r.ultimo.slice(0,5))}). Las facturas de ${ml} se tienen que hacer <b>antes de las 24 h del ${esc(r.ultimo.slice(0,5))}</b>.</div>`;
   else if(r.faltanDias<0&&r.falta>0)h+=`<div class="wrb">${esc(r.nombre)} ya terminó: lo que falta ya no se puede facturar con fecha de ${ml}. Hacelo a mano y cargalo como factura genérica de cierre en la Conciliación MP.</div>`;
+  // 28/11 · Calendario de cierres (mockup-calendario-cierres, aprobado 28/11 23:08): qué días faltan cerrar, de un vistazo
+  if(r.cal)h+=cmCal(r);
   // 16/11 · «¿Cuadra con MP?» (mockup-cuadra-mp v2, aprobado): entró vs facturado, en los dos sentidos
   {const sob=r.sobra||0,fac=r.facturadoReal!=null?r.facturadoReal:r.facturado,cu=!(r.falta>0)&&!(sob>0),tot=Math.max(fac,r.cobrado)||1;
    h+=`<div class="card ${cu?"ok":sob>0?"wr":"hl"}"><div class="card-t"><span>¿Cuadra con MP?</span>${cu?'<span class="tag g">✓ cuadra exacto</span>':(sob>0?'<span class="tag r">sobra facturado</span>':'<span class="tag y">falta facturar</span>')}</div>

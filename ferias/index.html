@@ -333,7 +333,7 @@
     window.addEventListener("error", function (e) { if (!e || !(e.message || e.error)) return; errAnotar(e.message || (e.error && e.error.message), String(e.filename || "").split("/").pop().split("?")[0] + ":" + (e.lineno || 0) + ":" + (e.colno || 0)); });
     window.addEventListener("unhandledrejection", function (e) { var r = e && e.reason; errAnotar("promesa: " + ((r && r.message) || r), ""); });
   } catch (_) {}
-  var LIBRES = /^(registrarTiemposApp|apToken|vfToken|vfProcesar|vfLog|validarAcceso|biSubirAhora|vmtProcesar|borradoresListar|reclamosDeVenta|personas|get)/;   // 19/11: vfProcesar/vmtProcesar son el «empujón» a Google (con la base como dueña no hacen nada)
+  var LIBRES = /^(registrarTiemposApp|apToken|vfToken|vfProcesar|vfLog|validarAcceso|biSubirAhora|vmtProcesar|borradoresListar|reclamosDeVenta|personas|feriaIniciada$|get)/;   // 29/11: feriaIniciada solo lee (iba como guardado y esperaba el candado: Julieta 69 s el 28/11 12:10) · 19/11: vfProcesar/vmtProcesar son el «empujón» a Google (con la base como dueña no hacen nada)
   function envolver(t, ok, fail, uo) {
     return new Proxy(t, { get: function (tt, k) {
       if (k === "withSuccessHandler") return function (f) { return envolver(tt.withSuccessHandler(f), f, fail, uo); };
@@ -8419,7 +8419,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 .ssv .ssv-ult button{height:40px;border-radius:10px;border:1.5px solid var(--terra);color:var(--terra-ink);background:transparent;font-weight:800;font-family:inherit;cursor:pointer;padding:0 12px}
 </style>
 <div class="ssv-back" id="ssvBack" hidden><div class="ssv" id="ssvBox">
-  <div class="ssv-ey" id="ssvEy">Salida sin venta</div>
+  <div style="display:flex;align-items:center;gap:8px"><div class="ssv-ey" id="ssvEy" style="flex:1">Salida sin venta</div><button type="button" id="ssvX" aria-label="Cerrar" style="width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line-2);background:transparent;color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;font-family:inherit">✕</button></div>
   <h2>Salida sin venta</h2>
   <span class="ssv-hint">Frascos que salen del stock sin cobrarse. No es una venta.</span>
   <div class="ssv-ey">¿Por qué sale?</div>
@@ -8513,7 +8513,7 @@ window.SSV = (function(){
     $("ssvItems").addEventListener("change", function(){ setTimeout(pintar, 0); });
     $("ssvItems").addEventListener("focusin", function(e){ if (e.target.getAttribute("data-in") !== null) e.target.select(); });
     $("ssvQ").addEventListener("input", pintar);
-    $("ssvNo").addEventListener("click", cerrar);
+    $("ssvNo").addEventListener("click", cerrar); $("ssvX").addEventListener("click", cerrar);   // 29/11 (Julieta): después de guardar «no la dejaba volver» → ✕ arriba y el botón dice «Listo · volver»
     $("ssvBack").addEventListener("click", function(e){ if (e.target === $("ssvBack")) cerrar(); });
     $("ssvOk").addEventListener("click", guardar);
   }
@@ -8528,7 +8528,7 @@ window.SSV = (function(){
     run("guardarSalidaSinVenta", [p]).then(function(r){
       busy = false;
       if (r && r.status === "ok" && r.descEmpleado){ try { const b = document.createElement("div"); b.setAttribute("style", "position:fixed;left:12px;right:12px;bottom:18px;z-index:9999;background:#17283a;color:#8cc8ff;border:2px solid #8cc8ff;border-radius:16px;padding:14px 16px;font-weight:800;font-size:16px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.5)"); b.innerHTML = "🙋 Descuento empleado: $ " + Number(r.descEmpleado).toLocaleString("es-AR", { maximumFractionDigits: 0 }) + '<br><span style="font-weight:600;font-size:14px">Se descuenta de lo que te pagamos por esta feria</span>'; b.addEventListener("click", function(){ b.remove(); }); document.body.appendChild(b); setTimeout(function(){ b.remove(); }, 9000); } catch (e) {} }   // 13/11 (Lucas)
-      if (r && r.status === "ok"){ aviso("Salida guardada · " + porPres_(p.items.map(function(x){ const it = S.items.filter(function(y){ return y.sku === x.sku; })[0]; return { sku: x.sku, nombre: it ? it.nombre : x.sku, cant: x.cant }; })) + " menos en " + (r.dep || S.dep) + (r.enCola ? " · 📶 sin señal: quedó en el celu y se manda sola" : "")); S.items = []; $("ssvNota").value = ""; recargar(); if (typeof S.listo === "function") S.listo(r); }
+      if (r && r.status === "ok"){ aviso("Salida guardada · " + porPres_(p.items.map(function(x){ const it = S.items.filter(function(y){ return y.sku === x.sku; })[0]; return { sku: x.sku, nombre: it ? it.nombre : x.sku, cant: x.cant }; })) + " menos en " + (r.dep || S.dep) + (r.enCola ? " · 📶 sin señal: quedó en el celu y se manda sola" : "")); S.items = []; $("ssvNota").value = ""; $("ssvNo").textContent = "Listo · volver"; recargar(); if (typeof S.listo === "function") S.listo(r); }
       else { aviso((r && r.msg) || "Sin señal: no se guardó", true); pintar(); }
     });
   }
@@ -8538,7 +8538,7 @@ window.SSV = (function(){
     if (!bound){ bind(); bound = true; }
     S = Object.assign({ items: [], motivo: "", dep: (o && o.dep) || "" }, o || {});
     $("ssvEy").textContent = S.feria ? S.feria + (S.ubicacion ? " · " + S.ubicacion : "") : (S.desde || "Stock");
-    $("ssvQ").value = ""; $("ssvNota").value = ""; $("ssvBack").hidden = false;
+    $("ssvQ").value = ""; $("ssvNota").value = ""; $("ssvNo").textContent = "Volver sin guardar"; $("ssvBack").hidden = false;
     $("ssvMot").innerHTML = '<span class="ssv-hint">Cargando…</span>'; $("ssvItems").innerHTML = ""; $("ssvRes").innerHTML = ""; $("ssvSum").hidden = true; $("ssvUltW").hidden = true;
     recargar();
   }

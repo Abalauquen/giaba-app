@@ -3021,6 +3021,8 @@ function cmPint(){
   else if(r.faltanDias<0&&r.falta>0)h+=`<div class="wrb">${esc(r.nombre)} ya terminó: lo que falta ya no se puede facturar con fecha de ${ml}. Hacelo a mano y cargalo como factura genérica de cierre en la Conciliación MP.</div>`;
   // 28/11 · Calendario de cierres (mockup-calendario-cierres, aprobado 28/11 23:08): qué días faltan cerrar, de un vistazo
   if(r.cal)h+=cmCal(r);
+  // 01/12 (Lucas: «revisá mis respuestas»): respuestas que chocan con un cobro cargado
+  if((r.choques||[]).length)h+=`<div class="card wr"><div class="card-t"><span>⚠ Revisá ${r.choques.length===1?"esta respuesta":"estas "+r.choques.length+" respuestas"}</span></div>${r.choques.map(z=>`<div class="rr"><span>${esc(z.fecha.slice(0,5))} ${esc(z.hora)} · respondiste «${esc(z.resp)}»<small>pero es justo ${esc(z.que)}${z.fac?" · factura "+esc(z.fac):""}</small></span><b>${fm(z.monto)}</b></div>`).join("")}<div class="note">Esa plata sí entró y es de ese cobro. Cambiá la respuesta en ese día (o pedímelo).</div></div>`;
   // 16/11 · «¿Cuadra con MP?» (mockup-cuadra-mp v2, aprobado): entró vs facturado, en los dos sentidos
   {const sob=r.sobra||0,fac=r.facturadoReal!=null?r.facturadoReal:r.facturado,cu=!(r.falta>0)&&!(sob>0),tot=Math.max(fac,r.cobrado)||1;
    h+=`<div class="card ${cu?"ok":sob>0?"wr":"hl"}"><div class="card-t"><span>¿Cuadra con MP?</span>${cu?'<span class="tag g">✓ cuadra exacto</span>':(sob>0?'<span class="tag r">sobra facturado</span>':'<span class="tag y">falta facturar</span>')}</div>

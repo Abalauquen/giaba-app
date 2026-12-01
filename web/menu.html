@@ -1845,12 +1845,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   });
   // ---- 24/11 Avisos al celu (mockup aprobado 23/11): activar en este celu, cuáles llegan, horas de silencio, uno de prueba ----
   const AVT = [["feria","🎪","Feria sin cerrar","30 min después de la hora de cierre (y 1 h después)",["Lucas","Adriana"]],
-    ["pedidos","📦","Pedidos para armar · 12:50","Un resumen con todo lo que hay para armar (sin ML Full)",["Lucas","Adriana","Francisco"]],
-    ["retiro","🤝","Retiro pactado","Cuando se pacta, y ese día a las 8:00",["Lucas","Adriana","Francisco"]],
+    ["pedidos","📦","Pedidos para armar","Cada pedido mayorista nuevo, y a las 12:50 un resumen con todo lo que hay para armar (sin ML Full)",["Lucas","Adriana","Francisco"]],
+    ["retiro","🤝","Retiro agendado","Cuando se agenda, y ese día a las 8:00",["Lucas","Adriana","Francisco"]],
     ["visita","🌿","Visita a la chacra","El día anterior a las 8:00",["Lucas","Adriana","Francisco"]],
     ["venc","📅","Vencimientos","A pagar y 🛠️ mantenimiento · 3 días antes y el mismo día, 9:00",["Lucas","Adriana","Francisco"]],
     ["dia","☀️","Resumen de la mañana","8:00, solo si hay algo",null],
-    ["revisar","⚠","Algo para revisar","Cobros de ferias que no se pudieron subir y costos que cambiaron (19:00)",["Lucas"]],
+    ["revisar","⚠","Algo para revisar","Cobros de ferias que no se pudieron subir, pagos de mayoristas para elegir y costos que cambiaron (19:00)",["Lucas","Adriana"]],
     ["autoriza","🔐","Piden autorización","Una vendedora pide entrar a otra feria",["Lucas"]],
     ["mife","🧺","Tu feria está lista","Cuando te dejan lista la feria",[]],
     ["mipago","✅","Te pagaron","Cuando se registra tu pago",[]],
@@ -1914,6 +1914,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       + nmBoton("⚖️", "Gastos fijos y equilibrio", "¿Cubrimos los fijos?", "costos", "", "&s=cubrimos");
   }
   const smPesos = n => "$ " + Math.round(Number(n) || 0).toLocaleString("es-AR");
+  // 01/12 (Lucas: «el botón Números del Inicio me lleva al Inicio»): ya estamos en esta pantalla, así que el link a ?app=menu&s=semana recargaba el Inicio sin abrir Números
+  document.addEventListener("click", function(e){
+    const a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+    const h = a.getAttribute("href") || ""; if (!/app=menu&s=semana/.test(h)) return;
+    const au = lsGet("giaba_auth", null); if (!au || NM_VEN.indexOf(au.nombre || "") === -1) return;
+    e.preventDefault(); try { cerrarHoja(); } catch (x) {} abrirSemana();
+  }, true);
   function abrirSemana(){ SM.err = ""; showScreen("semana"); window.scrollTo(0, 0); nmTabs(); if (SM.tab !== "sem"){ nmPintarOtro(); return; } smPintar();
     const au = psAuth();
     google.script.run.withSuccessHandler(function(r){ if (!r || r.status !== "ok"){ SM.err = r && r.status === "denegado" ? "Esto lo ve solo Lucas, por ahora." : "No se pudo traer · probá de nuevo"; smPintar(); return; } SM.d = r; SM.err = ""; smPintar(); })

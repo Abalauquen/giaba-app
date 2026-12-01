@@ -2938,7 +2938,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     }
     el("rsMotBox").hidden = true; el("rsOk").classList.remove("off");
     // factura: prendido si el cobro no es en efectivo
-    if (V.fact === undefined){ V.fact = String(C.medio || "") !== "Efectivo"; V.mailOn = !!V.cli.email; el("rsMail").value = V.cli.email || ""; }
+    // 01/12 (Lucas): en efectivo, «Facturar» arranca apagado; por transferencia/echeq, prendido. Si cambia el medio vuelve a mandar la regla, salvo que lo hayas tocado a mano para ese medio
+    if (V.fact === undefined || (!V.factManual && V.factMedio !== String(C.medio || ""))){ V.fact = String(C.medio || "") !== "Efectivo"; V.factMedio = String(C.medio || ""); if (V.mailOn === undefined) V.mailOn = !!V.cli.email; if (!el("rsMail").value) el("rsMail").value = V.cli.email || ""; }
+    else if (V.factManual && V.factMedio !== String(C.medio || "")){ V.factManual = false; V.fact = String(C.medio || "") !== "Efectivo"; V.factMedio = String(C.medio || ""); }
     pintarFactRes();
     el("rsHint").innerHTML = "Al confirmar salen del stock de <b>" + esc(V.deposito) + "</b>: " + esc(presTxt(V.items)) + ". Si se anula, vuelven solos. " + (V.deposito === "Fábrica" ? "Se crea sola la <b>comanda</b> para que lo armen en Fábrica." : "Queda en <b>pedidos a armar</b> (A preparar).");
     show("res");
@@ -2959,7 +2961,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("rsMail").hidden = !V.fact || !V.mailOn;
     if (!V.editId) el("rsOk").textContent = V.fact ? "Confirmar venta y facturar" : "Confirmar venta";
   }
-  el("rsFactTg").addEventListener("click", function(){ V.fact = !V.fact; pintarFactRes(); });
+  el("rsFactTg").addEventListener("click", function(){ V.fact = !V.fact; V.factManual = true; V.factMedio = String(C.medio || ""); pintarFactRes(); });
   el("cbFactInfo").addEventListener("click", function(e){
     const em = e.target.closest("[data-em]");
     if (em){

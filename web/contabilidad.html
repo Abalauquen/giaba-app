@@ -2850,7 +2850,7 @@ function cdPint(){
    if(cF.length&&mF.length){const so=r2(cF.reduce((a,x)=>a+x.monto,0)),fa=r2(mF.reduce((a,x)=>a+x.monto,0)),di=r2(so-fa);
     h+=`<div class="cd-nc" style="border-color:var(--good)"><b>Compensar: un solo comprobante</b>
       <div class="rr"><span>Facturado que no entró</span><b>${fm(so)}</b></div><div class="rr"><span>Entró sin factura</span><b>− ${fm(fa)}</b></div>
-      <div class="rr tt"><span>${di>0?"Nota de crédito por la diferencia":di<0?"Factura por la diferencia":"Se cancelan justo"}</span><b>${fm(Math.abs(di))}</b></div>
+      <div class="rr tt"><span>${di>0?"Nota de crédito por la diferencia":di<0?"Factura por la diferencia":"Es la misma plata · no hace falta comprobante"}</span><b>${fm(Math.abs(di))}</b></div>
       <div class="note">En vez de ${cF.length} nota${cF.length===1?"":"s"} de crédito y ${mF.length} factura${mF.length===1?"":"s"}. Los cobros que no entraron se anulan y las entradas de MP quedan facturadas. (Lo aprobó la contadora.)</div>
       ${CD.conf==="comp"?`<div class="row2"><button class="btn" onclick="CD.conf=false;cdPint()">Volver</button><button class="btn y" ${CD.busy?"disabled":""} onclick="cdCompensar()">${CD.busy?"Haciendo… (no cierres)":"Sí, compensar"}</button></div>`
         :`<button class="btn y" ${CD.busy?"disabled":""} onclick="CD.conf='comp';cdPint()">Compensar · ${di>0?"nota de crédito":di<0?"factura":"sin comprobante"} ${di?fm(Math.abs(di)):""}</button>`}</div>`;}}
@@ -2915,7 +2915,7 @@ async function cdCompensar(){if(CD.busy)return;const r=cdDat();if(!r||r.error)re
   const q=await run("cierreCompensar",{fecha:CDIA,cobros:cobros,movs:movs,confirmar:true});CD.busy=false;CD.conf=false;
   if(q&&q.status==="ok"){cobros.forEach(k=>{delete CQ.sel[k];});movs.forEach(k=>{delete CD.sel[k];});CD.hist=[];
     CD.res=`<div class="card ${q.mal&&q.mal.length?"wr":"ok"}"><div class="note">✓ ${esc(q.hecho)}</div>${(q.mal||[]).map(z=>`<div class="wrb">${esc(z)}</div>`).join("")}</div>`;t("Compensado ✓");}
-  else{CD.res=`<div class="wrb">${esc((q&&q.msg)||"No se pudo compensar")}</div>`;t("No se pudo compensar",true);}
+  else{CD.res=`<div class="wrb">${esc((q&&q.msg)||("No se pudo compensar"+(q&&q.status?" ("+q.status+")":" (no contestó)")))}</div>`;t("No se pudo compensar",true);}
   olvidar(/^(getCierre|getConciliacion|getFacturas|getSinFacturar)/);cdPint();cdArriba();}
 async function cdGuardarCtl(){if(CD.busy)return;const r=cdDat();if(!r||r.error)return;const K=cdCtl(r);CD.busy=true;cdPint();
   const o=await cdCtlMandar(K.otras);CD.busy=false;K.otras.forEach(x=>{delete CQ.sel[x.ref];delete CQ.real[x.ref];});CD.hist=[];

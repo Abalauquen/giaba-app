@@ -2029,7 +2029,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 <!-- 14 CIERRE DE MES (03/11 · mockup-cierre-diario) -->
 <div class="scr" id="s-cmes" hidden><div class="narrow">
   <div class="top"><button class="back" onclick="cmVolver()">Contabilidad</button><span class="who" data-yo></span></div>
-  <h1 id="cmTit">📅 Cierre de mes</h1>
+  <h1 id="cmTit">🔎 Conciliación MP</h1>
   <div id="cmBody"></div>
   <div id="cmDiaSlot"></div>
 </div></div>
@@ -2143,7 +2143,7 @@ const FX=m=>{const r=dat("getFacturas",m);return r?fxDe(r):r;};
 
 /* ================= navegación ================= */
 let CUR="home", MES=HOY_MES;
-const PINT={home:home,fact:factPint,sf:sfPint,imp:impPint,iva:ivaPint,rep:repPint,pat:patPint,ret:retPint,con:conPint,cpreg:cpPint,cdia:cdPint,cmes:cmPint,cc:ccPint,ccd:ccdPint,pgc:()=>PagoComun.repintar(),noauth:()=>{}};
+const PINT={home:home,fact:factPint,sf:sfPint,imp:impPint,iva:ivaPint,rep:repPint,pat:patPint,ret:retPint,con:conPint,cpreg:cpPint,cdia:cdPint,cmes:()=>{cmPint();if(CM.dia&&$("cdBody")&&$("cmDiaSlot").contains($("cdBody")))cdPint();},cc:ccPint,ccd:ccdPint,pgc:()=>PagoComun.repintar(),noauth:()=>{}};
 function ir(s){if(!OK&&s!=="noauth")s="noauth";CUR=s;if(s!=="cmes")cdBodyA($("cdSlot"));document.querySelectorAll(".scr").forEach(x=>x.hidden=x.id!=="s-"+s);document.querySelectorAll(".mesTit").forEach(h=>h.textContent=mesTxt(MES));(PINT[s]||(()=>{}))();window.scrollTo(0,0);}
 function salto(s){
   if(s==="sf"){abrirSF();}
@@ -2152,7 +2152,7 @@ function salto(s){
   if(s==="ret"){RMES=MES;}
   if(s==="pat"){PATO="";}
   if(s==="cdia"){CD.sel={};CD.conf=false;CD.res=null;CD.hist=[];CQ.sel={};CQ.real={};}
-  if(s==="cmes"){CMES=new Date().getDate()<=10?cmMesAnt_():HOY_MES;CM.conf=false;CM.res=null;CM.dia=null;}
+  if(s==="cmes"){CMES=CM_IR||(new Date().getDate()<=10?cmMesAnt_():HOY_MES);CM_IR="";CM.conf=false;CM.res=null;CM.dia=null;CM.varios=false;CM.marc={};}
   ir(s);}
 function mover(d){MES=mesMas(MES,d);SEMSEL=-1;CRO="";PERC_IN=null;ZIP.n=1;ZIP.estado="";ir(CUR);}
 
@@ -2177,8 +2177,7 @@ function home(){
   const T=[["Caja","caja","🧾","Caja","Saldos, pagos, retiros, a pagar y echeqs",badgeCaja()],["Fact","fact","📄","Facturación","Todo lo emitido · filtros · descargas"],["SF","sf","✍️","Sin facturar","Cobrado sin factura desde el "+desde,sf&&sfNo.length?String(sfNo.length):""],
     ["Imp","imp","🧮","¿Cuánto da a pagar?","IVA + Ingresos Brutos · monotributo"],["Iva","iva","%","IVA del mes","Ventas vs compras · fin de mes"],["Rep","rep","⬇","Reportes y descargas","Libros IVA, resumen PDF, facturas ZIP"],
     ["Pat","pat","📈","Patrimonio neto","Plata + stock + nos deben − debemos"],["Ret","ret","👤","Retiros de socios","Lo que sacó cada uno vs. su sueldo"],["Cos","cos","⚖️","Gastos fijos y equilibrio","¿Cubrimos los fijos? (en Costos)"],
-    ["Con","con","🔎","Conciliación MP","MP Fábrica vs facturas · Excel para las contadoras",AVC&&AVC.n?AVC.n+" preg.":""],
-    ["Cdia","cdia","🧾","Cierre del día","MP Fábrica vs lo registrado en la app"],["Cmes","cmes","📅","Cierre de mes","Lo que falta facturar del mes"]];
+    ["Cmes","cmes","🔎","Conciliación MP","Calendario · tocás un día y lo resolvés ahí",AVC&&AVC.n?AVC.n+" preg.":""]];   // 01/12 (Lucas): Conciliación, Cierre del día y Cierre de mes en una sola pantalla
   T.splice(1,0,["CC","cc","📒","Cuentas corrientes",ccTileSub()]);   // 06/11 (cuentas corrientes): tile nuevo, segundo (solo acá, no en el menú)
   $("hTiles").innerHTML=T.map(x=>{const inner=`<span class="i">${x[2]}</span><span class="x"><b>${x[3]}</b><small>${esc(x[4])}</small></span>${x[5]?`<span class="badge">${esc(x[5])}</span>`:""}`;
     if(x[1]==="caja")return `<a class="tl" id="goCaja" href="${esc(urlApp("caja"))}">${inner}</a>`;
@@ -2730,7 +2729,7 @@ const pdmy=s=>{const a=String(s).split("/");return new Date(+a[2],+a[1]-1,+a[0])
 const diaTxt=s=>DSEM[pdmy(s).getDay()]+" "+String(s).slice(0,5);
 const AYER=dmy(new Date(HOYD.getFullYear(),HOYD.getMonth(),HOYD.getDate()-1)), HOY_DMY=dmy(HOYD);
 let CDIA=AYER, CMES=HOY_MES;
-const CD={sel:{},conf:false,busy:false,res:null,excl:{}}, CM={conf:false,busy:false,res:null,calF:"todo",dia:null};
+const CD={sel:{},conf:false,busy:false,res:null,excl:{}}, CM={conf:false,busy:false,res:null,calF:"todo",dia:null,varios:false,marc:{}};
 /* 16/11 · «¿Cuadra con MP?» (mockup-cuadra-mp v2, aprobado): cobros cargados que no entraron a MP Fábrica */
 const CQ={sel:{},real:{},conf:false,busy:false,res:""};
 const CQOP=[["rep","Estaba repetido","se anula el cobro"],["mon","El monto estaba mal","escribís el real"],["desp","Lo reviso después",""]];
@@ -2771,8 +2770,9 @@ function avisoCierre(){const b=$("hAvisoC");if(!b)return;
   const r=dat("getCierreAviso");if(r){AVCI=r.items||[];lsSet("cierre_aviso",AVCI);}
   b.innerHTML=(AVCI||[]).map(x=>{const mes=/^cierre-mes/.test(x.abrir);return `<button class="urg${x.rojo?" r":""}" onclick="ciAbrir('${jsq(x.abrir)}')"><span class="i">${mes?"📅":"🧾"}</span><span class="t"><b>${esc(x.titulo)}</b><small>${esc(x.txt)}</small></span><span class="n">${esc(x.n)}</span></button>`;}).join("");}
 function ciAbrir(v){const p=String(v).split("|");
-  if(p[0]==="cierre-mes"){CMES=/^\d{4}-\d{2}$/.test(p[1]||"")?p[1]:HOY_MES;CM.conf=false;CM.res=null;ir("cmes");return;}
-  CDIA=/^\d{2}\/\d{2}\/\d{4}$/.test(p[1]||"")?p[1]:AYER;CD.sel={};CD.conf=false;CD.res=null;ir("cdia");}
+  if(p[0]==="cierre-mes"){CM_IR=/^\d{4}-\d{2}$/.test(p[1]||"")?p[1]:HOY_MES;salto("cmes");return;}
+  const f=/^\d{2}\/\d{2}\/\d{4}$/.test(p[1]||"")?p[1]:AYER;CM_IR=f.slice(6)+"-"+f.slice(3,5);salto("cmes");cmDiaAca(f);}   // 01/12: el día se abre dentro de la Conciliación MP
+let CM_IR="";   // 01/12: el día se abre dentro de la Conciliación MP
 function cdDat(){return dat("getCierreDia",CDIA);}
 /* 22/11 (Lucas, mockup-cierre-dia-v3): Point, QR y tarjetas son venta sí o sí → vienen marcados «venta»; solo se preguntan las transferencias */
 function cdSeguro(x){return !/transfer/i.test(String(x.tipo||""));}
@@ -2798,6 +2798,7 @@ function cdActualizar(){if(CD.busy)return;const k="getCierreDia|"+CDIA+"|1";dele
 CD.hist=[];
 function cdHist(o,k){CD.hist.push([o,k,Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined]);}
 function cdDeshacer(){if(CD.busy)return;const h=CD.hist.pop();if(!h)return;if(h[2]===undefined)delete h[0][h[1]];else h[0][h[1]]=h[2];cdPint();t("Deshecho");}
+function cdTodasVenta(){if(CD.busy)return;const r=cdDat();if(!r)return;(r.pend||[]).filter(x=>!cdSeguro(x)).forEach(x=>{const s=cdSel(x);if(!s||s==="desp"){cdHist(CD.sel,x.id);CD.sel[x.id]="fac";}});CD.res=null;cdPint();}
 function cdOp(id,op){if(CD.busy)return;cdHist(CD.sel,id);CD.sel[id]=op;CD.res=null;cdPint();}
 function cqOp(ref,op){if(CD.busy)return;cdHist(CQ.sel,ref);CQ.sel[ref]=op;CQ.res=null;cdPint();}
 const CDTOP=[["fac","Sí, es venta","se factura"],["fe","Venta de feria","no sé cuál · se factura"],["no","No es venta","se resta, no se factura"],["tr","Entre cuentas","pasé plata mía · se resta"]];
@@ -2841,8 +2842,18 @@ function cdPint(){
   if(cerrado)h+=`<div style="font-size:24px;font-weight:800;color:var(--good)">✓ Día cerrado</div>`;
   else h+=`<span class="lbl3">${transSin.length?"Falta facturar (provisorio)":"Falta facturar"}</span><div style="font-size:30px;font-weight:800">${fm(A2.tot)}</div>`;
   if(trans.length){h+=transSin.length?`<span class="lbl3" style="margin-top:6px">Contestá antes de facturar</span>`:"";
+    if(transSin.length>1)h+=`<button class="btn sm ol" style="width:100%" onclick="cdTodasVenta()">Las ${transSin.length} son venta · marcarlas todas</button>`;
     h+=trans.map(x=>{const s=cdSel(x),ab=!s||s==="desp";return `<div class="cd-it"><div class="rr"><span>${esc(x.tipo)} · ${esc(x.hora)}<small>${esc(x.quien)}${x.last&&x.sel?" · como la última vez":""}</small></span><b>${fm(x.monto)}</b></div>
       ${ab?`<div class="note">Entró a MP pero nadie la cargó en la app. ¿Qué es?</div>`+cdOps(CDTOP,"cdOp",x.id):cdRes(cdTxt(CDTOP,s),"cdOp",x.id)}</div>`;}).join("");}
+  /* 01/12 (contadora: «pueden hacer una nota de crédito por la diferencia»): facturado sin entrar y entradas sin factura el mismo día → un solo comprobante */
+  {const cF=K.nc.filter(x=>x.fac),mF=A2.fac.filter(x=>x.k==="mp");
+   if(cF.length&&mF.length){const so=r2(cF.reduce((a,x)=>a+x.monto,0)),fa=r2(mF.reduce((a,x)=>a+x.monto,0)),di=r2(so-fa);
+    h+=`<div class="cd-nc" style="border-color:var(--good)"><b>Compensar: un solo comprobante</b>
+      <div class="rr"><span>Facturado que no entró</span><b>${fm(so)}</b></div><div class="rr"><span>Entró sin factura</span><b>− ${fm(fa)}</b></div>
+      <div class="rr tt"><span>${di>0?"Nota de crédito por la diferencia":di<0?"Factura por la diferencia":"Se cancelan justo"}</span><b>${fm(Math.abs(di))}</b></div>
+      <div class="note">En vez de ${cF.length} nota${cF.length===1?"":"s"} de crédito y ${mF.length} factura${mF.length===1?"":"s"}. Los cobros que no entraron se anulan y las entradas de MP quedan facturadas. (Lo aprobó la contadora.)</div>
+      ${CD.conf==="comp"?`<div class="row2"><button class="btn" onclick="CD.conf=false;cdPint()">Volver</button><button class="btn y" ${CD.busy?"disabled":""} onclick="cdCompensar()">${CD.busy?"Haciendo… (no cierres)":"Sí, compensar"}</button></div>`
+        :`<button class="btn y" ${CD.busy?"disabled":""} onclick="CD.conf='comp';cdPint()">Compensar · ${di>0?"nota de crédito":di<0?"factura":"sin comprobante"} ${di?fm(Math.abs(di)):""}</button>`}</div>`;}}
   if(K.nc.length){const conF=K.nc.filter(x=>x.fac),sinF=K.nc.filter(x=>!x.fac);
     h+=`<div class="cd-nc"><b>${conF.length?"Hay que hacer nota de crédito":"Hay que anular cobros"}</b>
       <div class="note">${conF.map(x=>"Factura "+esc(x.fac)+" ("+fm(x.monto)+")").join(" y ")}${conF.length?": se facturó pero la plata no entró. Se anula con nota de crédito y se anula el cobro.":""}${sinF.length?(conF.length?" · ":"")+sinF.length+" cobro"+(sinF.length===1?"":"s")+" sin factura: se anula"+(sinF.length===1?"":"n")+".":""}</div>
@@ -2884,6 +2895,8 @@ function cdPint(){
   const fold=(t,inner)=>`<details class="card" style="padding:12px 14px"><summary style="cursor:pointer;display:flex;justify-content:space-between;font-weight:700;color:var(--ink-mid)"><span>${t}</span><span>ver ›</span></summary>${inner}</details>`;
   const enDif=pend.filter(x=>{const s=cdSel(x);return s==="fac"||s==="fe";}).map(x=>`<div class="rr"><span>${esc(x.tipo)} ${esc(x.hora)}<small>${cdSeguro(x)?"venta segura, nadie la cargó":"dijiste venta"}</small></span><b>${fm(x.monto)}</b></div>`).join("")+(r.appSin||[]).map(x=>`<div class="rr"><span>${esc(x.t)}<small>${esc(x.w)}</small></span><b>${fm(x.monto)}</b></div>`).join("");
   if(enDif)h+=fold("Qué hay en lo que falta facturar",enDif);
+  if((r.foto||[]).length)h+=`<details class="card" style="padding:12px 14px"${pend.length||nq.length?" open":""}><summary style="cursor:pointer;display:flex;justify-content:space-between;font-weight:700;color:var(--ink-mid)"><span>📷 Lo que entró a MP este día (${r.foto.length})</span><span>ver ›</span></summary>
+    ${r.foto.map(z=>`<div class="rr"><span>${esc(z.hora)} · ${esc(z.medio)} · ${esc(z.quien)}<small style="color:${z.ok?"var(--good)":"var(--warn)"}">${esc(z.que)}</small></span><b>${fm(z.monto)}</b></div>`).join("")}</details>`;
   if((r.reg||[]).length)h+=fold("✓ Ya facturado",r.reg.map(g=>`<div class="rr"><span>${esc(g.t)}${g.sub?`<small>${esc(g.sub)}</small>`:""}</span><b>${fm(g.total)}</b></div>`).join(""));
   $("cdBody").innerHTML=h;}
 /* control de ferias: una respuesta por cobro (la nota de crédito la hace la base, nunca sin «Sí, hacerlo») */
@@ -2897,6 +2910,13 @@ function cdCtlRes(o){return o.ok.length||o.mal.length?`<div class="card ${o.mal.
 async function cdHacerNC(){if(CD.busy)return;const r=cdDat();if(!r||r.error)return;const K=cdCtl(r);CD.busy=true;cdPint();
   const o=await cdCtlMandar(K.nc);CD.busy=false;CD.conf=false;K.nc.forEach(x=>{delete CQ.sel[x.ref];});CD.hist=[];
   CQ.res=cdCtlRes(o);olvidar(/^(getCierre|getConciliacion|getFacturas|getSinFacturar)/);t(o.mal.length?"Hubo problemas: mirá el detalle":"Listo ✓",!!o.mal.length);cdPint();cdArriba();}
+async function cdCompensar(){if(CD.busy)return;const r=cdDat();if(!r||r.error)return;const K=cdCtl(r),A2=cdArmar(r);
+  const cobros=K.nc.filter(x=>x.fac).map(x=>x.ref),movs=A2.fac.filter(x=>x.k==="mp").map(x=>x.id);CD.busy=true;cdPint();
+  const q=await run("cierreCompensar",{fecha:CDIA,cobros:cobros,movs:movs,confirmar:true});CD.busy=false;CD.conf=false;
+  if(q&&q.status==="ok"){cobros.forEach(k=>{delete CQ.sel[k];});movs.forEach(k=>{delete CD.sel[k];});CD.hist=[];
+    CD.res=`<div class="card ${q.mal&&q.mal.length?"wr":"ok"}"><div class="note">✓ ${esc(q.hecho)}</div>${(q.mal||[]).map(z=>`<div class="wrb">${esc(z)}</div>`).join("")}</div>`;t("Compensado ✓");}
+  else{CD.res=`<div class="wrb">${esc((q&&q.msg)||"No se pudo compensar")}</div>`;t("No se pudo compensar",true);}
+  olvidar(/^(getCierre|getConciliacion|getFacturas|getSinFacturar)/);cdPint();cdArriba();}
 async function cdGuardarCtl(){if(CD.busy)return;const r=cdDat();if(!r||r.error)return;const K=cdCtl(r);CD.busy=true;cdPint();
   const o=await cdCtlMandar(K.otras);CD.busy=false;K.otras.forEach(x=>{delete CQ.sel[x.ref];delete CQ.real[x.ref];});CD.hist=[];
   CQ.res=cdCtlRes(o);olvidar(/^(getCierre|getConciliacion)/);t(o.mal.length?"Hubo problemas: mirá el detalle":"Guardado ✓",!!o.mal.length);cdPint();}
@@ -2952,8 +2972,16 @@ function cmCal(r){
     <div class="cc-dw"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cc-g" style="margin-top:5px">`;
   for(let i=0,o=(new Date(y,m-1,1).getDay()+6)%7;i<o;i++)h+=`<span class="cc-d vac"></span>`;
   for(let n=1;n<=nd;n++){const k=fk(n),x=C[k],pp=ccPend(x,"todo"),pf=ccPend(x,F),fut=n>hasta;
-    h+=`<button class="cc-d${fut?" fut":!x?"":pp?" pe":" ok"}${esMes&&n===hasta?" hoy":""}${F!=="todo"&&!fut&&!pf?" dim":""}${CM.dia===k?" sel":""}" ${fut?"disabled":`onclick="cmDiaToca('${k}')"`}>${n}${x&&!fut?(pp?`<u>${["preg","fac","fer"].filter(t=>x[t]).map(t=>`<i style="background:${CC_T[t].c}"></i>`).join("")}</u>`:`<small>✓</small>`):""}</button>`;}
+    h+=`<button class="cc-d${fut?" fut":!x?"":pp?" pe":" ok"}${esMes&&n===hasta?" hoy":""}${F!=="todo"&&!fut&&!pf?" dim":""}${CM.varios?(CM.marc[k]?" sel":""):CM.dia===k?" sel":""}" ${fut?"disabled":`onclick="${CM.varios?"cmMarcar":"cmDiaToca"}('${k}')"`}>${n}${x&&!fut?(pp?`<u>${["preg","fac","fer"].filter(t=>x[t]).map(t=>`<i style="background:${CC_T[t].c}"></i>`).join("")}</u>`:`<small>✓</small>`):""}</button>`;}
   h+=`</div><div class="cc-lg"><span><i style="background:var(--good-soft);outline:1px solid var(--good)"></i>cerrado</span><span><i style="background:var(--warn-soft);outline:1px solid var(--warn)"></i>falta</span><span><i style="background:var(--s2)"></i>sin movimientos</span></div>`;
+  h+=`<button class="btn sm ${CM.varios?"y":"ol"}" style="width:100%;margin-top:10px" onclick="cmVarios()">${CM.varios?"✓ Marcando varios días · tocá para terminar":"☑ Marcar varios días y facturar todo junto"}</button>`;
+  if(CM.varios){const ks2=Object.keys(CM.marc).sort((a,b)=>pdmy(a)-pdmy(b)),L=(r.listos||[]).filter(z=>CM.marc[z.fs]),tt=r2(L.reduce((a,z)=>a+z.monto,0)),dd=r.dias||[],sinD=ks2.reduce((a,k)=>a+((C[k]&&C[k].preg)||0),0);
+    h+=`<div class="hint" style="margin-top:6px">${ks2.length?ks2.length+" día"+(ks2.length===1?"":"s")+" marcado"+(ks2.length===1?"":"s")+": "+ks2.map(k=>+k.slice(0,2)).join(", "):"Tocá los días que querés facturar juntos"}</div>
+      <div class="cc-ch" style="margin-top:6px"><button onclick="cmMarcarPend()">Marcar todos los que faltan</button>${ks2.length?`<button onclick="CM.marc={};cmPint()">Desmarcar</button>`:""}</div>`;
+    if(ks2.length){if(L.length)h+=`<button class="btn y" style="min-height:60px;font-size:17px;margin-top:8px" onclick="cmFacVarios()">${CM.busy?"Facturando… (no cierres)":"Facturar "+L.length+" cobro"+(L.length===1?"":"s")+" · "+fm(tt)}</button><div class="note">Factura B a Consumidor Final por cada cobro, con la fecha de su día (o la más cercana que acepte ARCA).</div>`;
+      else h+=`<div class="note">En esos días no hay nada listo para facturar.</div>`;
+      if(sinD)h+=`<div class="note" style="color:var(--warn)">${sinD} transferencia${sinD===1?"":"s"} sin contestar en esos días: no entra${sinD===1?"":"n"} hasta que digas qué ${sinD===1?"es":"son"} (tocá el día).</div>`;}
+    return h+`</div>`;}
   if(CM.dia){const x=C[CM.dia],n=+CM.dia.slice(0,2),dw=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][new Date(y,m-1,n).getDay()],fz=(r.dias||[]).filter(d=>d.fs===CM.dia)[0];
     h+=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><b style="font-size:17px">${dw.charAt(0).toUpperCase()+dw.slice(1)} ${CM.dia.slice(0,5)}</b><div class="hint">${x?x.mov+" movimiento"+(x.mov===1?"":"s")+" de MP"+(ccPend(x,"todo")?" · "+ccPend(x,"todo")+" por resolver":" · cerrado")+(fz?" · falta facturar "+fm(fz.total):""):"Sin movimientos de Mercado Pago"}</div>
       ${x&&ccPend(x,"todo")?["preg","fac","fer"].filter(t=>x[t]).map(t=>`<div class="rr"><span>${CC_T[t].ic} ${x[t]} ${CC_T[t].t}<small>${CC_T[t].d}</small></span><b style="color:${CC_T[t].c}">${x[t]}</b></div>`).join(""):x?`<div class="okb" style="margin-top:8px">✓ Día cerrado</div>`:""}
@@ -2962,6 +2990,16 @@ function cmCal(r){
   return h+`<div class="hint" style="margin-top:8px">Cada día se cierra solo cuando no le queda nada: transferencias contestadas, lo de facturar facturado y los cobros de feria aclarados contra MP.</div></div>`;
 }
 function cmVolver(){if(CM.busy)return;ir("home");}
+// 01/12 (Lucas: «marcar de forma masiva y facturar de forma masiva»): varios días del calendario → un solo botón
+function cmVarios(){if(CM.busy)return;CM.varios=!CM.varios;CM.marc={};if(CM.varios){CM.dia=null;cdBodyA($("cdSlot"));}cmPint();}
+function cmMarcar(k){if(CM.busy)return;if(CM.marc[k])delete CM.marc[k];else CM.marc[k]=1;cmPint();}
+function cmMarcarPend(){const r=cmDat();if(!r)return;const C=r.cal||{};Object.keys(C).forEach(k=>{if(ccPend(C[k],"todo"))CM.marc[k]=1;});cmPint();}
+function cmFacVarios(){if(CM.busy)return;const r=cmDat();if(!r||r.error)return;const L=(r.listos||[]).filter(z=>CM.marc[z.fs]);if(!L.length)return;CM.busy=true;cmPint();
+  const dec=L.filter(x=>x.k==="mp").map(x=>({id:x.id,op:"fac",nom:x.nom,clave:x.clave,monto:x.monto,fs:x.fs}));
+  run("cierreConfirmar",dec,L.map(x=>x.k==="mp"?{k:"mp",id:x.id}:{k:"app",origen:x.origen,ref:x.ref})).then(x=>{CM.busy=false;
+    if(x&&x.status==="ok"){CM.res=ciResHtml(x);CM.marc={};t(x.hechas?`Listo: ${x.hechas} factura${x.hechas===1?"":"s"} ✓`:"No salió ninguna factura",!x.hechas);olvidar(/^(getCierre|getConciliacion|getFacturas|getSinFacturar)/);}
+    else t((x&&x.msg)||"No se pudo facturar",true);
+    cmPint();window.scrollTo(0,0);});}
 // 01/12 (Lucas: «no me permite ir a noviembre y cerrar esos días pendientes»): ‹ mes › para ir a otro mes (hasta el actual)
 // 01/12 (Lucas: «al tocar el día que no me lleve a otra pantalla: resolverlo ahí mismo»): el Cierre del día se muestra debajo del calendario.
 // Se mueve el mismo bloque (#cdBody) de una pantalla a la otra: son los mismos botones y la misma cuenta.
@@ -2974,7 +3012,7 @@ function cmMesMover(d){const p=CMES.split("-"),f=new Date(+p[0],+p[1]-1+d,1),k=f
 function cmMesNav(){const sig=CMES<HOY_MES;return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button class="btn ol" style="width:auto;min-width:56px;margin:0" aria-label="Mes anterior" onclick="cmMesMover(-1)">‹</button><b style="flex:1;text-align:center;font-size:17px">${esc(mesCorto(CMES))} ${CMES.slice(0,4)}</b><button class="btn ol" style="width:auto;min-width:56px;margin:0${sig?"":";visibility:hidden"}" aria-label="Mes siguiente" onclick="cmMesMover(1)">›</button></div>`;}
 function cmPint(){
   const r=cmDat(), ml=mesCorto(CMES).toLowerCase();
-  $("cmTit").textContent="📅 Cierre de "+ml;
+  $("cmTit").textContent="🔎 Conciliación MP · "+ml;
   if(!r){$("cmBody").innerHTML=est(r);return;}
   if(r.error){$("cmBody").innerHTML=`<div class="card"><div class="wrb">${esc(r.error)}</div><button class="btn sm" style="width:100%" onclick="olvidar(/^getCierreMes/);cmPint()">Probar de nuevo</button></div>`;return;}
   let h=cmMesNav();
@@ -3013,7 +3051,8 @@ function cmPint(){
       :`<button class="btn off" style="min-height:64px;font-size:18px" onclick="t('Primero decidí cada cobro en «Revisar uno por uno»')">Nada listo para facturar</button>`;
     if(r.sinDecidir)h+=`<div class="note" style="color:var(--warn)">Faltan decidir ${r.sinDecidir} cobro${r.sinDecidir===1?"":"s"} (transferencias o dudas): tocá «Revisar uno por uno». Esos no entran en el botón.</div>`;
   } else h+=`<div class="card ok"><div class="card-t"><span>✓ ${esc(r.nombre)} cerrado</span></div><div class="hint">Todo lo que entró a MP Fábrica está facturado. Y el Excel para las contadoras queda listo para armar.</div><button class="btn ol" onclick="MES='${jsq(CMES)}';salto('con')">🔎 Ir a la Conciliación MP</button></div>`;
-  h+=`<div class="note">Lo que se marque «No es venta» o «Transferencia entre cuentas» queda afuera y pasa con su aclaración a la conciliación del mes.</div>`;
+  h+=`<div class="note">Lo que se marque «No es venta» o «Transferencia entre cuentas» queda afuera y pasa con su aclaración al Excel de las contadoras.</div>`;
+  h+=`<button class="btn ol" style="margin-top:10px" onclick="MES='${jsq(CMES)}';salto('con')">📄 Excel para las contadoras y facturas genéricas ›</button>`;
   $("cmBody").innerHTML=h;}
 function cmConfirmar(){if(CM.busy)return;const r=cmDat();if(!r||r.error)return;CM.busy=true;cmPint();
   const dec=r.listos.filter(x=>x.k==="mp").map(x=>({id:x.id,op:"fac",nom:x.nom,clave:x.clave,monto:x.monto,fs:x.fs}));

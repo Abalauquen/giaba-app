@@ -2023,7 +2023,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <h1 id="cdTit">🧾 Cierre del día <span class="nv">nuevo</span></h1>
   <div class="hint">Contabilidad › Cierre del día. Compara lo que entró a <b>MP Fábrica</b> con lo que se registró en la app (ferias, Local, mayoristas, minoristas).</div>
   <div class="dnav"><button onclick="cdMover(-1)" aria-label="Día anterior">‹</button><input class="txt" type="date" id="cdFec" onchange="cdElegir(this.value)" aria-label="Día"><button onclick="cdMover(1)" aria-label="Día siguiente">›</button></div>
-  <div id="cdBody"></div>
+  <div id="cdSlot"><div id="cdBody"></div></div>
 </div>
 
 <!-- 14 CIERRE DE MES (03/11 · mockup-cierre-diario) -->
@@ -2031,6 +2031,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="top"><button class="back" onclick="cmVolver()">Contabilidad</button><span class="who" data-yo></span></div>
   <h1 id="cmTit">📅 Cierre de mes</h1>
   <div id="cmBody"></div>
+  <div id="cmDiaSlot"></div>
 </div></div>
 
 <!-- 15 CUENTAS CORRIENTES (06/11 · mockup-cuentas-corrientes): les debemos / nos deben, y se paga o se cobra desde acá -->
@@ -2143,7 +2144,7 @@ const FX=m=>{const r=dat("getFacturas",m);return r?fxDe(r):r;};
 /* ================= navegación ================= */
 let CUR="home", MES=HOY_MES;
 const PINT={home:home,fact:factPint,sf:sfPint,imp:impPint,iva:ivaPint,rep:repPint,pat:patPint,ret:retPint,con:conPint,cpreg:cpPint,cdia:cdPint,cmes:cmPint,cc:ccPint,ccd:ccdPint,pgc:()=>PagoComun.repintar(),noauth:()=>{}};
-function ir(s){if(!OK&&s!=="noauth")s="noauth";CUR=s;document.querySelectorAll(".scr").forEach(x=>x.hidden=x.id!=="s-"+s);document.querySelectorAll(".mesTit").forEach(h=>h.textContent=mesTxt(MES));(PINT[s]||(()=>{}))();window.scrollTo(0,0);}
+function ir(s){if(!OK&&s!=="noauth")s="noauth";CUR=s;if(s!=="cmes")cdBodyA($("cdSlot"));document.querySelectorAll(".scr").forEach(x=>x.hidden=x.id!=="s-"+s);document.querySelectorAll(".mesTit").forEach(h=>h.textContent=mesTxt(MES));(PINT[s]||(()=>{}))();window.scrollTo(0,0);}
 function salto(s){
   if(s==="sf"){abrirSF();}
   if(s==="con"){CON.fil="Todo";CON.xls=null;}
@@ -2786,7 +2787,7 @@ function cdArmar(r){const dec=[],fac=[];
 function cdSinGuardar(){const r=cdDat();return !!(r&&!r.error&&cdArmar(r).dec.some(d=>{const x=r.pend.find(p=>p.id===d.id);return x&&!x.last;}));}
 function cdVolver(){if(CD.busy)return;if(cdSinGuardar()&&!confirm("Tenés decisiones sin guardar. ¿Salir igual? (se pierden)"))return;CD.sel={};ir("home");}
 function cdIrA(f){if(CD.busy)return;if(cdSinGuardar()&&!confirm("Tenés decisiones sin guardar. ¿Cambiar de día igual? (se pierden)")){$("cdFec").value=CDIA.split("/").reverse().join("-");return;}
-  CDIA=f;CD.sel={};CD.conf=false;CD.res=null;cdPint();window.scrollTo(0,0);}
+  CDIA=f;CD.sel={};CD.conf=false;CD.res=null;cdPint();cdArriba();}
 function cdMover(d){const x=pdmy(CDIA);x.setDate(x.getDate()+d);if(x>HOYD){t("Todavía no llegamos a ese día");return;}cdIrA(dmy(x));}
 function cdElegir(v){if(!v)return;const a=v.split("-");const f=a[2]+"/"+a[1]+"/"+a[0];if(pdmy(f)>HOYD){t("Todavía no llegamos a ese día",true);$("cdFec").value=CDIA.split("/").reverse().join("-");return;}cdIrA(f);}
 function cdActualizar(){if(CD.busy)return;const k="getCierreDia|"+CDIA+"|1";delete V[k];delete TV[k];t("Bajando lo último de Mercado Pago…");
@@ -2895,7 +2896,7 @@ async function cdCtlMandar(L){const ok=[],mal=[];
 function cdCtlRes(o){return o.ok.length||o.mal.length?`<div class="card ${o.mal.length?"wr":"ok"}">${o.ok.map(z=>`<div class="note">✓ ${z}</div>`).join("")}${o.mal.map(z=>`<div class="wrb">${z}</div>`).join("")}</div>`:null;}
 async function cdHacerNC(){if(CD.busy)return;const r=cdDat();if(!r||r.error)return;const K=cdCtl(r);CD.busy=true;cdPint();
   const o=await cdCtlMandar(K.nc);CD.busy=false;CD.conf=false;K.nc.forEach(x=>{delete CQ.sel[x.ref];});CD.hist=[];
-  CQ.res=cdCtlRes(o);olvidar(/^(getCierre|getConciliacion|getFacturas|getSinFacturar)/);t(o.mal.length?"Hubo problemas: mirá el detalle":"Listo ✓",!!o.mal.length);cdPint();window.scrollTo(0,0);}
+  CQ.res=cdCtlRes(o);olvidar(/^(getCierre|getConciliacion|getFacturas|getSinFacturar)/);t(o.mal.length?"Hubo problemas: mirá el detalle":"Listo ✓",!!o.mal.length);cdPint();cdArriba();}
 async function cdGuardarCtl(){if(CD.busy)return;const r=cdDat();if(!r||r.error)return;const K=cdCtl(r);CD.busy=true;cdPint();
   const o=await cdCtlMandar(K.otras);CD.busy=false;K.otras.forEach(x=>{delete CQ.sel[x.ref];delete CQ.real[x.ref];});CD.hist=[];
   CQ.res=cdCtlRes(o);olvidar(/^(getCierre|getConciliacion)/);t(o.mal.length?"Hubo problemas: mirá el detalle":"Guardado ✓",!!o.mal.length);cdPint();}
@@ -2929,12 +2930,12 @@ function ciConHoy(){if(CD.busy||!CI_HOY.length)return;CD.busy=true;cdPint();
   run("cierreConfirmar",[],CI_HOY.map(id=>({k:"mp",id:id,hoy:true}))).then(x=>{CD.busy=false;
     if(x&&x.status==="ok"){CD.res=ciResHtml(x);t(x.hechas?`Listo: ${x.hechas} factura${x.hechas===1?"":"s"} con fecha de hoy ✓`:"No salió ninguna factura",!x.hechas);olvidar(/^(getCierre|getConciliacion|getFacturas|getSinFacturar)/);}
     else t((x&&x.msg)||"No se pudo facturar",true);
-    cdPint();window.scrollTo(0,0);});}
+    cdPint();cdArriba();});}
 function cdConfirmar(){if(CD.busy)return;const r=cdDat();if(!r||r.error)return;const A2=cdArmar(r);CD.busy=true;cdPint();
   run("cierreConfirmar",A2.dec,A2.fac.map(x=>x.k==="mp"?{k:"mp",id:x.id}:{k:"app",origen:x.origen,ref:x.ref})).then(x=>{CD.busy=false;CD.conf=false;
     if(x&&x.status==="ok"){CD.res=ciResHtml(x);CD.sel={};t(x.hechas?`Listo: ${x.hechas} factura${x.hechas===1?"":"s"} ✓`:"No salió ninguna factura",!x.hechas);olvidar(/^(getCierre|getConciliacion|getFacturas|getSinFacturar)/);}
     else t((x&&x.msg)||"No se pudo facturar",true);
-    cdPint();window.scrollTo(0,0);});}
+    cdPint();cdArriba();});}
 
 function cmDat(){return dat("getCierreMes",CMES);}
 function cmMesAnt_(){const p=HOY_MES.split("-"),f=new Date(+p[0],+p[1]-2,1);return f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0");}
@@ -2951,17 +2952,24 @@ function cmCal(r){
     <div class="cc-dw"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cc-g" style="margin-top:5px">`;
   for(let i=0,o=(new Date(y,m-1,1).getDay()+6)%7;i<o;i++)h+=`<span class="cc-d vac"></span>`;
   for(let n=1;n<=nd;n++){const k=fk(n),x=C[k],pp=ccPend(x,"todo"),pf=ccPend(x,F),fut=n>hasta;
-    h+=`<button class="cc-d${fut?" fut":!x?"":pp?" pe":" ok"}${esMes&&n===hasta?" hoy":""}${F!=="todo"&&!fut&&!pf?" dim":""}${CM.dia===k?" sel":""}" ${fut?"disabled":`onclick="CM.dia=CM.dia==='${k}'?null:'${k}';cmPint()"`}>${n}${x&&!fut?(pp?`<u>${["preg","fac","fer"].filter(t=>x[t]).map(t=>`<i style="background:${CC_T[t].c}"></i>`).join("")}</u>`:`<small>✓</small>`):""}</button>`;}
+    h+=`<button class="cc-d${fut?" fut":!x?"":pp?" pe":" ok"}${esMes&&n===hasta?" hoy":""}${F!=="todo"&&!fut&&!pf?" dim":""}${CM.dia===k?" sel":""}" ${fut?"disabled":`onclick="cmDiaToca('${k}')"`}>${n}${x&&!fut?(pp?`<u>${["preg","fac","fer"].filter(t=>x[t]).map(t=>`<i style="background:${CC_T[t].c}"></i>`).join("")}</u>`:`<small>✓</small>`):""}</button>`;}
   h+=`</div><div class="cc-lg"><span><i style="background:var(--good-soft);outline:1px solid var(--good)"></i>cerrado</span><span><i style="background:var(--warn-soft);outline:1px solid var(--warn)"></i>falta</span><span><i style="background:var(--s2)"></i>sin movimientos</span></div>`;
   if(CM.dia){const x=C[CM.dia],n=+CM.dia.slice(0,2),dw=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][new Date(y,m-1,n).getDay()],fz=(r.dias||[]).filter(d=>d.fs===CM.dia)[0];
     h+=`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><b style="font-size:17px">${dw.charAt(0).toUpperCase()+dw.slice(1)} ${CM.dia.slice(0,5)}</b><div class="hint">${x?x.mov+" movimiento"+(x.mov===1?"":"s")+" de MP"+(ccPend(x,"todo")?" · "+ccPend(x,"todo")+" por resolver":" · cerrado")+(fz?" · falta facturar "+fm(fz.total):""):"Sin movimientos de Mercado Pago"}</div>
       ${x&&ccPend(x,"todo")?["preg","fac","fer"].filter(t=>x[t]).map(t=>`<div class="rr"><span>${CC_T[t].ic} ${x[t]} ${CC_T[t].t}<small>${CC_T[t].d}</small></span><b style="color:${CC_T[t].c}">${x[t]}</b></div>`).join(""):x?`<div class="okb" style="margin-top:8px">✓ Día cerrado</div>`:""}
-      ${x?`<button class="btn ${ccPend(x,"todo")?"y":"ol"}" style="margin-top:10px" onclick="ciAbrir('cierre-dia|${jsq(CM.dia)}')">${ccPend(x,"todo")?"Abrir el cierre del "+n+" ›":"Ver el cierre del "+n+" ›"}</button>`:""}</div>`;}
-  else if(pen.length)h+=`<button class="btn y" style="margin-top:12px" onclick="ciAbrir('cierre-dia|${jsq(pen[0])}')">Seguí por el ${+pen[0].slice(0,2)} · el más viejo que falta (${ccPend(C[pen[0]],"todo")} cosas) ›</button>`;
+      ${x?`<button class="btn ${ccPend(x,"todo")?"y":"ol"}" style="margin-top:10px" onclick="cmDiaAca('${jsq(CM.dia)}')">${ccPend(x,"todo")?"Resolver el "+n+" acá abajo ↓":"Ver el cierre del "+n+" ›"}</button>`:""}</div>`;}
+  else if(pen.length)h+=`<button class="btn y" style="margin-top:12px" onclick="cmDiaAca('${jsq(pen[0])}')">Seguí por el ${+pen[0].slice(0,2)} · el más viejo que falta (${ccPend(C[pen[0]],"todo")} cosas) ›</button>`;
   return h+`<div class="hint" style="margin-top:8px">Cada día se cierra solo cuando no le queda nada: transferencias contestadas, lo de facturar facturado y los cobros de feria aclarados contra MP.</div></div>`;
 }
 function cmVolver(){if(CM.busy)return;ir("home");}
 // 01/12 (Lucas: «no me permite ir a noviembre y cerrar esos días pendientes»): ‹ mes › para ir a otro mes (hasta el actual)
+// 01/12 (Lucas: «al tocar el día que no me lleve a otra pantalla: resolverlo ahí mismo»): el Cierre del día se muestra debajo del calendario.
+// Se mueve el mismo bloque (#cdBody) de una pantalla a la otra: son los mismos botones y la misma cuenta.
+function cdArriba(){if(CUR==="cmes"&&$("cdBody")){olvidar(/^getCierreMes/);cmPint();$("cdBody").scrollIntoView({block:"start"});}else window.scrollTo(0,0);}   // en Cierre de mes: también repinta el calendario (el día queda en verde)
+function cdBodyA(dest){const b=$("cdBody");if(b&&dest&&b.parentNode!==dest)dest.appendChild(b);}
+function cmDiaToca(k){if(CD.busy)return;if(CM.dia===k){CM.dia=null;cdBodyA($("cdSlot"));cmPint();return;}cmDiaAca(k);}
+function cmDiaAca(k){if(CD.busy)return;CM.dia=k;cmPint();CDIA=k;CD.sel={};CD.conf=false;CD.res=null;CQ.res=null;
+  cdBodyA($("cmDiaSlot"));cdPint();setTimeout(()=>{if($("cdBody"))$("cdBody").scrollIntoView({behavior:"smooth",block:"start"});},60);}
 function cmMesMover(d){const p=CMES.split("-"),f=new Date(+p[0],+p[1]-1+d,1),k=f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0");if(k>HOY_MES)return;CMES=k;CM.conf=false;CM.res=null;CM.dia=null;cmPint();}
 function cmMesNav(){const sig=CMES<HOY_MES;return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button class="btn ol" style="width:auto;min-width:56px;margin:0" aria-label="Mes anterior" onclick="cmMesMover(-1)">‹</button><b style="flex:1;text-align:center;font-size:17px">${esc(mesCorto(CMES))} ${CMES.slice(0,4)}</b><button class="btn ol" style="width:auto;min-width:56px;margin:0${sig?"":";visibility:hidden"}" aria-label="Mes siguiente" onclick="cmMesMover(1)">›</button></div>`;}
 function cmPint(){

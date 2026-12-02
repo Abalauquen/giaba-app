@@ -1516,15 +1516,15 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   const GRUPOS = [
     { key: "g_ventas", label: "Ventas", desc: "Ferias · Local · Mayoristas · Minoristas · Pedidos para retirar · Incidentes", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar"],
       icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l-2 4v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4z"/><path d="M4 6h16"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
-    { key: "g_stock", label: "Producción y stock", desc: "Producción · Stock · Envíos · Comandas · Roberto", apps: ["produccion","stock","movimientos","comandas","roberto"],
+    { key: "g_stock", label: "Producción y stock", desc: "Producción · Recursos humanos · Stock · Envíos · Comandas · Roberto", apps: ["produccion","horas","stock","movimientos","comandas","roberto"],   // 01/12 (Lucas): sueldos y fichaje van con Producción, no con la chacra
       icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8"/><path d="M7 17h10"/></svg>' },
     { key: "g_plata", label: "Plata", desc: "Caja · Contabilidad · Costos · Compras", apps: ["cajaapp","caja","costos","compras"],
       icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8"/><path d="M9 3v3l-3 4v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-9l-3-4V3"/><path d="M6 13h12"/></svg>' },
-    { key: "g_equipo", label: "Empleados y chacra", desc: "Empleados · Chacra · Mantenimiento", apps: ["horas","chacra","mant"], icon: "" },
+    { key: "g_equipo", label: "Chacra y mantenimiento", desc: "Visitas · Mantenimiento", apps: ["chacra","mant"], icon: "" },
   ];
   // 28/10 (Lucas: "me gustan mucho los logos"): dibujitos de color en vez de los íconos de línea
-  const EMO = { cobros:"🎪", local:"🏪", mayoristas:"📦", revendedores:"🤝", minoristas:"🛍️", retirar:"📦", produccion:"🍯", comandas:"📋", horas:"⏱️", roberto:"👨‍🌾",
-    stock:"📦", movimientos:"🚛", compras:"🧾", caja:"📒", cajaapp:"💰", numeros:"📊", costos:"💲", chacra:"🏡", mant:"🛠️", incidentes:"⚠️", g_ventas:"🛒", g_stock:"📦", g_plata:"💰", g_equipo:"👥" };
+  const EMO = { cobros:"🎪", local:"🏪", mayoristas:"📦", revendedores:"🤝", minoristas:"🛍️", retirar:"📦", produccion:"🍯", comandas:"📋", horas:"👥", roberto:"👨‍🌾",
+    stock:"📦", movimientos:"🚛", compras:"🧾", caja:"📒", cajaapp:"💰", numeros:"📊", costos:"💲", chacra:"🏡", mant:"🛠️", incidentes:"⚠️", g_ventas:"🛒", g_stock:"📦", g_plata:"💰", g_equipo:"🏡" };
   Object.keys(APPS).forEach(function(k){ if (EMO[k]) APPS[k].icon = '<span class="emo">' + EMO[k] + '</span>'; });
   GRUPOS.forEach(function(g){ if (EMO[g.key]) g.icon = '<span class="emo">' + EMO[g.key] + '</span>'; });
   // opciones de adentro de cada app: se abren como Ventas y entran directo a esa pantalla
@@ -2207,13 +2207,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const ALIAS = { retiros:"caja", ventas:"cobros", ferias:"cobros", retirosadmin:"retirar" };
     if (apps.indexOf("caja") !== -1 || apps.indexOf("retiros") !== -1) apps = apps.concat(["cajaapp"]);
     if (NM_VEN.indexOf(nombre) !== -1) apps = apps.concat(["numeros"]);   // 25/11: 📊 Números (Lucas y Adriana)   // 25/11: Caja y Contabilidad, dos botones (el mismo permiso)
-    const ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","g_stock","produccion","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","horas","chacra","mant","numeros","incidentes"];   // 25/11 (repaso aprobado): Ventas · Stock y producción · Plata · Equipo y lugar
+    const ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","g_stock","produccion","horas","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","chacra","mant","numeros","incidentes"];   // 25/11 (repaso aprobado): Ventas · Stock y producción · Plata · Equipo y lugar
     // v3 Mi sueldo (02/11): quien ficha y no es Lucas ni Adriana ve «Mi fichaje y sueldo» (abre directo su sueldo)
     const SOCIO_M = ["Lucas","Adriana"].indexOf(nombre) !== -1;
     // 04/11: para la revendedora es «🏪 Ventas mayoristas» (sus clientes y comisiones); para Lucas y Adriana, «🤝 Revendedoras»
     APPS.revendedores.label = SOCIO_M ? "Revendedoras" : "Ventas mayoristas"; APPS.revendedores.desc = SOCIO_M ? "Aprobar pedidos · comisiones y deudas" : "Tus clientes, pedidos y comisiones";
     APPS.revendedores.icon = '<span class="emo">' + (SOCIO_M ? "🤝" : "🏪") + '</span>';
-    APPS.horas.label = SOCIO_M ? "Empleados" : "Mi fichaje y sueldo"; APPS.horas.desc = SOCIO_M ? "Fichaje, horas y sueldos" : "Mis horas · 💵 Mi sueldo";
+    APPS.horas.label = SOCIO_M ? "Recursos humanos" : "Mi fichaje y sueldo"; APPS.horas.desc = SOCIO_M ? "Fichaje, horas y sueldos de empleados" : "Mis horas · 💵 Mi sueldo";
     if (!SOCIO_M && apps.indexOf("fichar") !== -1 && apps.indexOf("horas") === -1) apps = apps.concat(["horas"]);
     apps = apps.map(function(k){ return ALIAS[k] || k; }).filter(function(k, i, arr){ return arr.indexOf(k) === i && APPS[k]; });
     if (apps.indexOf("minoristas") !== -1 && apps.indexOf("mayoristas") === -1) apps.push("mayoristas"); // quien ve minoristas, ve también mayoristas
@@ -2379,7 +2379,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       const ICON_BELL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
       const ICON_BOX = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>';
       // v3: cada pendiente es una tarjeta tipo comanda (Zeus) con el color del semáforo
-      const ETQ = { cobros:"Ferias", revendedores:"Revendedoras", local:"Local Dulcería", comandas:"Comandas", retirar:"Pedidos para retirar", mayoristas:"Mayoristas", minoristas:"Ventas online", movimientos:"Envíos", incidentes:"Incidentes", caja:"A pagar", stock:"Stock", compras:"Compras / gastos", chacra:"Chacra", mant:"Mantenimiento", produccion:"Producción", horas:"Fichaje y sueldos" };
+      const ETQ = { cobros:"Ferias", revendedores:"Revendedoras", local:"Local Dulcería", comandas:"Comandas", retirar:"Pedidos para retirar", mayoristas:"Mayoristas", minoristas:"Ventas online", movimientos:"Envíos", incidentes:"Incidentes", caja:"A pagar", stock:"Stock", compras:"Compras / gastos", chacra:"Chacra", mant:"Mantenimiento", produccion:"Producción", horas:"Recursos humanos" };
       const ORDc = { r:0, y:1, g:2, o:3, "":4, b:5 }, COLN = { r:"Urgente", y:"Hoy", g:"Listo", o:"Plata", "":"Pendiente", b:"Lo que viene" };
       const colorDe = function(it){ if (it.prox) return "b"; if (it.app === "retirar" && (it.rojo || it.hoy)) return "r"; if (it.app === "chacra" && it.hoy) return "r"; return it.rojo ? (it.app === "caja" || it.app === "mayoristas" ? "o" : "r") : it.verde ? "g" : (it.app === "stock" || it.app === "compras" ? "" : "y"); };
       const tks = items.map(function(it, i){ return { it: it, c: colorDe(it), i: i }; }).sort(function(a, b){ return (ORDc[a.c] - ORDc[b.c]) || (a.i - b.i); });

@@ -1263,6 +1263,16 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 .sx .grp{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
 .sx .emp{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;cursor:pointer;text-align:left;color:var(--ink);font-family:inherit;width:100%}
 .sx .dec{border:2px solid var(--warn);background:var(--warn-soft);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.sx .scal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.sx .scal .dn{font-size:11px;color:var(--ink-soft);text-align:center;font-weight:800;letter-spacing:.06em}
+.sx .scal .c{border:0;border-radius:12px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;background:var(--surface,rgba(127,127,127,.12));color:var(--ink-soft);position:relative;padding:4px 0;cursor:pointer}
+.sx .scal .c b{font-size:16px}.sx .scal .c small{font-size:10px;font-weight:800;line-height:1.1}
+.sx .scal .c.ok{background:var(--good-soft);color:var(--good)}.sx .scal .c.fer{background:rgba(150,120,230,.22);color:#b9a2f0}
+.sx .scal .c.enf{background:var(--blue-soft);color:var(--blue)}.sx .scal .c.dud{background:var(--warn-soft);color:var(--warn)}
+.sx .scal .c.mal{background:var(--red-soft);color:var(--red)}.sx .scal .c.fs{background:transparent;opacity:.5;cursor:default}
+.sx .scal .c.sel{outline:2.5px solid var(--accent);outline-offset:1px}.sx .scal .c .pt{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.sx .slg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ink-soft)}.sx .slg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.sx .skp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sx .skp div{border-radius:12px;padding:8px 4px;text-align:center}.sx .skp b{display:block;font-size:20px}.sx .skp small{font-size:11px}
 .sx .dd{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0 0;cursor:pointer;min-height:48px}
 .sx .dd .t{display:flex;flex-direction:column;gap:2px}
 .sx .dd .t b{font-size:15px}
@@ -1543,6 +1553,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   var GIABA_BASE_URL = "https://abalauquen.github.io/giaba-app/web/";
   var GIABA_NAV_APP = ((function(){try{return (new URLSearchParams(location.search).get("app")||"").replace(/[^\w-]/g,"");}catch(e){return "";}})()||"chacra") === "chacra" ? "chacra" : "horas";   // menú de navegación (Nav.html): en qué app estoy
   var MODO = ((function(){try{return (new URLSearchParams(location.search).get("app")||"").replace(/[^\w-]/g,"");}catch(e){return "";}})()||"chacra");
+  if (MODO === "horas" || MODO === "sueldos") document.title = "Recursos humanos";   // 01/12 (Lucas): no es de la chacra
 </script>
 <script>
 (function(){
@@ -1910,16 +1921,53 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (d.tipo === "trabajo") return [["","Pagar lo fichado"],["enfermo","Marcar: se fue enfermo"]];
     return [["pagar","Pagar " + (d.tipo === "feriado" ? "el feriado" : "el día")],["no","No pagar"]];
   }
+  // 01/12 (Lucas: «un calendario… bien visual los días que vino y los que no, y los feriados»): calendario del mes arriba; tocás un día y se abre abajo
+  function calSue(s){
+    const p = s.mes.split("-"), y = +p[0], m = +p[1] - 1, nd = new Date(y, m + 1, 0).getDate(), M = {};
+    s.dias.forEach(function(d){ M[d.fecha] = d; });
+    const cls = function(d, finde){
+      if (!d) return finde ? "fs" : "";
+      if (d.tipo === "trabajo") return "ok";
+      if (d.tipo === "extra") return d.pend ? "dud" : "ok";
+      if (d.tipo === "feriado") return "fer";
+      if (d.pend) return "dud";
+      if (d.tipo === "falta") return d.motivo || d.pag ? "enf" : "mal";   // 01/12 (Lucas): si avisó (enfermo, lesión, etc.) no es «no vino» en rojo
+      if (d.tipo === "vineSinFichar") return "dud";
+      if (d.tipo === "sinAviso") return d.pag ? "enf" : "mal";
+      return "";
+    };
+    const sub = function(d){
+      if (!d) return "";
+      if (d.tipo === "trabajo" || (d.tipo === "extra" && !d.pend)) return d.min ? Math.floor(d.min / 60) + ":" + ("0" + Math.round(d.min % 60)).slice(-2) : "vino";
+      if (d.tipo === "feriado") return d.pag ? "feriado $" : "feriado";
+      if (d.pend) return "¿?";
+      if (d.tipo === "falta") return d.motivo === "Enfermo" ? "enfermo" : d.pag ? "se paga" : d.marca && d.marca.decision === "compensa" ? "compensa" : d.motivo === "Otro" && /lesi|m[eé]dic|doctor|operac|accident/i.test(d.marca && d.marca.nota || "") ? "médico" : d.motivo ? "avisó" : "no vino";
+      if (d.tipo === "vineSinFichar") return "sin fichar";
+      return d.pag ? "se paga" : "no vino";
+    };
+    let h = '<div class="card" style="gap:10px"><div class="scal">' + ["LUN","MAR","MIÉ","JUE","VIE","SÁB","DOM"].map(function(x){ return '<div class="dn">' + x + '</div>'; }).join("");
+    const off = (new Date(y, m, 1).getDay() + 6) % 7; for (let i = 0; i < off; i++) h += "<div></div>";
+    let nV = 0, nF = 0, nE = 0, nD = 0, nM = 0;
+    for (let k = 1; k <= nd; k++){
+      const f = ("0" + k).slice(-2) + "/" + ("0" + (m + 1)).slice(-2) + "/" + y, d = M[f], wd = new Date(y, m, k).getDay(), c = cls(d, wd === 0 || wd === 6);
+      if (c === "ok") nV++; else if (c === "fer") nF++; else if (c === "enf") nE++; else if (c === "dud") nD++; else if (c === "mal") nM++;
+      h += '<button type="button" class="c ' + c + (SEDIT === f ? " sel" : "") + '"' + (d ? ' data-cal="' + f + '"' : ' disabled') + '><b>' + k + '</b><small>' + esc(sub(d)) + '</small>' + (c === "dud" ? '<span class="pt"></span>' : '') + '</button>';
+    }
+    h += '</div><div class="slg"><span><i style="background:var(--good-soft);border:1px solid var(--good)"></i>Vino</span><span><i style="background:rgba(150,120,230,.22);border:1px solid #b9a2f0"></i>Feriado</span><span><i style="background:var(--blue-soft);border:1px solid var(--blue)"></i>Avisó (enfermo, médico) / se paga</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>Para decidir</span><span><i style="background:var(--red-soft);border:1px solid var(--red)"></i>No vino</span></div>'
+      + '<div class="skp"><div style="background:var(--good-soft);color:var(--good)"><b>' + nV + '</b><small>vino</small></div><div style="background:rgba(150,120,230,.22);color:#b9a2f0"><b>' + nF + '</b><small>feriado</small></div><div style="background:var(--blue-soft);color:var(--blue)"><b>' + nE + '</b><small>con aviso / pago</small></div><div style="background:' + (nD ? "var(--warn-soft);color:var(--warn)" : nM ? "var(--red-soft);color:var(--red)" : "var(--good-soft);color:var(--good)") + '"><b>' + (nD || nM) + '</b><small>' + (nD ? "a decidir" : "no vino") + '</small></div></div>'
+      + '<span class="sm">Tocá un día para ver el detalle y decidir.</span></div>';
+    return h;
+  }
   function pintarSueE(){
     const r = SE, s = r.s;
-    let h = "";
+    let h = calSue(s);
     const pend = s.dias.filter(function(d){ return d.pend; });
     if (pend.length){
       h += '<div class="dec"><b style="font-size:16px;color:var(--warn)">⚠ ' + pend.length + (pend.length === 1 ? " día para decidir" : " días para decidir") + '</b>';
       pend.forEach(function(d){
         const ops = d.tipo === "extra" ? [["pagar","Pagar las horas"],["no","No pagar"],["compensa","Compensa otro día"]] : [["pagar","Pagar 8 h"],["no","No pagar"]];
-        h += '<div class="t" style="display:flex;flex-direction:column;gap:2px"><b>' + esc(d.dia) + ' · ' + (d.tipo === "extra" ? "Día extra" + (d.min ? " · fichó " + hm(d.min) : "") : esc(d.motivo === "Enfermo" ? "🤒 Enfermo" : d.motivo || "No vino")) + '</b><span class="sm">' + esc(subDia(d)) + (d.marca && d.marca.cert ? ' · <a class="lnk" href="' + esc(d.marca.cert) + '" target="_blank" rel="noopener">ver certificado</a>' : "") + '</span></div>'
-          + '<div class="opt">' + ops.map(function(o){ return '<button data-dec="' + o[0] + '" data-f="' + d.fecha + '">' + o[1] + '</button>'; }).join("") + '</div>';
+        h += '<div class="t" style="display:flex;flex-direction:column;gap:2px"><b>' + esc(d.dia) + ' · ' + (d.tipo === "extra" ? "Día extra" + (d.min ? " · fichó " + hm(d.min) : "") : esc(d.motivo === "Enfermo" ? "🤒 Enfermo" : d.motivo === "Otro" && d.marca && d.marca.nota ? "Avisó: " + d.marca.nota.trim() : d.motivo || "No vino")) + '</b><span class="sm">' + esc(subDia(d)) + (d.marca && d.marca.cert ? ' · <a class="lnk" href="' + esc(d.marca.cert) + '" target="_blank" rel="noopener">ver certificado</a>' : "") + '</span></div>'
+          + '<div class="opt">' + ops.map(function(o){ return '<button data-dec="' + o[0] + '" data-f="' + d.fecha + '">' + o[1] + '</button>'; }).join("") + '<button data-cal="' + d.fecha + '">Pagar otras horas…</button></div>';   // 01/12 (Lucas: «decidir si le pago algunas horas o no y cuántas»)
       });
       h += '</div>';
     }
@@ -2003,6 +2051,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     Array.prototype.forEach.call(el("sueeBody").querySelectorAll("[data-dec]"), function(b){ b.addEventListener("click", function(){
       b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x === b); });
       run("decidirDiaEmp", { emp: SEN, fecha: b.dataset.f, decision: b.dataset.dec, horas: b.dataset.dec === "pagar" && !/extra/.test(b.textContent) && b.textContent.indexOf("horas") === -1 ? 8 : "" }).then(function(x){ if (x && x.status === "ok"){ toast("Guardado ✓"); SPAG.monto = null; cargarSueE(); } else toast((x && x.msg) || "No se pudo", true); });
+    }); });
+    Array.prototype.forEach.call(el("sueeBody").querySelectorAll("[data-cal]"), function(b){ b.addEventListener("click", function(){
+      SEDIT = SEDIT === b.dataset.cal ? "" : b.dataset.cal; pintarSueE();
+      setTimeout(function(){ const t = el("sueeBody").querySelector('.dd[data-f="' + SEDIT + '"]'); if (t) t.scrollIntoView({ block: "center", behavior: "smooth" }); }, 30);
     }); });
     Array.prototype.forEach.call(el("sueeBody").querySelectorAll(".dd"), function(rw){ rw.addEventListener("click", function(){ SEDIT = SEDIT === rw.dataset.f ? "" : rw.dataset.f; pintarSueE(); }); });
     let edMot = "";

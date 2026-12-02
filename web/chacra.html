@@ -1938,6 +1938,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     };
     const sub = function(d){
       if (!d) return "";
+      if (esDoble(d)) return "doble";
       if (d.tipo === "trabajo" || (d.tipo === "extra" && !d.pend)) return d.min ? Math.floor(d.min / 60) + ":" + ("0" + Math.round(d.min % 60)).slice(-2) : "vino";
       if (d.tipo === "feriado") return d.pag ? "feriado $" : "feriado";
       if (d.pend) return "¿?";
@@ -1958,6 +1959,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       + '<span class="sm">Tocá un día para ver el detalle y decidir.</span></div>';
     return h;
   }
+  // 01/12 (Lucas: «sí, cambialo»): el día extra (finde o feriado) se puede pagar doble = el doble de las horas fichadas
+  function dobleHs(d){ return Math.round((d.min || 0) * 2 / 60 * 100) / 100; }
+  function esDoble(d){ return d.tipo === "extra" && d.marca && d.marca.decision === "pagar" && d.marca.horas != null && d.min > 0 && Math.abs(d.marca.horas - dobleHs(d)) < 0.02; }
   function pintarSueE(){
     const r = SE, s = r.s;
     let h = calSue(s);
@@ -1965,7 +1969,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (pend.length){
       h += '<div class="dec"><b style="font-size:16px;color:var(--warn)">⚠ ' + pend.length + (pend.length === 1 ? " día para decidir" : " días para decidir") + '</b>';
       pend.forEach(function(d){
-        const ops = d.tipo === "extra" ? [["pagar","Pagar las horas"],["no","No pagar"],["compensa","Compensa otro día"]] : [["pagar","Pagar 8 h"],["no","No pagar"]];
+        const ops = d.tipo === "extra" ? [["pagar","Pagar las horas"],["doble","Pagar doble"],["no","No pagar"],["compensa","Compensa otro día"]] : [["pagar","Pagar 8 h"],["no","No pagar"]];
         h += '<div class="t" style="display:flex;flex-direction:column;gap:2px"><b>' + esc(d.dia) + ' · ' + (d.tipo === "extra" ? "Día extra" + (d.min ? " · fichó " + hm(d.min) : "") : esc(d.motivo === "Enfermo" ? "🤒 Enfermo" : d.motivo === "Otro" && d.marca && d.marca.nota ? "Avisó: " + d.marca.nota.trim() : d.motivo || "No vino")) + '</b><span class="sm">' + esc(subDia(d)) + (d.marca && d.marca.cert ? ' · <a class="lnk" href="' + esc(d.marca.cert) + '" target="_blank" rel="noopener">ver certificado</a>' : "") + '</span></div>'
           + '<div class="opt">' + ops.map(function(o){ return '<button data-dec="' + o[0] + '" data-f="' + d.fecha + '">' + o[1] + '</button>'; }).join("") + '<button data-cal="' + d.fecha + '">Pagar otras horas…</button></div>';   // 01/12 (Lucas: «decidir si le pago algunas horas o no y cuántas»)
       });
@@ -2036,9 +2040,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
           if (d.tipo === "trabajo") h += '<span class="sm">Las horas se corrigen en Horas (‹ atrás). Si se fue por estar enfermo y le pagan el día completo:</span><div class="opt"><button data-ed="pagar" data-mot="Enfermo">Se fue enfermo · pagar 8 h</button>' + (d.marca ? '<button data-ed="" data-mot="">Sacar la marca</button>' : "") + '</div>';
           else if (d.tipo === "vineSinFichar") h += '<span class="sm">Cargale la entrada y la salida en Horas (‹ atrás).</span>';
           else {
-            const ops = d.tipo === "extra" ? [["pagar","Pagar las horas"],["no","No pagar"],["compensa","Compensa otro día"]] : [["pagar","Pagar"],["no","No pagar"]];
+            const ops = d.tipo === "extra" ? [["pagar","Pagar las horas"],["doble","Pagar doble"],["no","No pagar"],["compensa","Compensa otro día"]] : [["pagar","Pagar"],["no","No pagar"]];
             h += (d.tipo === "sinAviso" ? '<span class="label">¿Por qué no vino?</span><div class="opt" id="edMot">' + ["Enfermo","No se trabajó","Otro"].map(function(m){ return '<button data-m="' + m + '">' + (m === "Enfermo" ? "🤒 Enfermo" : m) + '</button>'; }).join("") + '</div>' : "")
-              + '<div class="opt">' + ops.map(function(o){ return '<button data-ed="' + o[0] + '" class="' + (d.marca && d.marca.decision === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>'
+              + '<div class="opt">' + ops.map(function(o){ return '<button data-ed="' + o[0] + '" class="' + (esDoble(d) ? (o[0] === "doble" ? "on" : "") : d.marca && d.marca.decision === o[0] ? "on" : "") + '">' + o[1] + '</button>'; }).join("") + '</div>'
               + (d.tipo !== "extra" || true ? '<div class="fl"><span class="label">Horas a pagar' + (d.tipo === "extra" ? " (vacío = las fichadas)" : "") + '</span><input class="inpS" id="edHs" inputmode="decimal" value="' + (d.marca && d.marca.horas !== null && d.marca.horas !== undefined ? String(d.marca.horas).replace(".", ",") : (d.tipo === "extra" ? "" : "8")) + '"></div>' : "");
           }
           h += '</div>';
@@ -2050,7 +2054,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     // eventos
     Array.prototype.forEach.call(el("sueeBody").querySelectorAll("[data-dec]"), function(b){ b.addEventListener("click", function(){
       b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x === b); });
-      run("decidirDiaEmp", { emp: SEN, fecha: b.dataset.f, decision: b.dataset.dec, horas: b.dataset.dec === "pagar" && !/extra/.test(b.textContent) && b.textContent.indexOf("horas") === -1 ? 8 : "" }).then(function(x){ if (x && x.status === "ok"){ toast("Guardado ✓"); SPAG.monto = null; cargarSueE(); } else toast((x && x.msg) || "No se pudo", true); });
+      const dd = s.dias.filter(function(x){ return x.fecha === b.dataset.f; })[0] || {};
+      run("decidirDiaEmp", b.dataset.dec === "doble" ? { emp: SEN, fecha: b.dataset.f, decision: "pagar", horas: dobleHs(dd) } : { emp: SEN, fecha: b.dataset.f, decision: b.dataset.dec, horas: b.dataset.dec === "pagar" && !/extra/.test(b.textContent) && b.textContent.indexOf("horas") === -1 ? 8 : "" }).then(function(x){ if (x && x.status === "ok"){ toast("Guardado ✓"); SPAG.monto = null; cargarSueE(); } else toast((x && x.msg) || "No se pudo", true); });
     }); });
     Array.prototype.forEach.call(el("sueeBody").querySelectorAll("[data-cal]"), function(b){ b.addEventListener("click", function(){
       SEDIT = SEDIT === b.dataset.cal ? "" : b.dataset.cal; pintarSueE();
@@ -2062,6 +2067,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     Array.prototype.forEach.call(el("sueeBody").querySelectorAll("[data-ed]"), function(b){ b.addEventListener("click", function(){
       const d = s.dias.filter(function(x){ return x.fecha === SEDIT; })[0] || {};
       const p = { emp: SEN, fecha: SEDIT, decision: b.dataset.ed, horas: el("edHs") ? el("edHs").value : (b.dataset.ed === "pagar" ? 8 : "") };
+      if (b.dataset.ed === "doble"){ p.decision = "pagar"; p.horas = dobleHs(d); }
       if (b.dataset.mot !== undefined){ p.motivo = b.dataset.mot; if (!b.dataset.mot) p.decision = ""; }
       else if (d.tipo === "sinAviso"){ if (!edMot){ toast("Elegí por qué no vino", true); return; } p.motivo = edMot; }
       run("decidirDiaEmp", p).then(function(x){ if (x && x.status === "ok"){ toast("Guardado ✓"); SEDIT = ""; SPAG.monto = null; cargarSueE(); } else toast((x && x.msg) || "No se pudo", true); });

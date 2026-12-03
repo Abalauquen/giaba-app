@@ -1136,6 +1136,15 @@ button.ped{border:0;border-left:8px solid var(--warn);color:inherit;font-family:
 .pl .ok{color:var(--good)}
 .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--line-2);width:100%;text-align:left;min-height:60px}
 .it.on{border-color:var(--accent);background:var(--accent-soft)}
+/* 03/12 «Le di insumos» con el pedido: renglón con − / + y «✓ Se lo di» */
+.ri{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--line-2)}
+.ri.ok{border-color:var(--good)}.ri.no .n,.ri.no .stp{opacity:.45}
+.ri .c{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ri .n{font-size:16px;font-weight:800}.ri small{font-size:13px;color:var(--ink-mid);font-weight:600}.ri small .al{color:var(--bad,#ff8a7e);font-weight:800}
+.ri .stp{grid-template-columns:46px 72px 46px}.ri .stp button{height:44px;font-size:22px}.ri .stp input{height:44px}
+.ri .sd{min-height:44px;border-radius:12px;border:2px solid var(--line-2);background:transparent;color:var(--ink-mid);font-weight:800;font-size:15px;padding:0 12px;white-space:nowrap}
+.ri .sd.on{background:var(--good);border-color:var(--good);color:#10301d}
+.rgr{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-mid);font-weight:800;margin-top:6px}
 .it .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.it .t b{font-size:16px}.it .t span{font-size:14px;color:var(--ink-mid);font-weight:600}
 .it .m{font-weight:800;font-size:16px;white-space:nowrap}
 .det{background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
@@ -1511,11 +1520,52 @@ function abrirItems(modo){conD(()=>{
   /* 21/11 (Lucas, mockup «Pedido a Roberto»): un solo pedido; lo que piden los envíos abiertos ya viene adentro y no se puede bajar de ahí */
   if(modo==="pedido")Object.keys(D.envio||{}).forEach(sku=>{const L=D.envio[sku],n=L.reduce((a,x)=>a+(Number(x.cant)||0),0);if(!n)return;const it=nuevoIt(entDe({sku},"p"),n);it.min=n;it.para=L;IT.items.push(it);});
   $("itStep").textContent=TIT[modo][0];$("itH1").textContent=TIT[modo][1];$("itSv").textContent="";$("itBus").value="";$("itNota").value="";$("itEd").hidden=true;
+  if(modo==="insumos"){const pd=(D.pedidos||[]).find(c=>!c.insumosDados);if(pd){elegirPed(pd.id);show("items");return;}}
   itPint();show("items");});
 }
 function catalogo(){const C=IT.modo==="insumos"?MPI:P;return Object.keys(C).map(k=>C[k]);}
 function nuevoIt(e,cant,precio){return{k:e.k,sku:e.sku,nombre:e.full,cant:Number(cant)||0,precio:precio!=null?Number(precio)||0:e.precio||0};}
-function elegirPed(id){IT.ped=id;if(id){const c=D.pedidos.find(x=>x.id===id);IT.items=c.items.filter(i=>!i.listo).map(i=>nuevoIt(entDe(i,"p"),i.cant));}else IT.items=[];itPint();}
+function elegirPed(id){IT.ped=id;if(IT.modo==="insumos"){IT.items=id?insDePed(D.pedidos.find(x=>x.id===id)):[];itPint();return;}
+  if(id){const c=D.pedidos.find(x=>x.id===id);IT.items=c.items.filter(i=>!i.listo).map(i=>nuevoIt(entDe(i,"p"),i.cant));}else IT.items=[];itPint();}
+/* 03/12 (Lucas, mockup «Le di insumos»): con el pedido ya cargado, la app trae los materiales de la receta; se tilda «✓ Se lo di»
+   y se corrige la cantidad. Parte de pago: fruta, azúcar, frascos, tapas, agar agar y bolsas al vacío (último precio de compra).
+   Etiquetas y precintos solo salen del stock. Termocontraíble y stevia no se le dan. La fruta va en cajas (kg de la última caja comprada). */
+const GI={fra:"Frascos y tapas · parte de pago",fru:"Fruta · parte de pago",otr:"Azúcar, agar y bolsas · parte de pago",eti:"Etiquetas y precintos · no cuentan como pago"},GIO=["fra","fru","otr","eti"];
+function gDeCat(e){return e.cat==="Fruta"?"fru":e.cat==="Frascos y tapas"?"fra":e.cat==="Etiquetas"?"eti":"otr";}
+function hayMP(sku){const x=(D.mp||[]).find(y=>y.sku===sku);return x?Number(x.actual)||0:null;}
+function insDePed(c){
+  const A={},O=[];
+  (c.items||[]).forEach(i=>{const n=Number(i.cant)||0;((D.matsIns||{})[i.sku]||[]).forEach(m=>{if(!A[m.sku]){A[m.sku]={m,lleva:0};O.push(m.sku);}A[m.sku].lleva+=m.porU*n;});});
+  return O.map(k=>{const {m,lleva}=A[k],e=MPI[k]||entDe({sku:k,nombre:m.detalle},"i"),g=m.g||gDeCat(e),fru=g==="fru";
+    let cant=fru?Math.round(lleva*10)/10:Math.ceil(lleva-1e-9);const it=nuevoIt(e,cant,m.pago===false?0:e.precio);
+    it.g=g;it.pago=m.pago!==false;it.on=!fru;it.hay=hayMP(k);it.caja=fru?Number((D.cajaKg||{})[k])||0:0;
+    if(it.caja){it.cj=Math.max(1,Math.ceil(cant/it.caja-1e-9));it.cant=Math.round(it.cj*it.caja*100)/100;}
+    return it;}).sort((a,b)=>GIO.indexOf(a.g)-GIO.indexOf(b.g));
+}
+function insPint(){
+  const L=IT.items;$("itListLbl").textContent=IT.ped?"Lo que lleva el pedido "+IT.ped:"Lo que le diste";
+  if(!L.length){$("itList").innerHTML='<div class="empty">'+(IT.ped?"Este pedido no tiene materiales en la receta.":"Todavía no agregaste nada.")+'</div>';return;}
+  const todo=L.every(x=>x.on!==false);
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hint" style="margin:0">Tocá «✓» en lo que le diste y corregí la cantidad si fue otra.</span><button class="btn ol" style="flex:0 0 auto;width:auto;min-height:44px;padding:0 12px" onclick="insTodo()">${todo?"Destildar todo":"✓ Se lo di todo"}</button></div>`,g="";
+  L.forEach((x,i)=>{if(x.g===undefined){const e=ALL()[x.k]||{};x.g=gDeCat(e);x.pago=x.g!=="eti";x.on=true;x.hay=hayMP(x.sku);}
+    if(x.g!==g){g=x.g;h+=`<div class="rgr">${esc(GI[g]||"")}</div>`;}
+    const p=ALL()[x.k]||{nombre:x.nombre,u:"u"},u=p.u==="kg"?"kg":p.u==="u"?"u.":p.u,on=x.on!==false;
+    const falta=x.hay!=null&&on&&x.cant>x.hay+1e-9,cj=x.g==="fru"&&x.caja;
+    const val=cj?x.cj:fq(x.cant);
+    const det=[cj?x.cj+" caja"+(x.cj===1?"":"s")+" de "+fq(x.caja)+" kg = "+fq(x.cant)+" kg":"",x.hay!=null?"tenemos "+fq(x.hay)+" "+u:"",falta?`<span class="al">faltan ${fq(x.cant-x.hay)} en el stock</span>`:"",
+      !on?"":x.pago===false?"solo sale del stock":x.precio?"💵 se descuenta "+fm(x.cant*x.precio):`<span class="al" onclick="itEditar(${i})">falta el precio · tocá</span>`].filter(Boolean).join(" · ");
+    h+=`<div class="ri ${on?"ok":"no"}"><span class="n">${esc(p.full||p.nombre)}</span><span class="c"><span class="stp"><button onclick="insQ(${i},-1)" aria-label="menos">−</button><input inputmode="decimal" value="${val}" onchange="insSet(${i},this.value)"><button onclick="insQ(${i},1)" aria-label="más">+</button></span><span style="font-size:14px;color:var(--ink-mid);font-weight:700">${cj?"cajas":esc(u)}</span><button class="sd ${on?"on":""}" style="margin-left:auto" onclick="insOn(${i})">${on?"✓ Se lo di":"Se lo di"}</button></span><small>${det}</small>`
+      +(x.g==="fru"&&!x.caja&&on?`<span class="c"><small>¿Cuántos kg trae la caja?</small><input class="txt num" style="width:90px;min-height:40px" inputmode="decimal" placeholder="kg" onchange="insCaja(${i},this.value)"></span>`:"")+`</div>`;});
+  const f=L.filter(x=>x.on!==false&&x.hay!=null&&x.cant>x.hay+1e-9);
+  if(f.length)h+=`<div class="wrb">⚠ De ${f.map(x=>esc((ALL()[x.k]||x).nombre||x.nombre)).join(", ")} le diste más de lo que figura en el stock de Fábrica. Al guardar queda en 0 y te queda el aviso para revisar cuántos había.</div>`;
+  $("itList").innerHTML=h;
+}
+function insTodo(){const v=!IT.items.every(x=>x.on!==false);IT.items.forEach(x=>x.on=v);itPint();}
+function insOn(i){const x=IT.items[i];x.on=x.on===false;itPint();}
+function insQ(i,d){const x=IT.items[i];if(x.g==="fru"&&x.caja){x.cj=Math.max(0,(x.cj||0)+d);x.cant=Math.round(x.cj*x.caja*100)/100;}else x.cant=Math.max(0,Math.round(((x.cant||0)+d)*100)/100);itPint();}
+function insSet(i,v){const x=IT.items[i],n=Math.max(0,pm(v)||0);if(x.g==="fru"&&x.caja){x.cj=Math.round(n);x.cant=Math.round(x.cj*x.caja*100)/100;}else x.cant=n;itPint();}
+function insCaja(i,v){const x=IT.items[i],kg=pm(v)||0;if(!(kg>0))return;x.caja=kg;D.cajaKg=D.cajaKg||{};D.cajaKg[x.sku]=kg;x.cj=Math.max(1,Math.ceil(x.cant/kg-1e-9));x.cant=Math.round(x.cj*kg*100)/100;
+  run("setFormatoMP","Roberto",x.sku,"Caja",kg).then(r=>{if(r&&r.status==="ok")t("Listo: la caja de "+(x.nombre||"")+" trae "+fq(kg)+" kg");});itPint();}
 function editar(m){
   run("getRobertoCarga",m.first).then(r=>{
     if(!r||r.status!=="ok"){t((r&&r.msg)||"No se pudo abrir");return;}
@@ -1528,12 +1578,13 @@ function editar(m){
 }
 function itPint(){
   const m=IT.modo,cat=catalogo(),conPrecio=m!=="pedido",PEDS=D.pedidos||[];
-  $("itPedBox").hidden=!(m==="entrega"&&PEDS.length&&!IT.edit);
-  $("itPed").innerHTML=[null].concat(PEDS.map(c=>c.id)).map((v,i)=>`<button class="chip${v===IT.ped?" on":""}" data-i="${i}">${v?"Pedido "+esc(v)+" · "+esc(String(PEDS.find(c=>c.id===v).fecha||"").slice(0,5)):"Sin pedido"}</button>`).join("");
+  $("itPedBox").hidden=!((m==="entrega"||m==="insumos")&&PEDS.length&&!IT.edit);
+  $("itPed").innerHTML=[null].concat(PEDS.map(c=>c.id)).map((v,i)=>{const c=v&&PEDS.find(c=>c.id===v);return `<button class="chip${v===IT.ped?" on":""}" data-i="${i}">${v?"Pedido "+esc(v)+" · "+esc(String(c.fecha||"").slice(0,5))+(m==="insumos"?" · "+c.items.reduce((a,x)=>a+(Number(x.cant)||0),0)+" u."+(c.insumosDados?" · insumos ✓":""):""):"Sin pedido"}</button>`;}).join("");
   $("itPed").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;elegirPed(i?PEDS[i-1].id:null);});
   // lista cargada
   if(m==="pedido"){itPintPed();}else if($("itMats"))$("itMats").hidden=true;
-  else $("itList").innerHTML=IT.items.length?IT.items.map((x,i)=>{const p=ALL()[x.k]||{nombre:x.nombre,u:"u"};const u=p.u==="kg"?"kg":p.u==="u"?"u.":p.u;return `<button class="it" onclick="itEditar(${i})"><span class="t"><b>${esc(p.full||p.nombre)}</b><span>${fq(x.cant)} ${esc(u)}${conPrecio?" × "+(x.precio?fm(x.precio):'<span class="al">falta el precio</span>'):""} · tocá para cambiar</span></span><span class="m">${conPrecio?fm(x.cant*x.precio):fq(x.cant)+" "+esc(u)}</span></button>`;}).join(""):'<div class="empty">Todavía no agregaste nada.</div>';
+  if(m==="insumos")insPint();
+  else if(m!=="pedido")$("itList").innerHTML=IT.items.length?IT.items.map((x,i)=>{const p=ALL()[x.k]||{nombre:x.nombre,u:"u"};const u=p.u==="kg"?"kg":p.u==="u"?"u.":p.u;return `<button class="it" onclick="itEditar(${i})"><span class="t"><b>${esc(p.full||p.nombre)}</b><span>${fq(x.cant)} ${esc(u)}${conPrecio?" × "+(x.precio?fm(x.precio):'<span class="al">falta el precio</span>'):""} · tocá para cambiar</span></span><span class="m">${conPrecio?fm(x.cant*x.precio):fq(x.cant)+" "+esc(u)}</span></button>`;}).join(""):'<div class="empty">Todavía no agregaste nada.</div>';
   // categorías
   const cats=[];cat.forEach(x=>{if(!cats.includes(x.cat))cats.push(x.cat);});
   if(m==="insumos")cats.sort((a,b)=>GORD.indexOf(a)-GORD.indexOf(b));else{const O=["Mangas","Diet","Otros"];cats.sort((a,b)=>O.indexOf(a)-O.indexOf(b));}
@@ -1555,12 +1606,15 @@ function itPint(){
       (conPrecio?`<div class="fl"><span class="lbl">Precio por ${esc(u)}</span><input class="txt num ed" id="itPrecio" inputmode="decimal" data-plata="1" value="${IT.precio?fm(IT.precio):""}" placeholder="$ 0,00" oninput="IT.precio=pm(this.value)"><span class="hint">${ult?(m==="insumos"?"Último precio de compra: ":"La última vez: ")+fm(ult)+"/"+esc(u):"Sin precio anterior: escribilo"}</span></div>`:"")+
       `</div><button class="btn ol" onclick="itAdd()">+ Sumar a la lista</button>`;}
   // total y avisos
-  const tot=IT.items.reduce((s,x)=>s+x.cant*x.precio,0);$("itTot").textContent=fm(tot);$("itTotBox").hidden=!conPrecio;
-  const sinP=conPrecio?IT.items.filter(x=>!x.precio):[];
+  const vale=x=>m!=="insumos"||(x.on!==false&&x.pago!==false&&x.cant>0);
+  const tot=IT.items.filter(vale).reduce((s,x)=>s+x.cant*x.precio,0);$("itTot").textContent=fm(tot);$("itTotBox").hidden=!conPrecio;
+  const sinP=conPrecio?IT.items.filter(x=>vale(x)&&!x.precio):[];
   const base=m==="entrega"?"Suma al stock de Fábrica y a lo que le debemos.":m==="insumos"?"Baja del stock de materia prima y se descuenta de lo que le debemos (valor = último precio de compra, editable).":"Queda como comanda «A Fason Roberto» y cuando te entrega lo marcás desde «Me entregó productos».";
   $("itHint").innerHTML=sinP.length?`<div class="wrb">⚠ Falta el precio de: <b>${sinP.map(x=>esc((ALL()[x.k]||x).full||x.nombre)).join(", ")}</b>. Tocalo en la lista para cargarlo.</div>`:base;
-  const ok=IT.items.length&&!sinP.length;$("itOk").className="btn "+(ok?"y":"off");
-  if(!itGuardar.on)$("itOk").textContent=IT.edit?"Guardar cambios":m==="pedido"?"Crear pedido":"Guardar";
+  const nOn=m==="insumos"?IT.items.filter(x=>x.on!==false&&x.cant>0).length:IT.items.length;
+  $("itTotBox").querySelector("span").textContent=m==="insumos"?"Se descuenta de lo que le debemos":"Total";
+  const ok=nOn&&!sinP.length;$("itOk").className="btn "+(ok?"y":"off");
+  if(!itGuardar.on)$("itOk").textContent=IT.edit?"Guardar cambios":m==="pedido"?"Crear pedido":m==="insumos"?"Guardar · "+nOn+" insumo"+(nOn===1?"":"s"):"Guardar";
   $("itLater").hidden=!(m==="pedido"&&!IT.edit);if(m!=="pedido")$("itSv").textContent="";
   if(m==="pedido"&&!IT.edit){const sig=JSON.stringify(robBzData());if(IT.bzSig!==undefined&&IT.bzSig!==sig)robBzGuardar();IT.bzSig=sig;}
 }
@@ -1625,13 +1679,15 @@ function robLuego(){robBzGuardar();clearTimeout(robBzGuardar.tm);const d=robBzDa
     t(r&&r.status==="ok"?"Queda guardado para seguir después ✓":"No se pudo guardar (¿sin señal?)");volverHome(false);robBzCargar();});}
 function itAdd(){const c=IT.cant;if(!IT.sel||c<=0){t("Poné la cantidad");return;}
   if(IT.modo==="pedido"){const ya=IT.items.find(x=>x.k===IT.sel.k);if(ya){ya.cant+=c;IT.sel=null;t("Sumado ✓");itPint();return;}}
-  IT.items.push(nuevoIt(IT.sel,c,IT.modo==="pedido"?0:IT.precio));IT.sel=null;t("Sumado a la lista ✓");itPint();}
+  const nv=nuevoIt(IT.sel,c,IT.modo==="pedido"?0:IT.precio);
+  if(IT.modo==="insumos"){nv.g=gDeCat(IT.sel);nv.pago=nv.g!=="eti";nv.on=true;nv.hay=hayMP(nv.sku);if(!nv.pago)nv.precio=0;const k=GIO.indexOf(nv.g);let j=IT.items.length;while(j>0&&GIO.indexOf(IT.items[j-1].g)>k)j--;IT.items.splice(j,0,nv);}
+  else IT.items.push(nv);IT.sel=null;t("Sumado a la lista ✓");itPint();}
 function itEditar(i){const x=IT.items.splice(i,1)[0];IT.sel=ALL()[x.k]||entDe(x,IT.modo==="insumos"?"i":"p");IT.cant=x.cant;IT.precio=x.precio;itPint();$("itDet").scrollIntoView({block:"center",behavior:"smooth"});}
 function itGuardar(){
   if(itGuardar.on)return;   // no se carga dos veces si se toca dos veces
   if($("itOk").classList.contains("off")){t(IT.items.length?"Falta algún precio":"Agregá algo primero");return;}
   if(!IT.uid)IT.uid=String(Date.now());
-  const items=IT.items.map(x=>{const o={sku:x.sku,nombre:x.nombre,cant:x.cant,precio:x.precio};if(x.para)o.para=x.para.map(e=>({id:e.id,cant:e.cant}));return o;}),nota=$("itNota").value.trim();
+  const items=IT.items.filter(x=>IT.modo!=="insumos"||(x.on!==false&&x.cant>0)).map(x=>{const o={sku:x.sku,nombre:x.nombre,cant:x.cant,precio:IT.modo==="insumos"&&x.pago===false?0:x.precio};if(x.para)o.para=x.para.map(e=>({id:e.id,cant:e.cant}));return o;}),nota=$("itNota").value.trim();
   const txt=$("itOk").textContent;itGuardar.on=true;$("itOk").textContent="Guardando…";
   const pr=IT.edit?run("editarRoberto",IT.edit,{items,nota}):IT.modo==="pedido"?run("pedirARoberto",{items,nota}):run("registrarRoberto",{uid:IT.uid,tipo:IT.modo,items,nota,pedidoId:IT.ped});
   pr.then(r=>{itGuardar.on=false;$("itOk").textContent=txt;

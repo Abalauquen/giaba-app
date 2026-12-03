@@ -1528,7 +1528,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     <span class="tipo" style="align-self:flex-start" id="rId"></span>
     <h1>¿Qué llegó?</h1>
     <div class="rprog"><div style="display:flex;justify-content:space-between;gap:8px"><b id="rProgT"></b><span class="hint s-w" id="rProgD"></span></div><div class="bar"><i id="rProgB"></i></div></div>
-    <div class="hint">Contá lo que bajaste: <b>packs</b> (o cajas) y <b>sueltos</b> de cada sabor. Apenas cargás uno te dice si coincide con lo que mandaron. Si llegó otro sabor, tocá <b class="s-w">≠</b>. Lo contado queda guardado en el celu.</div>
+    <div class="hint">Contá lo que bajaste: primero los <b>bultos</b>, después lo que venía adentro (<b>packs</b>, cajas, paquetes o sueltos). Apenas cargás uno te dice si coincide con lo que mandaron. Si llegó otro sabor, tocá <b class="s-w">≠</b>. Lo contado queda guardado en el celu.</div>
     <div id="rItems" style="display:flex;flex-direction:column;gap:8px"></div>
     <button class="btn gol" id="rTodoOk">✓ Lo que no conté llegó completo</button>
     <div class="card" id="rPagoBox" hidden style="border:2px solid var(--accent)"><div class="card-t">Lo paga quien recibe: ¿cuánto salió el envío?</div>
@@ -2903,6 +2903,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     renderRecibir();
     show("recibir");
   }
+  // 03/12 (Lucas: con 2 bultos distintos, contar uno cambiaba el otro): cada bulto se cuenta aparte (el SKU BULTO se repite; lo distingue el nombre)
+  function esBulto(it){ return /^(NS:)?BULTO$/.test(String(it.sku)); }
+  function rK(it){ return esBulto(it) ? "BULTO|" + it.nombre : it.sku; }
+  // 03/12 (Lucas: «no queda claro si mandé 4 bultos o 24 + 16 + 2 + 2»): cada renglón dice en qué se cuenta
+  function rUni(it, n){ const pl = n !== 1; if (esBulto(it)) return pl ? "bultos" : "bulto"; if (/paquete de \d+/i.test(it.nombre || "")) return pl ? "paquetes" : "paquete"; return rPk(it) > 1 ? (pl ? "sueltos" : "suelto") : (pl ? "unidades" : "unidad"); }
+  function rNomIt(it){ return esBulto(it) ? String(it.nombre || "").replace(/^Bulto\s*·\s*/i, "") : it.nombre; }
   function rProb(sku){ return R.prob[sku] = R.prob[sku] || { rotos: 0, faltan: 0, mas: 0, otro: "", otroN: 0 }; }
   function rDif(pr){ return !!pr && (pr.rotos || pr.faltan || pr.mas || (pr.otro && pr.otroN)) ? true : false; }
   function rNomSku(sku){ const p = prodSku(sku); return p ? nomProd(p) : sku; }
@@ -2911,32 +2917,33 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // 12/11 (Lucas, mockup-recibir-contando): se cuenta en packs/cajas + sueltos y la diferencia sale sola
   function rPk(it){ const p = prodSku(it.sku); return p && !it.ns ? packDe(p) : 1; }
   function rCaja(it){ const p = prodSku(it.sku); return p ? esCaja(p) : false; }
-  function rTot(it){ const c = R.cnt[it.sku]; return c ? c.p * rPk(it) + c.s : null; }
-  function rQ(it, q){ const pk = rPk(it); if (pk === 1) return fmt(q); const p = Math.floor(q / pk), s = q % pk, u = rCaja(it) ? "caja" : "pack";
+  function rTot(it){ const c = R.cnt[rK(it)]; return c ? c.p * rPk(it) + c.s : null; }
+  function rQ(it, q){ const pk = rPk(it); if (pk === 1) return fmt(q) + " " + rUni(it, q); const p = Math.floor(q / pk), s = q % pk, u = rCaja(it) ? "caja" : "pack";
     return [p ? p + " " + u + (p > 1 ? "s" : "") : "", s ? s + " suelto" + (s > 1 ? "s" : "") : ""].filter(String).join(" + ") || "0"; }
   function rAplicarCnt(it){
     const t = rTot(it); if (t === null) return;
-    const pr = rProb(it.sku), modo = pr.cModo === "rotos" ? "rotos" : "faltan", d = t - it.cantidad;
+    const pr = rProb(rK(it)), modo = pr.cModo === "rotos" ? "rotos" : "faltan", d = t - it.cantidad;
     pr.rotos = 0; pr.faltan = 0; pr.mas = 0; pr.otro = ""; pr.otroN = 0; pr.cuenta = 1;
     if (d < 0) pr[modo] = -d; else if (d > 0) pr.mas = d;
-    R.ok[it.sku] = 1;
+    R.ok[rK(it)] = 1;
   }
-  function rCntTxt(it){ const t = rTot(it), d = t - it.cantidad, pr = R.prob[it.sku] || {};
-    return d === 0 ? "✓ coincide · " + rQ(it, t) : (d < 0 ? (pr.cModo === "rotos" ? "llegaron rotos " : "faltan ") : "sobran ") + rQ(it, Math.abs(d)) + " (" + fmt(Math.abs(d)) + ") · mandaron " + rQ(it, it.cantidad); }
+  function rCntTxt(it){ const t = rTot(it), d = t - it.cantidad, pr = R.prob[rK(it)] || {};
+    return d === 0 ? "✓ coincide · " + rQ(it, t) : (d < 0 ? (pr.cModo === "rotos" ? "llegaron rotos " : "faltan ") : "sobran ") + rQ(it, Math.abs(d)) + (rPk(it) > 1 ? " (" + fmt(Math.abs(d)) + ")" : "") + " · mandaron " + rQ(it, it.cantidad); }
   function renderRecibir(){
     const box = el("rItems"); box.innerHTML = "";
-    const items = ordenados(R.envio.items);
+    const items0 = ordenados(R.envio.items), items = items0.filter(esBulto).concat(items0.filter(function(it){ return !esBulto(it); }));
+    const nBul = items.filter(esBulto).reduce(function(a, it){ return a + (Number(it.cantidad) || 0); }, 0);
     let rev = 0, nd = 0, grp = "";
     items.forEach(function(it){
-      const pr = R.prob[it.sku], dif = rDif(pr), ok = !!R.ok[it.sku] || dif, abierto = R.abierto === it.sku, p = prodSku(it.sku);
+      const pr = R.prob[rK(it)], dif = rDif(pr), ok = !!R.ok[rK(it)] || dif, abierto = R.abierto === rK(it), p = prodSku(it.sku);
       if (ok) rev++; if (dif) nd++;
-      const gl = p ? lab(p) : ""; if (gl && gl !== grp){ grp = gl; box.insertAdjacentHTML("beforeend", '<div class="rgrp">' + esc(gl) + '</div>'); }
+      const gl = esBulto(it) ? "📦 Bultos que llegaron · " + nBul + " en total" : p ? lab(p) : nBul ? "Lo que venía adentro de los bultos" : ""; if (gl && gl !== grp){ grp = gl; box.insertAdjacentHTML("beforeend", '<div class="rgrp">' + esc(gl) + '</div>'); }
       const c = document.createElement("div"); c.className = "it" + (dif ? " df" : (ok ? " rv" : "")) + (abierto ? " open" : "");
-      c.innerHTML = '<div class="rrow"><button type="button" class="top2"><span class="ck">' + (dif ? "!" : (ok ? "✓" : "")) + '</span><span class="t"><b>' + (p ? dot(p.sabor) + " " + esc(nomProd(p)) : esc(it.nombre)) + '</b><span>'
-        + (rTot(it) !== null && pr && pr.cuenta ? esc(rCntTxt(it)) : dif ? esc(rDifTxt(pr)) : (ok ? "llegaron " + it.cantidad : "sin contar")) + '</span></span></button><button type="button" class="dfb" aria-label="Diferencia">≠</button></div>'
-        + (abierto ? "" : (function(){ const pk = rPk(it), cnt0 = !R.cnt[it.sku], cc = R.cnt[it.sku] || { p: 0, s: 0 }, st = function(k, v, l){ return '<div class="c"><div class="stp"><button type="button" data-c="' + k + '" data-d="-1">−</button><input data-cq="' + k + '" inputmode="numeric" placeholder="0" value="' + (cnt0 ? "" : v) + '"><button type="button" data-c="' + k + '" data-d="1">+</button></div><span>' + l + '</span></div>'; };
+      c.innerHTML = '<div class="rrow"><button type="button" class="top2"><span class="ck">' + (dif ? "!" : (ok ? "✓" : "")) + '</span><span class="t"><b>' + (p ? dot(p.sabor) + " " + esc(nomProd(p)) : esc(rNomIt(it))) + '</b><span>'
+        + (rTot(it) !== null && pr && pr.cuenta ? esc(rCntTxt(it)) : dif ? esc(rDifTxt(pr)) : (ok ? "llegaron " + rQ(it, it.cantidad) : "mandaron " + rQ(it, it.cantidad))) + '</span></span></button><button type="button" class="dfb" aria-label="Diferencia">≠</button></div>'
+        + (abierto ? "" : (function(){ const pk = rPk(it), cnt0 = !R.cnt[rK(it)], cc = R.cnt[rK(it)] || { p: 0, s: 0 }, st = function(k, v, l){ return '<div class="c"><div class="stp"><button type="button" data-c="' + k + '" data-d="-1">−</button><input data-cq="' + k + '" inputmode="numeric" placeholder="0" value="' + (cnt0 ? "" : v) + '"><button type="button" data-c="' + k + '" data-d="1">+</button></div><span>' + l + '</span></div>'; };
             const t = rTot(it);
-            return '<div class="rcnt">' + (pk > 1 ? st("p", cc.p, (rCaja(it) ? "cajas de " : "packs de ") + pk) : "") + st("s", cc.s, "sueltos") + '</div>'
+            return '<div class="rcnt">' + (pk > 1 ? st("p", cc.p, (rCaja(it) ? "cajas de " : "packs de ") + pk) : "") + st("s", cc.s, rPk(it) > 1 ? "sueltos" : rUni(it, 2)) + '</div>'
               + (t !== null && t < it.cantidad ? '<div class="seg2 rcm"><button type="button" data-cm="faltan" class="' + (pr && pr.cModo === "rotos" ? "" : "on") + '">Faltan</button><button type="button" data-cm="rotos" class="' + (pr && pr.cModo === "rotos" ? "on" : "") + '">Llegaron rotos</button></div>' : ""); })())
         + (abierto ? '<div class="arm">'
           + [["rotos", "Rotos"], ["faltan", "Faltan"], ["mas", "Llegaron de más"]].map(function(k){ return '<div class="armrow"><span class="lbl">' + k[1] + '</span><div class="stp"><button type="button" data-k="' + k[0] + '" data-d="-1">−</button><input data-kq="' + k[0] + '" inputmode="numeric" value="' + ((pr && pr[k[0]]) || 0) + '"><button type="button" data-k="' + k[0] + '" data-d="1">+</button></div></div>'; }).join("")
@@ -2944,35 +2951,35 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
           + ordenados((DATA && DATA.productos || []).filter(function(q){ return q.sku !== it.sku && (!p || q.tamano === p.tamano); })).map(function(q){ return '<option value="' + esc(q.sku) + '"' + (pr && pr.otro === q.sku ? " selected" : "") + '>' + esc(nomProd(q)) + '</option>'; }).join("") + '</select>'
           + (pr && pr.otro ? '<div class="armrow"><span class="lbl">¿Cuántos vinieron?</span><div class="stp"><button type="button" data-k="otroN" data-d="-1">−</button><input data-kq="otroN" inputmode="numeric" value="' + (pr.otroN || 0) + '"><button type="button" data-k="otroN" data-d="1">+</button></div></div>' : '')
           + '<button type="button" class="btn" data-listo>Listo</button></div>' : '');
-      c.querySelector(".top2").addEventListener("click", function(){ if (R.cnt[it.sku] && !abierto) return; if (dif){ R.abierto = abierto ? null : it.sku; } else { if (R.ok[it.sku]) delete R.ok[it.sku]; else R.ok[it.sku] = 1; } rGuardar(); renderRecibir(); });
-      c.querySelector(".dfb").addEventListener("click", function(){ R.abierto = abierto ? null : it.sku; renderRecibir(); });
+      c.querySelector(".top2").addEventListener("click", function(){ if (R.cnt[rK(it)] && !abierto) return; if (dif){ R.abierto = abierto ? null : rK(it); } else { if (R.ok[rK(it)]) delete R.ok[rK(it)]; else R.ok[rK(it)] = 1; } rGuardar(); renderRecibir(); });
+      c.querySelector(".dfb").addEventListener("click", function(){ R.abierto = abierto ? null : rK(it); renderRecibir(); });
       const tope = function(p2, k){ if (k !== "mas" && p2.rotos + p2.faltan + p2.otroN > it.cantidad) return false; return true; };
       Array.prototype.forEach.call(c.querySelectorAll("[data-k]"), function(st){
         st.addEventListener("click", function(){
-          const k = st.dataset.k, d = parseInt(st.dataset.d, 10), p2 = rProb(it.sku);
+          const k = st.dataset.k, d = parseInt(st.dataset.d, 10), p2 = rProb(rK(it));
           p2[k] = Math.max(0, (p2[k] || 0) + d); if (!tope(p2, k)) p2[k] -= d; p2.cuenta = 0;
-          R.ok[it.sku] = 1; rGuardar(); renderRecibir();
+          R.ok[rK(it)] = 1; rGuardar(); renderRecibir();
         });
       });
       Array.prototype.forEach.call(c.querySelectorAll("[data-kq]"), function(q){
         q.addEventListener("focus", function(){ q.select(); });
         q.addEventListener("change", function(){
-          const k = q.dataset.kq, p2 = rProb(it.sku), v = parseInt(String(q.value).replace(/\D/g, ""), 10) || 0, old = p2[k];
+          const k = q.dataset.kq, p2 = rProb(rK(it)), v = parseInt(String(q.value).replace(/\D/g, ""), 10) || 0, old = p2[k];
           p2[k] = Math.max(0, v); if (!tope(p2, k)) p2[k] = old; p2.cuenta = 0;
-          R.ok[it.sku] = 1; rGuardar(); setTimeout(renderRecibir, 0);
+          R.ok[rK(it)] = 1; rGuardar(); setTimeout(renderRecibir, 0);
         });
       });
       const so = c.querySelector("[data-otro]");
-      if (so) so.addEventListener("change", function(){ const p2 = rProb(it.sku); p2.otro = so.value; p2.otroN = so.value ? Math.max(1, p2.otroN || 0) : 0; if (!tope(p2, "otroN")) p2.otroN = 0; R.ok[it.sku] = 1; rGuardar(); renderRecibir(); });
+      if (so) so.addEventListener("change", function(){ const p2 = rProb(rK(it)); p2.otro = so.value; p2.otroN = so.value ? Math.max(1, p2.otroN || 0) : 0; if (!tope(p2, "otroN")) p2.otroN = 0; R.ok[rK(it)] = 1; rGuardar(); renderRecibir(); });
       Array.prototype.forEach.call(c.querySelectorAll("[data-c]"), function(b){ b.addEventListener("click", function(){
-        const k = b.dataset.c, cc = R.cnt[it.sku] = R.cnt[it.sku] || { p: 0, s: 0 }; cc[k] = Math.max(0, (cc[k] || 0) + parseInt(b.dataset.d, 10));
+        const k = b.dataset.c, cc = R.cnt[rK(it)] = R.cnt[rK(it)] || { p: 0, s: 0 }; cc[k] = Math.max(0, (cc[k] || 0) + parseInt(b.dataset.d, 10));
         rAplicarCnt(it); rGuardar(); renderRecibir(); }); });
       Array.prototype.forEach.call(c.querySelectorAll("[data-cq]"), function(q){ q.addEventListener("focus", function(){ q.select(); }); q.addEventListener("change", function(){
-        const cc = R.cnt[it.sku] = R.cnt[it.sku] || { p: 0, s: 0 }; cc[q.dataset.cq] = Math.max(0, parseInt(String(q.value).replace(/\D/g, ""), 10) || 0);
+        const cc = R.cnt[rK(it)] = R.cnt[rK(it)] || { p: 0, s: 0 }; cc[q.dataset.cq] = Math.max(0, parseInt(String(q.value).replace(/\D/g, ""), 10) || 0);
         rAplicarCnt(it); rGuardar(); setTimeout(renderRecibir, 0); }); });
-      Array.prototype.forEach.call(c.querySelectorAll("[data-cm]"), function(b){ b.addEventListener("click", function(){ rProb(it.sku).cModo = b.dataset.cm; rAplicarCnt(it); rGuardar(); renderRecibir(); }); });
+      Array.prototype.forEach.call(c.querySelectorAll("[data-cm]"), function(b){ b.addEventListener("click", function(){ rProb(rK(it)).cModo = b.dataset.cm; rAplicarCnt(it); rGuardar(); renderRecibir(); }); });
       const li = c.querySelector("[data-listo]");
-      if (li) li.addEventListener("click", function(){ R.abierto = null; R.ok[it.sku] = 1; rGuardar(); renderRecibir(); });
+      if (li) li.addEventListener("click", function(){ R.abierto = null; R.ok[rK(it)] = 1; rGuardar(); renderRecibir(); });
       box.appendChild(c);
     });
     const tot = items.length;
@@ -2982,7 +2989,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const cf = el("rConfirmar"); cf.className = "btn " + (rev === tot ? "g" : "off"); cf.textContent = rev === tot ? (nd ? "✓ Registrar recepción con diferencias" : "✓ Registrar recepción · llegó todo bien") : "Faltan revisar " + (tot - rev);
     // resumen: nunca sumar frascos de distintos tamaños (por presentación)
     const X = rItemsServer(), E2 = [], R2 = [], F2 = [], M2 = [];
-    items.forEach(function(it){ const x = X.filter(function(y){ return y.sku === it.sku; })[0] || { rotos: 0, faltan: 0, mas: 0 }; const ent = Math.max(0, it.cantidad - x.rotos - x.faltan) + (x.mas || 0); if (ent) E2.push({ sku: it.sku, cantidad: ent }); if (x.rotos) R2.push({ sku: it.sku, cantidad: x.rotos }); if (x.faltan) F2.push({ sku: it.sku, cantidad: x.faltan }); if (x.mas) M2.push({ sku: it.sku, cantidad: x.mas }); });
+    items.forEach(function(it){ const x = X.filter(function(y){ return y.k === rK(it); })[0] || { rotos: 0, faltan: 0, mas: 0 }; const ent = Math.max(0, it.cantidad - x.rotos - x.faltan) + (x.mas || 0); if (ent) E2.push({ sku: it.sku, cantidad: ent }); if (x.rotos) R2.push({ sku: it.sku, cantidad: x.rotos }); if (x.faltan) F2.push({ sku: it.sku, cantidad: x.faltan }); if (x.mas) M2.push({ sku: it.sku, cantidad: x.mas }); });
     X.filter(function(y){ return y.extra; }).forEach(function(y){ E2.push({ sku: y.sku, cantidad: y.mas }); M2.push({ sku: y.sku, cantidad: y.mas }); });
     const pe = presTxt(E2);
     el("rSum").innerHTML = '<div class="rr"><span>Se suman al stock de ' + esc(R.envio.destino) + '</span><b>' + nProd(E2.length) + '</b></div>' + (pe ? '<div class="hint">' + esc(pe) + '</div>' : '')
@@ -2993,11 +3000,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // lo que va al servidor: [{sku, rotos, faltan, mas}] + {sku, nombre, mas, extra} para lo que no estaba en el envío
   function rItemsServer(){
     const out = {}, enEnv = {};
-    R.envio.items.forEach(function(it){ enEnv[it.sku] = 1; });
-    const get = function(sku){ return out[sku] = out[sku] || { sku: sku, rotos: 0, faltan: 0, mas: 0 }; };
-    Object.keys(R.prob).forEach(function(sku){
-      const pr = R.prob[sku]; if (!enEnv[sku] || !rDif(pr)) return;
-      const x = get(sku); x.rotos += pr.rotos || 0; x.faltan += (pr.faltan || 0) + (pr.otro ? pr.otroN || 0 : 0); x.mas += pr.mas || 0;
+    R.envio.items.forEach(function(it){ enEnv[rK(it)] = it; });
+    const get = function(k){ const it = enEnv[k], bu = it && esBulto(it); return out[k] = out[k] || Object.assign({ k: k, sku: bu ? it.sku : k, rotos: 0, faltan: 0, mas: 0 }, bu ? { nombre: it.nombre } : {}); };
+    Object.keys(R.prob).forEach(function(k){
+      const pr = R.prob[k]; if (!enEnv[k] || !rDif(pr)) return;
+      const x = get(k); x.rotos += pr.rotos || 0; x.faltan += (pr.faltan || 0) + (pr.otro ? pr.otroN || 0 : 0); x.mas += pr.mas || 0;
       if (pr.otro && pr.otroN){ const y = get(pr.otro); y.mas += pr.otroN; if (!enEnv[pr.otro]){ y.extra = true; y.nombre = rNomSku(pr.otro); } }
     });
     return Object.keys(out).map(function(k){ return out[k]; }).filter(function(x){ return x.rotos || x.faltan || x.mas; });
@@ -3015,9 +3022,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     }).withFailureHandler(function(){ enviando = false; toast("Sin señal: no se guardó", true); })
       .recibirEnvio(R.envio.id, items, YO, ADM && costoD ? Object.assign({ costo: costoD, medio: R.pago }, factDe("r") || {}) : null, auth.pin);
   }
-  el("rTodoOk").addEventListener("click", function(){ R.envio.items.forEach(function(it){ R.ok[it.sku] = 1; }); rGuardar(); renderRecibir(); });
+  el("rTodoOk").addEventListener("click", function(){ R.envio.items.forEach(function(it){ R.ok[rK(it)] = 1; }); rGuardar(); renderRecibir(); });
   el("rConfirmar").addEventListener("click", function(){
-    const tot = R.envio.items.filter(function(it){ return !R.ok[it.sku] && !rDif(R.prob[it.sku]); }).length;
+    const tot = R.envio.items.filter(function(it){ return !R.ok[rK(it)] && !rDif(R.prob[rK(it)]); }).length;
     if (tot){ toast("Faltan revisar " + tot + ": tildalos o usá «Tildar todo lo que falta»", true); return; }
     confirmarRecepcion(false);
   });

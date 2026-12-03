@@ -1740,7 +1740,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function presTxt(items, max){ const P = porPres(items), m = max || 99; return P.slice(0, m).map(function(x){ return nf(x[0]) + " × " + x[1]; }).join(" · ") + (P.length > m ? " y " + (P.length - m) + " más" : ""); }
   function sabDot(s){ return '<span class="v3-dot" style="background:' + (SAB_COL[String(s || "").toLowerCase().trim()] || "#8a8580") + '"></span>'; }
   const CANAL_IC = { TN: "🛍️", ML: "🛒", WA: "💬", PER: "🤝" };
-  const P_ARMAR = ["A preparar","A coordinar","Para feria"], P_ENTREGAR = ["Armado","Despachada"];
+  const P_ARMAR = ["A preparar","A coordinar","Para feria"], P_ENTREGAR = ["Armado"];   // 02/12: despachado ya no queda «para entregar»
   const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
   function fD(s){ const p = String(s || "").split("/"); return p.length === 3 ? new Date(+p[2], +p[1] - 1, +p[0]) : null; }
   function dm(f){ const d = fD(f); return d ? ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) : String(f || "").slice(0, 5); }
@@ -1905,17 +1905,17 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function armFer(p){ return esFer(p) && /\d{2}\/\d{2}\/\d{4} \d{1,2}:\d{2} armado \(/.test(String(p.nota || "")); }
   // la acción que sigue según cómo está la venta
   function proxAccion(p){
-    if (p.estado === "A preparar") return ["📦", "Ya está armado", "Armado"];
-    if (p.estado === "Armado") return esEnvio(p.entrega) ? ["🚚", "Ya lo despaché", "Despachada"] : ["✓", "Ya lo retiró", "Entregada"];
-    if (p.estado === "Despachada") return ["✓", "Ya llegó", "Entregada"];
-    if (p.estado === "Para feria" || p.estado === "A coordinar") return ["✓", "Ya se lo entregaron", "Entregada"];
+    // 02/12 (Lucas: «armado, enviado, listo»): dos pasos; despachado ya es el final
+    if (p.estado === "A preparar") return ["📦", "Armado", "Armado"];
+    if (p.estado === "Armado") return esEnvio(p.entrega) ? ["🚚", "Enviado", "Despachada"] : ["🚚", "Enviado", "Entregada"];
+    if (p.estado === "Para feria" || p.estado === "A coordinar") return ["✓", "Entregado", "Entregada"];
     return null;
   }
   function pintarActs(){
     const p = DT.p, ADM = D.admin !== false, cancel = p.estado === "Cancelada", A2 = [];
     const nx = cancel ? null : proxAccion(p);
     const armarF = !cancel && esFer(p) && !armFer(p);
-    if (armarF) A2.push('<button class="wy" data-a="armfer" type="button"><span class="i">📦</span>Ya está armado</button>');
+    if (armarF) A2.push('<button class="wy" data-a="armfer" type="button"><span class="i">📦</span>Armado</button>');
     if (nx) A2.push('<button class="' + (armarF ? "" : "wy") + '" data-a="sig" type="button"><span class="i">' + nx[0] + '</span>' + nx[1] + '</button>');
     if (ADM && !cancel && p.cobro === "A cobrar") A2.push('<button class="' + (DPAN === "cobro" ? "on" : nx ? "" : "wy") + '" data-a="cobro" type="button"><span class="i">💵</span>' + (p.pagado ? "Cobrar lo que falta" : "Ya lo cobré") + '</button>');
     if (ADM && !cancel && p.cobro === "A cobrar" && (p.canal === "WA" || p.canal === "PER")) A2.push('<button class="' + (DPAN === "parcial" ? "on" : "") + '" data-a="parcial" type="button"><span class="i">➕</span>Pagó una parte</button>');

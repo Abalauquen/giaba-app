@@ -1526,9 +1526,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const sub = [G[r.grupo] || "", r.franja && !/coordinar/i.test(r.franja) ? r.franja : (e.fecha ? "" : "a coordinar"), r.ref && !r.mayorista ? r.ref : ""].filter(Boolean).join(" · ");
     const cob = !r.falta ? (r.mayorista ? "" : '<span class="cg">pagado ✓</span>') : r.mayorista ? (adm ? '<span class="cw">cuenta corriente · debe ' + fm(r.falta) + '</span>' : "") : adm ? '<span class="cw">' + (r.sena ? "señó " + fm(r.pagado) + " · " : "") + "falta " + fm(r.falta) + '</span>' : '<span class="cw">' + (r.sena ? "señó una parte · " : "") + 'falta cobrar · lo cobra Adriana</span>';
     const its = (r.items || []).map(function(i){ return esc(i.cant + " × " + i.n + (i.g && !/^Otros$/i.test(i.g) && String(i.n).indexOf(i.g) === -1 ? " " + i.g : "")); }).join(" · ");
-    const acc = !r.armado ? B("y", 'data-ent="armado" data-k="' + k + '"', "✓ Ya está armado")
-      : r.grupo === "fabrica" ? B("g", 'data-ent="retiro" data-k="' + k + '"', "✓ Ya retiró")
-      : r.grupo === "envio" && r.mayorista ? B("g", 'data-ent="entregado" data-k="' + k + '"', "✓ Ya se entregó") : "";
+    const acc = !r.armado ? B("y", 'data-ent="armado" data-k="' + k + '"', "📦 Armado")
+      : r.grupo === "fabrica" ? B("g", 'data-ent="retiro" data-k="' + k + '"', "🚚 Enviado")
+      : r.grupo === "envio" && r.mayorista ? B("g", 'data-ent="entregado" data-k="' + k + '"', "🚚 Enviado") : "";
     return '<div class="r' + (r.armado ? " ok" : " w") + '" data-entc="' + k + '"><div class="l1"><b>' + esc((r.comanda ? r.comanda + " · " : "") + r.cliente) + '</b>' + (r.armado ? '<span class="tag g">armado ✓</span>' : '<span class="tag">a preparar</span>') + '</div>'
       + '<small>' + (r.mayorista ? "mayorista" : esc(r.canal)) + (sub ? " · " + esc(sub) : "") + (late ? ' · <span class="cw">era el ' + esc(e.fecha.slice(0, 5)) + '</span>' : '') + '</small>'
       + (its ? '<small>🫙 ' + its + '</small>' : '') + (cob ? '<small>' + cob + '</small>' : '')

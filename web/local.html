@@ -1139,6 +1139,10 @@ body.v3f .graf2>[hidden]{display:none!important}
 .cn-sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cn-sw div{min-height:52px;border-radius:14px;border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font:800 16px 'Manrope',sans-serif;cursor:pointer}
 .cn-sw div.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+/* 02/12 (Lucas: «la pantalla está toda superpuesta»): en la billetera, con «Retiro personal» la pantalla no entra y el flex achicaba el teclado → las teclas se pisaban. Nada se achica: la pantalla scrollea */
+#screen-cnb>*{flex-shrink:0}
+body.v3f #screen-cnb .keypad{grid-auto-rows:56px!important}body.v3f #screen-cnb .key{height:56px!important;min-height:56px!important}
+.cn-sw div{flex-direction:column;text-align:center;padding:6px 8px;line-height:1.15}
 .cn-pk{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:2px solid var(--line-2);background:var(--bg);cursor:pointer}
 .cn-pk.on{border-color:var(--accent);background:var(--accent-soft)}
 .cn-pk .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.cn-pk .t b{font:800 18px 'Manrope',sans-serif}.cn-pk .t span{font-size:15px;color:var(--ink-mid)}
@@ -4681,12 +4685,19 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (PREP){ apAmt = String(PREP.monto || 0); PREP.canasto = PREP.canasto || null; }
     apChipsPintar(ult);
     // 28/10 (Lucas): al dejar lista, se elige la billetera (cada una va con su canasto) y viene con la plata que tiene
-    if (PREP && gs()) google.script.run.withSuccessHandler(function(r){
-      if (SCREENS.apertura.hidden || !r || r.status !== "ok" || !r.canastos || !r.canastos.length) return;
-      AP.bils = r.canastos;
-      if (!PREP.canasto && r.asignado) PREP.canasto = r.asignado.canasto;
-      apChipsPintar(ult); pintarApertura();
-    }).withFailureHandler(function(){}).getCanastosFeria(session.feria, session.ubicacion || "", PREP.fecha);
+    // 02/12 (Lucas: «siempre elegía el canasto y con eso se ponía el cambio»): si la base tarda o falla, reintenta y avisa, en vez de quedarse en «¿Cuánto cambio…?» sin las billeteras
+    if (PREP && gs()){ AP.bilsCargando = true; (function cargarBils(vez){
+      const otra = function(){ if (SCREENS.apertura.hidden || AP.bils) return; if (vez < 3) setTimeout(function(){ cargarBils(vez + 1); }, 2500); else { AP.bilsCargando = false; pintarApertura(); } };
+      google.script.run.withSuccessHandler(function(r){
+        if (SCREENS.apertura.hidden) return;
+        if (!r || r.status !== "ok") return otra();
+        AP.bilsCargando = false;
+        if (!r.canastos || !r.canastos.length){ pintarApertura(); return; }
+        AP.bils = r.canastos;
+        if (!PREP.canasto && r.asignado) PREP.canasto = r.asignado.canasto;
+        apChipsPintar(ult); pintarApertura();
+      }).withFailureHandler(otra).getCanastosFeria(session.feria, session.ubicacion || "", PREP.fecha);
+    })(1); }
     // 28/10 (Lucas): el cambio de las 2 últimas cajas cerradas (de la misma zona: CABA o El Bolsón)
     if (gs() && !PREP) google.script.run.withSuccessHandler(function(r){
       if (SCREENS.apertura.hidden || !r || r.status !== "ok" || !r.cambios || !r.cambios.length) return;
@@ -4782,7 +4793,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("apHint").hidden = ya;
     // 28/10 (Lucas 18:38): al dejarla lista, es la plata de la billetera (Billetera 1 va con el Canasto 1)
     el("apTit").textContent = PREP ? (AP.bils && !ya ? "👛 ¿Qué billetera lleva?" : "👛 ¿Cuánto cambio lleva la billetera?") : "¿Con cuánto cambio arrancás?";
-    if (!ya) el("apHint").textContent = PREP ? (AP.bils ? "Cada billetera va con su canasto: lo que elijas acá ya queda elegido en el paso siguiente. Si le sumás o sacás plata, la billetera queda con el monto nuevo." : "Va con el canasto que elijas en el paso siguiente: Billetera 1 con el Canasto 1, Billetera 2 con el 2…") : "Contá los billetes antes de vender. Así el cierre da justo.";
+    if (!ya) el("apHint").textContent = PREP ? (AP.bils ? "Cada billetera va con su canasto: lo que elijas acá ya queda elegido en el paso siguiente. Si le sumás o sacás plata, la billetera queda con el monto nuevo." : AP.bilsCargando ? "⏳ Trayendo las billeteras y los canastos…" : "No se pudieron traer las billeteras. Tocá «Atrás» y volvé a entrar, o escribí el cambio: va con el canasto que elijas en el paso siguiente.") : "Contá los billetes antes de vender. Así el cierre da justo.";
     const ok = el("apOk");
     if (AP.revisando){ ok.textContent = "Revisando si ya se abrió…"; ok.classList.remove("ready"); return; }
     ok.classList.add("ready");

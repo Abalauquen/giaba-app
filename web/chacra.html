@@ -1293,6 +1293,19 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 #s-mis .rr.big b{font-size:22px;color:var(--accent)}
 #s-mis .grp{font-size:15px}
 #s-mis .seg3 button:disabled{opacity:.35;cursor:default}
+/* 03/12 «📈 Mis meses»: una barra por mes; tocarla abre ese mes */
+#s-mis .mm-ch{display:flex;gap:6px;flex-wrap:wrap}
+#s-mis .mm-ch button{min-height:40px;border-radius:999px;border:2px solid var(--line-2);background:transparent;color:var(--ink-mid);font-weight:800;font-size:14px;padding:4px 10px}
+#s-mis .mm-ch button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#s-mis .mm-g{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:6px}
+#s-mis .mm-c{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+#s-mis .mm-c .v{font-size:13px;font-weight:800;white-space:nowrap}
+#s-mis .mm-c .b{width:100%;max-width:74px;border-radius:10px 10px 4px 4px;display:flex;flex-direction:column-reverse;overflow:hidden;outline:3px solid transparent;outline-offset:2px}
+#s-mis .mm-c.on .b{outline-color:var(--accent)}
+#s-mis .mm-c .b i{display:block}#s-mis .mm-c .b .g{background:var(--good)}#s-mis .mm-c .b .y{background:var(--accent)}#s-mis .mm-c .b .h{background:var(--blue)}
+#s-mis .mm-c .b .c{background:repeating-linear-gradient(135deg,var(--accent) 0 6px,var(--accent-soft) 6px 12px)}
+#s-mis .mm-c .m{font-size:14px;font-weight:800;color:var(--ink-mid)}#s-mis .mm-c.on .m{color:var(--ink)}
+#s-mis .mm-l{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);font-weight:600}#s-mis .mm-l span{display:flex;align-items:center;gap:5px}#s-mis .mm-l b{width:11px;height:11px;border-radius:3px;display:inline-block}
 #s-mis .tag{font-size:14px;font-weight:800;padding:3px 9px;border-radius:9px;white-space:nowrap;display:inline-block}
 #s-mis .tag.g{background:var(--good-soft);color:var(--good)} #s-mis .tag.y{background:var(--accent-soft);color:var(--accent)} #s-mis .tag.x{background:var(--s2);color:var(--ink-mid)} #s-mis .tag.w{background:var(--warn-soft);color:var(--warn)} #s-mis .tag.b{background:var(--blue-soft);color:var(--blue)} #s-mis .tag.r{background:var(--red-soft);color:var(--red)}
 #s-mis .mkgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -2233,69 +2246,95 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       MIS = r; pintarMis();
     });
   }
+  let MIS_MET = "plata";
+  try { MIS_MET = localStorage.getItem("giaba_mis_met") || "plata"; } catch (e) {}
+  function misMeses(R){
+    const H = R.hist, met = ["plata", "horas", "valor"].indexOf(MIS_MET) === -1 ? "plata" : MIS_MET;
+    const v = function(x){ return met === "plata" ? x.total : met === "horas" ? x.minPag : x.valor; }, mx = Math.max.apply(null, H.map(v).concat([1])) * 1.08;
+    const corto = function(n){ return n >= 1e6 ? "$ " + (n / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 2 }) + " M" : n >= 1000 ? "$ " + Math.round(n / 1000) + " mil" : fmP(n); };
+    const cer = H.filter(function(x){ return !x.curso; });
+    const prom = !cer.length ? "" : met === "plata" ? "promedio " + corto(cer.reduce(function(a, x){ return a + x.total; }, 0) / cer.length) : met === "horas" ? "promedio " + Math.round(cer.reduce(function(a, x){ return a + x.minPag; }, 0) / cer.length / 60) + " h" : (H[0].valor === H[H.length - 1].valor ? "sin cambios" : "");
+    let g = '<div class="card"><div class="card-t"><span>📈 Mis meses</span><span class="note">' + esc(prom) + '</span></div><div class="mm-ch" id="misMet">'
+      + [["plata", "💵 Cuánto cobré"], ["horas", "⏱ Horas"], ["valor", "💲 Por hora"]].map(function(c){ return '<button data-met="' + c[0] + '" class="' + (met === c[0] ? "on" : "") + '">' + c[1] + '</button>'; }).join("") + '</div><div class="mm-g">';
+    H.forEach(function(x){
+      const alto = Math.max(4, v(x) / mx * 128); let seg;
+      if (met === "plata"){ const gg = x.total > 0 ? Math.min(1, x.cobrado / x.total) * alto : 0; seg = '<i class="g" style="height:' + gg + 'px"></i><i class="' + (x.curso ? "c" : "y") + '" style="height:' + (alto - gg) + 'px"></i>'; }
+      else seg = '<i class="' + (met === "horas" ? "h" : "y") + '" style="height:' + alto + 'px"></i>';
+      const lab = met === "plata" ? corto(x.total) : met === "horas" ? Math.round(x.minPag / 60) + " h" : fmP(x.valor);
+      g += '<button class="mm-c' + (x.mes === R.mes ? " on" : "") + '" data-ym="' + x.mes + '"><span class="v">' + esc(lab) + '</span><span class="b">' + seg + '</span><span class="m">' + esc(x.corto) + (x.curso ? " ·" : "") + '</span></button>';
+    });
+    g += '</div><div class="mm-l">' + (met === "plata" ? '<span><b style="background:var(--good)"></b>cobrado</span><span><b style="background:var(--accent)"></b>falta cobrar</span>' + (H.some(function(x){ return x.curso; }) ? '<span><b style="background:repeating-linear-gradient(135deg,var(--accent) 0 3px,var(--accent-soft) 3px 6px)"></b>mes en curso</span>' : "") : met === "horas" ? '<span><b style="background:var(--blue)"></b>horas que se pagan</span>' : '<span><b style="background:var(--accent)"></b>lo que se paga la hora</span>') + '</div>'
+      + '<div class="note">Tocá un mes para ver el detalle.</div></div>';
+    return g;
+  }
   function pintarMis(){
     const R = MIS, curso = R.curso, hora = R.pago === "Hora";
     let h = '<div class="top"><button class="back" id="misBack">' + SV + (MIS_EMP ? "Sueldo" : "Inicio") + '</button><span class="who">' + esc(R.nombre) + '</span></div>'
       + '<h1>💵 Mi sueldo</h1>';
     if (MIS_EMP) h += '<div class="info"><b>Vista previa</b>: así lo ve ' + esc(R.nombre) + ' en su celu (solo lo suyo).</div>';
-    h += '<div class="seg3" id="misNav"><button ' + (R.prev ? 'data-ym="' + R.prev + '"' : "disabled") + '>‹ ' + esc(R.prevCorto) + '</button><button class="on">' + esc(R.titulo) + '</button><button ' + (R.next ? 'data-ym="' + R.next + '"' : "disabled") + '>' + esc(R.nextCorto) + ' ›</button></div>';
+    if (R.hist && R.hist.length) h += misMeses(R);
+    else h += '<div class="seg3" id="misNav"><button ' + (R.prev ? 'data-ym="' + R.prev + '"' : "disabled") + '>‹ ' + esc(R.prevCorto) + '</button><button class="on">' + esc(R.titulo) + '</button><button ' + (R.next ? 'data-ym="' + R.next + '"' : "disabled") + '>' + esc(R.nextCorto) + ' ›</button></div>';
     const st = curso ? '<span class="st b">En curso · hasta hoy ' + esc(R.hoyTxt) + '</span>' : R.estado === "cobrado" ? '<span class="st g">Cobrado todo ✓</span>' : '<span class="st w">Mes cerrado · falta cobrar</span>';
-    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + st + '<span class="note">' + esc(R.titulo) + ' ' + R.anio + ' · solo ves lo tuyo</span></div>';
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">' + (R.hist && R.hist.length ? '<b style="font-size:22px">' + esc(R.titulo) + ' ' + R.anio + '</b>' : "") + st + '</div>';
     if (R.avisoPrev) h += '<div class="wrb">De <b>' + esc(R.avisoPrev.titulo) + '</b> te falta cobrar <b>' + fmP(R.avisoPrev.falta) + '</b>. <a class="lnkM" data-ym="' + R.avisoPrev.mes + '">Ver ' + esc(R.avisoPrev.titulo) + ' ›</a></div>';
     // resumen
     h += '<div class="mkgrid"><div class="mkp"><span>' + (curso ? "Hasta hoy" : "Total del mes") + '</span><b>' + fmP(R.total) + '</b></div><div class="mkp g"><span>Ya cobraste</span><b>' + fmP(R.cobrado) + '</b></div><div class="mkp y"><span>Falta cobrar</span><b>' + fmP(R.falta) + '</b></div></div>';
     if (curso) h += '<div class="note">' + (R.hoyEnt ? 'Hoy vas ' + hcM(R.hoyMin) + ' (entraste ' + esc(R.hoyEnt) + '). Se suma de verdad cuando fichás la salida. ' : 'Las horas de hoy se suman cuando fichás la salida. ') + 'Lo que todavía no decidieron Lucas o Adriana no entra en la cuenta hasta que lo decidan.</div>';
-    // izquierda: cómo se arma, bono, lo cobrado
-    let L = '<div class="card"><div class="card-t">Cómo se arma' + (curso ? "<small>hasta hoy</small>" : "") + '</div>';
-    if (!hora) L += '<div class="rr"><span>Sueldo fijo de ' + esc(R.titulo) + '</span><b>' + fmP(R.corresponde) + '</b></div>';
+    // valor de la hora arriba (Lucas 03/12)
+    const T = R.tramos || [], vv = T[T.length - 1];
+    let V = '';
+    V += '<div class="card"><div class="card-t">' + (hora ? "Valor de la hora" : "Sueldo fijo") + '</div>';
+    if (T.length > 1){
+      T.forEach(function(t, i){
+        const ult = i === T.length - 1;
+        V += '<div class="hm"><span class="t"><b>' + (ult && t.empieza && i ? "Desde el " + esc(t.de) : "Del " + esc(t.de) + " al " + esc(t.a)) + '</b><span>' + (t.empieza ? esc(t.origen) : "desde " + esc(t.desde)) + '</span></span><span class="m"><b' + (ult ? ' class="vbig" style="font-size:22px"' : "") + '>' + fmP(t.valor) + '</b>' + (t.empieza && t.pct !== null && t.pct !== undefined ? '<span class="tag g">' + pctT(t.pct) + '</span>' : "") + '</span></div>';
+      });
+    } else if (vv){
+      V += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="vbig">' + fmP(vv.valor) + '</span><span class="hint">desde el ' + esc(vv.desde) + '</span></div>'
+        + '<div class="hint">' + (vv.empieza && vv.pct !== null && vv.pct !== undefined ? "Cambió el " + esc(vv.de) + ": " + pctT(vv.pct) + " (" + esc(vv.origen) + ")." : "Este mes no cambió.") + '</div>';
+    } else V += '<div class="hint">Todavía no está cargado.</div>';
+    V += '</div>';
+    // 03/12 (Lucas): una sola tarjeta con las horas y la cuenta; los totales y «Falta cobrar» ya están arriba
+    let C = '';
+    if (!hora) C += '<div class="rr"><span>Sueldo fijo de ' + esc(R.titulo) + '</span><b>' + fmP(R.corresponde) + '</b></div>';
     else {
-      R.tasas.forEach(function(x){ L += '<div class="rr"><span>' + hhM(x.min) + ' × ' + fmP(x.valor) + (R.tasas.length > 1 ? '<small>del ' + esc(x.d0) + ' al ' + esc(x.d1) + '</small>' : "") + '</span><b>' + fmP(x.min / 60 * x.valor) + '</b></div>'; });
-      if (curso && R.hoyEnt) L += '<div class="rr"><span>' + hcM(R.hoyMin) + ' (hoy, en curso) × ' + fmP(R.valorHoy) + '</span><b>' + fmP(R.hoyEst) + '</b></div>';
-      if (!R.tasas.length && !(curso && R.hoyEnt)) L += '<div class="rr"><span>0 h × ' + fmP(R.valorHoy) + '</span><b>' + fmP(0) + '</b></div>';
+      R.tasas.forEach(function(x){ C += '<div class="rr tt big"><span>' + hhM(x.min) + '<small>× ' + fmP(x.valor) + ' la hora' + (R.tasas.length > 1 ? ' · del ' + esc(x.d0) + ' al ' + esc(x.d1) : "") + '</small></span><b>' + fmP(x.min / 60 * x.valor) + '</b></div>'; });
+      if (curso && R.hoyEnt) C += '<div class="rr"><span>' + hcM(R.hoyMin) + ' (hoy, en curso) × ' + fmP(R.valorHoy) + '</span><b>' + fmP(R.hoyEst) + '</b></div>';
+      if (!R.tasas.length && !(curso && R.hoyEnt)) C += '<div class="rr"><span>0 h × ' + fmP(R.valorHoy) + '</span><b>' + fmP(0) + '</b></div>';
     }
-    R.bonos.forEach(function(b){ L += '<div class="rr"><span>+ Bono / extra<small>' + esc(b.motivo) + '</small></span><b>' + fmP(b.monto) + '</b></div>'; });
-    L += '<div class="rr tt"><span>' + (curso ? "Hasta hoy" : "Total del mes") + '</span><b>' + fmP(R.total) + '</b></div>';
-    R.pagos.forEach(function(p){ L += '<div class="rr"><span>− ' + esc(p.concepto) + ' · ' + esc(p.fecha.slice(0, 5)) + '</span><b>' + fmP(p.monto) + '</b></div>'; });
-    L += '<div class="rr tt big"><span>Falta cobrar</span><b>' + fmP(R.falta) + '</b></div></div>';
-    L += '<div class="card"><div class="card-t"><span>🎁 Bono / extra</span>' + (R.bonos.length ? '<span class="tag g">cobrado</span>' : "") + '</div>';
-    if (R.bonos.length) R.bonos.forEach(function(b){ L += '<div class="hm"><span class="t"><b>«' + esc(b.motivo) + '»</b><span>' + (b.quien ? "lo cargó " + esc(b.quien) + " · " : "") + 'se cobró junto con el sueldo (' + esc(b.fecha) + ')</span></span><span class="m"><b>+ ' + fmP(b.monto) + '</b></span></div>'; });
-    else L += '<div class="hint">' + (R.estado === "cobrado" ? "Este mes no hubo bono." : "Por ahora no hay. Si hay un bono, aparece acá cuando te pagan el mes.") + '</div>';
-    L += '</div>';
-    L += '<div class="card"><div class="card-t">Lo que ya cobraste</div>';
-    if (R.pagos.length) R.pagos.forEach(function(p){ L += '<div class="hm"><span class="t"><b>' + esc(p.concepto) + '</b><span>' + esc(p.fecha) + '</span></span><span class="m"><b>' + fmP(p.monto) + '</b></span></div>'; });
-    else L += '<div class="hint">Todavía nada de ' + esc(R.titulo) + '.</div>';
-    L += '<div class="note">Adelantos y sueldo salen de Caja › Empleados: aparecen acá apenas Lucas o Adriana los cargan.</div></div>';
-    // derecha: horas, valor, días especiales
+    R.bonos.forEach(function(b){ C += '<div class="rr"><span>+ 🎁 Bono / extra<small>' + esc(b.motivo) + '</small></span><b>' + fmP(b.monto) + '</b></div>'; });
+    R.pagos.forEach(function(p){ C += '<div class="rr"><span>− Ya cobraste: ' + esc(p.concepto) + '<small>' + esc(p.fecha) + '</small></span><b>' + fmP(p.monto) + '</b></div>'; });
     const W = R.semanas.slice().reverse();
-    let D = '<div class="card"><div class="card-t">Horas trabajadas</div>';
+    let D = '<div class="card"><div class="card-t">' + (hora ? "Horas y cómo se arma" : "Horas trabajadas") + (curso ? "<small>hasta hoy</small>" : "") + '</div>';
     W.forEach(function(w){ D += '<div class="rr"><span>Semana ' + esc(w.k) + ' – ' + esc(w.fin) + '<small>' + w.n + ' ' + (w.n === 1 ? "día" : "días") + (w.hoy ? " · hoy en curso" : "") + '</small></span><b>' + (w.min ? hhM(w.min) : "—") + '</b></div>'; });
     if (!W.length) D += '<div class="hint">' + (curso ? "Todavía no hay días este mes." : "Sin días fichados este mes.") + '</div>';
     const aj = R.horas.ajustes || [];
     if (curso) D += '<div class="rr tt"><span>Total hasta hoy</span><b>' + hhM(W.reduce(function(a, w){ return a + w.min; }, 0)) + '</b></div>';
     else D += '<div class="rr tt"><span>Horas fichadas · ' + R.horas.diasTrab + ' ' + (R.horas.diasTrab === 1 ? "día" : "días") + '</span><b>' + hhM(R.horas.minFich) + '</b></div>';
     aj.forEach(function(a){ D += '<div class="rr"><span>' + (a.min > 0 ? "+ " : "− ") + esc(a.txt) + ' · ' + a.n + ' ' + (a.n === 1 ? "día" : "días") + '</span><b>' + (a.min > 0 ? "+ " : "− ") + hhM(Math.abs(a.min)) + '</b></div>'; });
-    if (!curso || aj.length) D += '<div class="rr big"><span>Horas que se pagan' + (curso ? " hasta hoy" : "") + '</span><b>' + hhM(R.horas.minPag) + '</b></div>';
+    if (!hora && (!curso || aj.length)) D += '<div class="rr big"><span>Horas' + (curso ? " hasta hoy" : "") + '</span><b>' + hhM(R.horas.minPag) + '</b></div>';
+    if (hora) D += C;
     D += '</div>';
-    const T = R.tramos || [], vv = T[T.length - 1];
-    D += '<div class="card"><div class="card-t">' + (hora ? "Valor de la hora" : "Sueldo fijo") + '</div>';
-    if (T.length > 1){
-      T.forEach(function(t, i){
-        const ult = i === T.length - 1;
-        D += '<div class="hm"><span class="t"><b>' + (ult && t.empieza && i ? "Desde el " + esc(t.de) : "Del " + esc(t.de) + " al " + esc(t.a)) + '</b><span>' + (t.empieza ? esc(t.origen) : "desde " + esc(t.desde)) + '</span></span><span class="m"><b' + (ult ? ' class="vbig" style="font-size:22px"' : "") + '>' + fmP(t.valor) + '</b>' + (t.empieza && t.pct !== null && t.pct !== undefined ? '<span class="tag g">' + pctT(t.pct) + '</span>' : "") + '</span></div>';
-      });
-    } else if (vv){
-      D += '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="vbig">' + fmP(vv.valor) + '</span><span class="hint">desde el ' + esc(vv.desde) + '</span></div>'
-        + '<div class="hint">' + (vv.empieza && vv.pct !== null && vv.pct !== undefined ? "Cambió el " + esc(vv.de) + ": " + pctT(vv.pct) + " (" + esc(vv.origen) + ")." : "Este mes no cambió.") + '</div>';
-    } else D += '<div class="hint">Todavía no está cargado.</div>';
-    D += '</div>';
+    if (!hora) D = '<div class="card"><div class="card-t">Cómo se arma</div>' + C + '</div>' + D;
+    const L = D; D = '';
     const todos = []; R.semanas.forEach(function(w){ w.dias.forEach(function(d){ todos.push(d); }); });
     const esp = todos.filter(function(d){ return d.et; }).reverse();
     D += '<div class="card"><div class="card-t">Días especiales</div>';
-    if (esp.length) esp.forEach(function(d){ D += '<div class="hm"><span class="t"><b>' + esc(d.dia) + ' · ' + esc(d.et) + '</b><span>' + esc([d.sub, d.e && d.s ? d.e + " → " + d.s : "", d.dec].filter(Boolean).join(" · ")) + '</span></span><span class="m"><span class="tag ' + d.tag[1] + '">' + esc(d.tag[0]) + '</span></span></div>'; });
+    // días seguidos iguales (sin fichada) van en un solo renglón: «mar 17 al vie 20/11 · 4 días»
+    const grp = [], fDia = function(f){ const x = String(f).split("/"); return new Date(+x[2], x[1] - 1, +x[0]).getTime(); };
+    esp.slice().reverse().forEach(function(d){
+      const k = d.e || d.s ? "" : [d.et, d.sub, d.dec, d.tag && d.tag.join("|")].join("~"), g = grp[grp.length - 1];
+      if (k && g && g.k === k && (fDia(d.fecha) - fDia(g.u.fecha)) / 864e5 <= 1.5) { g.u = d; g.n++; g.pag += d.pag || 0; }
+      else grp.push({ k: k, p: d, u: d, n: 1, pag: d.pag || 0 });
+    });
+    grp.reverse();
+    if (grp.length) grp.forEach(function(g){ const d = g.p;
+      const cuando = g.n > 1 ? esc(d.dia.replace(/\/\d+$/, "")) + ' al ' + esc(g.u.dia) : esc(d.dia);
+      D += '<div class="hm"><span class="t"><b>' + cuando + ' · ' + esc(d.et) + '</b><span>' + esc([g.n > 1 ? g.n + " días" : "", d.sub, d.e && d.s ? d.e + " → " + d.s + " (" + hhM(d.min) + ")" : "", d.min && d.pag && Math.abs(d.pag - 2 * d.min) < 2 ? "se paga doble" : "", d.dec].filter(Boolean).join(" · ")) + '</span></span><span class="m"><span class="tag ' + d.tag[1] + '">' + esc(g.n > 1 && g.pag ? "pagado " + hhM(g.pag) : d.tag[0]) + '</span></span></div>'; });
     else D += '<div class="hint">' + (curso ? "Ninguno hasta hoy." : "Ninguno este mes.") + '</div>';
     if (curso && R.proxFeriado) D += '<div class="hm"><span class="t"><b>Próximo feriado · ' + esc(R.proxFeriado.dia) + '</b><span>' + esc(R.proxFeriado.nombre) + ' (calendario de feriados) · si no se trabaja</span></span><span class="m"><span class="tag x">no se paga</span></span></div>';
     D += '<div class="note">Feriado sin trabajar no se paga. Enfermo y día extra (sábado o feriado trabajado) los decide Lucas o Adriana; hasta que deciden dice «lo están viendo».</div></div>';
-    h += '<div class="cols"><div class="stack">' + L + '</div><div class="stack">' + D + '</div></div>';
+    h += V + '<div class="cols"><div class="stack">' + L + '</div><div class="stack">' + D + '</div></div>';
     // día por día
     let dd = '<details class="dd"' + (R.estado === "falta" ? " open" : "") + '><summary><span>📅 Día por día</span><i>' + R.nDias + ' ' + (R.nDias === 1 ? "día" : "días") + '</i></summary><div class="body">';
     R.semanas.forEach(function(w){
@@ -2315,6 +2354,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("misBody").innerHTML = h;
     el("misBack").addEventListener("click", function(){ if (MIS_EMP){ show("suee"); pintarSueE(); } else location.href = GIABA_BASE_URL; });
     Array.prototype.forEach.call(el("misBody").querySelectorAll("[data-ym]"), function(b){ b.addEventListener("click", function(){ abrirMis(b.dataset.ym, MIS_EMP); }); });
+    Array.prototype.forEach.call(el("misBody").querySelectorAll("[data-met]"), function(b){ b.addEventListener("click", function(){ MIS_MET = b.dataset.met; try { localStorage.setItem("giaba_mis_met", MIS_MET); } catch (e) {} pintarMis(); }); });
   }
 
   // ---- arranque ----

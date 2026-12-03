@@ -3048,7 +3048,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const box = el("igProvRes"); if (!box) return;
     const q = norm(el("igProvQ").value.trim());
     const L = (IGD.proveedores || []).filter(function(p){ return !q || norm(p.nombre).indexOf(q) !== -1; }).slice(0, 14);
-    box.innerHTML = L.map(function(p){ return '<button class="chip' + (IG.prov === p.nombre ? " on" : "") + '" data-a="prov" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + '</button>'; }).join("") || '<span class="hint">No hay ningún proveedor así. Si es nuevo, elegí «No sé»: Lucas o Adriana lo completan en Compras.</span>';
+    box.innerHTML = L.map(function(p){ return '<button class="chip' + (IG.prov === p.nombre ? " on" : "") + '" data-a="prov" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + '</button>'; }).join("") || (q.length >= 3 ? '<button class="chip' + (IG.prov === el("igProvQ").value.trim() ? " on" : "") + '" data-a="prov" data-v="' + esc(el("igProvQ").value.trim().replace(/\s+/g, " ")) + '">➕ Es nuevo: ' + esc(el("igProvQ").value.trim()) + '</button><span class="hint">Queda con ese nombre; Lucas o Adriana completan el CUIT en Compras.</span>' : '<span class="hint">Escribí el nombre. Si es nuevo, lo podés agregar.</span>');   // 03/12 (Lucas): Fran puede poner un proveedor nuevo
   }
   function igItemHtml(it, i){
     const x = igMp(it.sku); if (!x) return "";

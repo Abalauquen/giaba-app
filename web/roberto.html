@@ -1136,6 +1136,8 @@ button.ped{border:0;border-left:8px solid var(--warn);color:inherit;font-family:
 .pl .ok{color:var(--good)}
 .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--line-2);width:100%;text-align:left;min-height:60px}
 .it.on{border-color:var(--accent);background:var(--accent-soft)}
+/* 03/12: Fran (sin «Cuenta y pagos») no ve plata */
+.sinplata #goPago,.sinplata #goAjuste,.sinplata #goRes,.sinplata #saldoBox,.sinplata #itTotBox,.sinplata #movs .hm .m{display:none!important}
 /* 03/12 «Le di insumos» con el pedido: renglón con − / + y «✓ Se lo di» */
 .ri{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--line-2)}
 .ri.ok{border-color:var(--good)}.ri.no .n,.ri.no .stp{opacity:.45}
@@ -1276,7 +1278,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="top"><a class="back" id="naBack">Menú</a></div>
   <div class="narrow">
     <h1>Roberto</h1>
-    <div class="wrb">Esta sección es solo para <b>Lucas y Adriana</b>. Entrá desde el menú con tu PIN.</div>
+    <div class="wrb">No tenés permiso para Roberto. Pedíselo a Lucas (Menú › Personas).</div>
     <a class="btn y" id="naMenu">Ir al menú</a>
   </div>
 </div>
@@ -1402,7 +1404,7 @@ const ctaN=s=>String(s==null?"":s).replace(/Efectivo · Lucas|Efectivo · Adrian
 /* ================= PERMISOS Y SERVIDOR ================= */
 function lsGet(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v);}catch(e){return f;}}
 const A=lsGet("giaba_auth",null);
-const ADMIN=!!(A&&A.pin&&(A.nombre==="Lucas"||A.nombre==="Adriana"));   // Roberto: solo Lucas y Adriana (el servidor también lo controla)
+const ADMIN=!!(A&&A.pin);   // 03/12: entra quien tenga Roberto en Personas (Fran: entregas e insumos, sin plata); el servidor lo controla
 function run(fn){const args=[].slice.call(arguments,1);return new Promise(ok=>{
   if(typeof google==="undefined"||!google.script){ok(null);return;}
   google.script.run.withSuccessHandler(ok).withFailureHandler(e=>ok({status:"error",msg:String(e&&e.message||e)}))[fn].apply(null,[A.nombre,A.pin].concat(args));});}
@@ -1464,18 +1466,18 @@ function detTxt(m){
 let MOVS=[];
 function home(){
   if(!D)return;
-  const s=D.saldo;
+  const s=D.saldo||0;
   $("saldoBox").innerHTML=`<span>${s>0.5?"Le debemos":s<-0.5?"A favor nuestro":"Saldo"}</span><b class="${s>0.5?"neg":s<-0.5?"pos":""}">${fm(Math.abs(s))}</b><span class="hint">${s>0.5?"lo que entregó menos insumos y pagos":s<-0.5?"le dimos más de lo que entregó":"están a mano"}</span>`;
   const PEDS=D.pedidos||[];robBzPint();
   $("peds").innerHTML=PEDS.length?`<div class="grp">Pedidos abiertos</div>`+PEDS.map((c,ci)=>`<button type="button" class="ped" onclick="verPed(${ci})"><div class="row"><span class="nm">Pedido ${esc(c.id)} · ${esc(String(c.fecha||"").slice(0,5))}</span><span class="st w">${c.items.filter(i=>i.listo).length}/${c.items.length} entregados</span></div>`+
     porTam(c.items,"p").map(g=>`<div class="pl"><span class="sz">${g.z.pl}</span><span>${g.xs.map(x=>(x.listo?'<span class="ok">✓ </span>':"")+esc(x.p.sabor||x.p.nombre)+" ×"+fq(x.cant)).join(" · ")}</span></div>`).join("")+`<span class="ver">Ver y mandar a Roberto ›</span></button>`).join(""):"";
   MOVS=agrupar(D.movs||[]);
-  $("movs").innerHTML=MOVS.length?MOVS.map((m,i)=>{const imp=m.imp;return `<button class="hm${m.anulado?" x":""}" onclick="hoja(${i})"><span class="t"><b>${esc(ctaN(detTxt(m)))}</b><span>${esc(String(m.f).slice(0,5))} · ${esc(m.tipo)}${m.cuenta?" · "+esc(ctaN(m.cuenta)):""}${m.anulado?" · anulado":""}</span></span><span class="m"><b class="${imp>0?"neg":"pos"}">${imp>0?"+ ":""}${fm(imp)}</b></span></button>`;}).join(""):'<div class="empty">Todavía no hay movimientos. Empezá ajustando el saldo con el del Excel.</div>';
+  $("movs").innerHTML=MOVS.length?MOVS.map((m,i)=>{const imp=m.imp;return `<button class="hm${m.anulado?" x":""}"${D.plata===false?"":` onclick="hoja(${i})"`}><span class="t"><b>${esc(ctaN(detTxt(m)))}</b><span>${esc(String(m.f).slice(0,5))} · ${esc(m.tipo)}${m.cuenta?" · "+esc(ctaN(m.cuenta)):""}${m.anulado?" · anulado":""}</span></span><span class="m"><b class="${imp>0?"neg":"pos"}">${imp>0?"+ ":""}${fm(imp)}</b></span></button>`;}).join(""):'<div class="empty">Todavía no hay movimientos. Empezá ajustando el saldo con el del Excel.</div>';
 }
 let PD=null;
 function cargar(){PD=run("getRoberto").then(r=>{
   if(!r||r.status!=="ok"){if(r&&r.status==="denegado")show("noauth");else{t((r&&r.msg)||"Sin señal");if(!D)$("movs").innerHTML='<div class="empty">No se pudo cargar. Volvé a entrar.</div>';}return D;}
-  D=r;D.ultPrecio=D.ultPrecio||{};armarCatalogo();home();robBzCargar();return D;});return PD;}
+  D=r;D.ultPrecio=D.ultPrecio||{};document.body.classList.toggle("sinplata",D.plata===false);armarCatalogo();home();robBzCargar();return D;});return PD;}
 // los botones de arriba se pueden tocar antes de que llegue la planilla: esperan y abren
 function conD(fn){if(D){fn();return;}t("Cargando de la planilla…");(PD||cargar()).then(d=>{if(d)fn();});}
 function show(s){document.querySelectorAll(".screen").forEach(x=>x.hidden=x.id!=="s-"+s);window.scrollTo(0,0);}
@@ -1553,7 +1555,7 @@ function insPint(){
     const falta=x.hay!=null&&on&&x.cant>x.hay+1e-9,cj=x.g==="fru"&&x.caja;
     const val=cj?x.cj:fq(x.cant);
     const det=[cj?x.cj+" caja"+(x.cj===1?"":"s")+" de "+fq(x.caja)+" kg = "+fq(x.cant)+" kg":"",x.hay!=null?"tenemos "+fq(x.hay)+" "+u:"",falta?`<span class="al">faltan ${fq(x.cant-x.hay)} en el stock</span>`:"",
-      !on?"":x.pago===false?"solo sale del stock":x.precio?"💵 se descuenta "+fm(x.cant*x.precio):`<span class="al" onclick="itEditar(${i})">falta el precio · tocá</span>`].filter(Boolean).join(" · ");
+      !on?"":x.pago===false?"solo sale del stock":D.plata===false?"parte de pago":x.precio?"💵 se descuenta "+fm(x.cant*x.precio):`<span class="al" onclick="itEditar(${i})">falta el precio · tocá</span>`].filter(Boolean).join(" · ");
     h+=`<div class="ri ${on?"ok":"no"}"><span class="n">${esc(p.full||p.nombre)}</span><span class="c"><span class="stp"><button onclick="insQ(${i},-1)" aria-label="menos">−</button><input inputmode="decimal" value="${val}" onchange="insSet(${i},this.value)"><button onclick="insQ(${i},1)" aria-label="más">+</button></span><span style="font-size:14px;color:var(--ink-mid);font-weight:700">${cj?"cajas":esc(u)}</span><button class="sd ${on?"on":""}" style="margin-left:auto" onclick="insOn(${i})">${on?"✓ Se lo di":"Se lo di"}</button></span><small>${det}</small>`
       +(x.g==="fru"&&!x.caja&&on?`<span class="c"><small>¿Cuántos kg trae la caja?</small><input class="txt num" style="width:90px;min-height:40px" inputmode="decimal" placeholder="kg" onchange="insCaja(${i},this.value)"></span>`:"")+`</div>`;});
   const f=L.filter(x=>x.on!==false&&x.hay!=null&&x.cant>x.hay+1e-9);
@@ -1577,7 +1579,7 @@ function editar(m){
   });
 }
 function itPint(){
-  const m=IT.modo,cat=catalogo(),conPrecio=m!=="pedido",PEDS=D.pedidos||[];
+  const m=IT.modo,cat=catalogo(),conPrecio=m!=="pedido"&&D.plata!==false,PEDS=D.pedidos||[];   // 03/12: Fran no ve plata
   $("itPedBox").hidden=!((m==="entrega"||m==="insumos")&&PEDS.length&&!IT.edit);
   $("itPed").innerHTML=[null].concat(PEDS.map(c=>c.id)).map((v,i)=>{const c=v&&PEDS.find(c=>c.id===v);return `<button class="chip${v===IT.ped?" on":""}" data-i="${i}">${v?"Pedido "+esc(v)+" · "+esc(String(c.fecha||"").slice(0,5))+(m==="insumos"?" · "+c.items.reduce((a,x)=>a+(Number(x.cant)||0),0)+" u."+(c.insumosDados?" · insumos ✓":""):""):"Sin pedido"}</button>`;}).join("");
   $("itPed").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;elegirPed(i?PEDS[i-1].id:null);});

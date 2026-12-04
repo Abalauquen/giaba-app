@@ -5069,6 +5069,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       LL.ok = true; LL.prods = r.productos || []; LL.ya = r.llevado || []; LL.dep = r.deposito;
       LL.base = JSON.parse(JSON.stringify(LL.prods)); // lo que queda en el depósito (para el refuerzo)
       LL.sug = !LL.ya.length && r.sugerido && r.sugerido.items && r.sugerido.items.length ? r.sugerido : null;
+      LL.sugs = !LL.ya.length ? (r.sugeridos || []).filter(function(x){ return x && x.items && x.items.length; }) : [];
+      if (LL.sug && !LL.sugs.length) LL.sugs = [LL.sug];
       LL.vol = !LL.ya.length && r.volvioAnt && r.volvioAnt.items && r.volvioAnt.items.length ? r.volvioAnt : null;
       // 21/11 (mockup «Lo que volvió»): las 3 últimas ferias de la zona que cargaron lo que volvió
       LL.vols = !LL.ya.length ? (r.volviosAnt && r.volviosAnt.length ? r.volviosAnt : (LL.vol ? [LL.vol] : [])) : [];
@@ -5433,7 +5435,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function llOriDe(items, vol, lugar){ const m = {}; (items || []).forEach(function(it){ const q = Number(it.cant) || 0; if (q) m[it.sku] = (m[it.sku] || 0) + q; }); return { m: m, vol: vol, lugar: lugar }; }
   function pintarRepe(){
     const box = el("llRepe"), x = LL.sug, vs = LL.vols || [];
-    if ((!x && !vs.length) || LL.refuerzo || LL.edit || LL.pre){ box.hidden = true; return; }
+    if ((!x && !vs.length && !(LL.sugs || []).length) || LL.refuerzo || LL.edit || LL.pre){ box.hidden = true; return; }
     const D = ["dom","lun","mar","mié","jue","vie","sáb"], ses = session.feria + (session.ubicacion ? " · " + session.ubicacion : "");
     const op = function(id, ic, tit, sub, first){ return '<button type="button" class="ll-op' + (first ? ' first' : '') + '" id="' + id + '"><span class="ic">' + ic + '</span><span><b>' + esc(tit) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="go">›</span></button>'; };
     const dia = function(f){ const d = fDate(f); return isNaN(d.getTime()) ? f.slice(0, 5) : D[d.getDay()] + " " + f.slice(0, 5); };
@@ -5443,15 +5445,18 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       vs.forEach(function(v, i){ h += op("llVol" + i, "↩", "Lo que volvió de " + (v.lugar || v.feria.split(" · ").pop()), dia(v.fecha) + (v.quien ? " · " + v.quien : ""), i === 0); });
     }
     h += '<span class="lbl3">Lo de esta feria</span>';
-    if (x){ const aca = x.feria === ses; h += op("llRepeOk", "↻", aca ? "Lo mismo que llevaste acá" : "Lo mismo que llevaste a " + x.feria.split(" · ").pop(), dia(x.fecha), !vs.length); }
+    // 04/12 (Lucas): hasta 3 «Lo mismo que llevaste…»: acá · el último finde (o día de semana) · la última feria
+    const SG = LL.sugs || (x ? [x] : []);
+    SG.forEach(function(sg, i){ const aca = sg.feria === ses || sg.por === "lugar";
+      h += op("llRepeOk" + (i || ""), "↻", aca ? "Lo mismo que llevaste acá" : "Lo mismo que llevaste a " + sg.feria.split(" · ").pop(), dia(sg.fecha) + (sg.por === "dia" ? " · el último " + ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][fDate(sg.fecha).getDay()] : sg.por === "finde" ? " · el último finde" : ""), !vs.length && i === 0); });
     h += op("llCero", "✎", "Empezar de cero", "", false);
     box.innerHTML = h; box.hidden = false;
     vs.forEach(function(v, i){ el("llVol" + i).addEventListener("click", function(){
       LL.items = llDeLista(v.items); LL.pre = { fecha: v.fecha, feria: v.feria, vol: true }; LL.ori = llOriDe(v.items, true, (v.lugar || v.feria.split(" · ").pop()) + " · " + dia(v.fecha));
       box.hidden = true; llRecPlegar(); pintaLlevo(); showToast("Arrancás con lo que volvió · podés sumar o sacar"); }); });
-    if (x) el("llRepeOk").addEventListener("click", function(){
-      LL.items = llDeLista(x.items); LL.pre = { fecha: x.fecha, feria: x.feria }; LL.ori = llOriDe(x.items, false, x.feria.split(" · ").pop() + " · " + dia(x.fecha));
-      box.hidden = true; llRecPlegar(); pintaLlevo(); showToast("Cargué lo mismo · ajustá lo que cambie"); });
+    SG.forEach(function(sg, i){ el("llRepeOk" + (i || "")).addEventListener("click", function(){
+      LL.items = llDeLista(sg.items); LL.pre = { fecha: sg.fecha, feria: sg.feria }; LL.ori = llOriDe(sg.items, false, sg.feria.split(" · ").pop() + " · " + dia(sg.fecha));
+      box.hidden = true; llRecPlegar(); pintaLlevo(); showToast("Cargué lo mismo · ajustá lo que cambie"); }); });
     llCeroBind(box);
   }
   // 21/11 (Lucas, mockup-recomendacion-plegada aprobado 21:59): al elegir de dónde sale el stock, la recomendación se achica a «💡 Ver la recomendación»

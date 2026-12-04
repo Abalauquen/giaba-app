@@ -1375,6 +1375,10 @@ body.v3f .graf2>[hidden]{display:none!important}
 .cn-sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cn-sw div{min-height:52px;border-radius:14px;border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font:800 16px 'Manrope',sans-serif;cursor:pointer}
 .cn-sw div.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+/* 02/12 (Lucas: «la pantalla está toda superpuesta»): en la billetera, con «Retiro personal» la pantalla no entra y el flex achicaba el teclado → las teclas se pisaban. Nada se achica: la pantalla scrollea */
+#screen-cnb>*{flex-shrink:0}
+body.v3f #screen-cnb .keypad{grid-auto-rows:56px!important}body.v3f #screen-cnb .key{height:56px!important;min-height:56px!important}
+.cn-sw div{flex-direction:column;text-align:center;padding:6px 8px;line-height:1.15}
 .cn-pk{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:2px solid var(--line-2);background:var(--bg);cursor:pointer}
 .cn-pk.on{border-color:var(--accent);background:var(--accent-soft)}
 .cn-pk .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.cn-pk .t b{font:800 18px 'Manrope',sans-serif}.cn-pk .t span{font-size:15px;color:var(--ink-mid)}
@@ -4917,12 +4921,19 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (PREP){ apAmt = String(PREP.monto || 0); PREP.canasto = PREP.canasto || null; }
     apChipsPintar(ult);
     // 28/10 (Lucas): al dejar lista, se elige la billetera (cada una va con su canasto) y viene con la plata que tiene
-    if (PREP && gs()) google.script.run.withSuccessHandler(function(r){
-      if (SCREENS.apertura.hidden || !r || r.status !== "ok" || !r.canastos || !r.canastos.length) return;
-      AP.bils = r.canastos;
-      if (!PREP.canasto && r.asignado) PREP.canasto = r.asignado.canasto;
-      apChipsPintar(ult); pintarApertura();
-    }).withFailureHandler(function(){}).getCanastosFeria(session.feria, session.ubicacion || "", PREP.fecha);
+    // 02/12 (Lucas: «siempre elegía el canasto y con eso se ponía el cambio»): si la base tarda o falla, reintenta y avisa, en vez de quedarse en «¿Cuánto cambio…?» sin las billeteras
+    if (PREP && gs()){ AP.bilsCargando = true; (function cargarBils(vez){
+      const otra = function(){ if (SCREENS.apertura.hidden || AP.bils) return; if (vez < 3) setTimeout(function(){ cargarBils(vez + 1); }, 2500); else { AP.bilsCargando = false; pintarApertura(); } };
+      google.script.run.withSuccessHandler(function(r){
+        if (SCREENS.apertura.hidden) return;
+        if (!r || r.status !== "ok") return otra();
+        AP.bilsCargando = false;
+        if (!r.canastos || !r.canastos.length){ pintarApertura(); return; }
+        AP.bils = r.canastos;
+        if (!PREP.canasto && r.asignado) PREP.canasto = r.asignado.canasto;
+        apChipsPintar(ult); pintarApertura();
+      }).withFailureHandler(otra).getCanastosFeria(session.feria, session.ubicacion || "", PREP.fecha);
+    })(1); }
     // 28/10 (Lucas): el cambio de las 2 últimas cajas cerradas (de la misma zona: CABA o El Bolsón)
     if (gs() && !PREP) google.script.run.withSuccessHandler(function(r){
       if (SCREENS.apertura.hidden || !r || r.status !== "ok" || !r.cambios || !r.cambios.length) return;
@@ -5018,7 +5029,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("apHint").hidden = ya;
     // 28/10 (Lucas 18:38): al dejarla lista, es la plata de la billetera (Billetera 1 va con el Canasto 1)
     el("apTit").textContent = PREP ? (AP.bils && !ya ? "👛 ¿Qué billetera lleva?" : "👛 ¿Cuánto cambio lleva la billetera?") : "¿Con cuánto cambio arrancás?";
-    if (!ya) el("apHint").textContent = PREP ? (AP.bils ? "Cada billetera va con su canasto: lo que elijas acá ya queda elegido en el paso siguiente. Si le sumás o sacás plata, la billetera queda con el monto nuevo." : "Va con el canasto que elijas en el paso siguiente: Billetera 1 con el Canasto 1, Billetera 2 con el 2…") : "Contá los billetes antes de vender. Así el cierre da justo.";
+    if (!ya) el("apHint").textContent = PREP ? (AP.bils ? "Cada billetera va con su canasto: lo que elijas acá ya queda elegido en el paso siguiente. Si le sumás o sacás plata, la billetera queda con el monto nuevo." : AP.bilsCargando ? "⏳ Trayendo las billeteras y los canastos…" : "No se pudieron traer las billeteras. Tocá «Atrás» y volvé a entrar, o escribí el cambio: va con el canasto que elijas en el paso siguiente.") : "Contá los billetes antes de vender. Así el cierre da justo.";
     const ok = el("apOk");
     if (AP.revisando){ ok.textContent = "Revisando si ya se abrió…"; ok.classList.remove("ready"); return; }
     ok.classList.add("ready");
@@ -5294,6 +5305,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       LL.ok = true; LL.prods = r.productos || []; LL.ya = r.llevado || []; LL.dep = r.deposito;
       LL.base = JSON.parse(JSON.stringify(LL.prods)); // lo que queda en el depósito (para el refuerzo)
       LL.sug = !LL.ya.length && r.sugerido && r.sugerido.items && r.sugerido.items.length ? r.sugerido : null;
+      LL.sugs = !LL.ya.length ? (r.sugeridos || []).filter(function(x){ return x && x.items && x.items.length; }) : [];
+      if (LL.sug && !LL.sugs.length) LL.sugs = [LL.sug];
       LL.vol = !LL.ya.length && r.volvioAnt && r.volvioAnt.items && r.volvioAnt.items.length ? r.volvioAnt : null;
       // 21/11 (mockup «Lo que volvió»): las 3 últimas ferias de la zona que cargaron lo que volvió
       LL.vols = !LL.ya.length ? (r.volviosAnt && r.volviosAnt.length ? r.volviosAnt : (LL.vol ? [LL.vol] : [])) : [];
@@ -5658,7 +5671,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function llOriDe(items, vol, lugar){ const m = {}; (items || []).forEach(function(it){ const q = Number(it.cant) || 0; if (q) m[it.sku] = (m[it.sku] || 0) + q; }); return { m: m, vol: vol, lugar: lugar }; }
   function pintarRepe(){
     const box = el("llRepe"), x = LL.sug, vs = LL.vols || [];
-    if ((!x && !vs.length) || LL.refuerzo || LL.edit || LL.pre){ box.hidden = true; return; }
+    if ((!x && !vs.length && !(LL.sugs || []).length) || LL.refuerzo || LL.edit || LL.pre){ box.hidden = true; return; }
     const D = ["dom","lun","mar","mié","jue","vie","sáb"], ses = session.feria + (session.ubicacion ? " · " + session.ubicacion : "");
     const op = function(id, ic, tit, sub, first){ return '<button type="button" class="ll-op' + (first ? ' first' : '') + '" id="' + id + '"><span class="ic">' + ic + '</span><span><b>' + esc(tit) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="go">›</span></button>'; };
     const dia = function(f){ const d = fDate(f); return isNaN(d.getTime()) ? f.slice(0, 5) : D[d.getDay()] + " " + f.slice(0, 5); };
@@ -5668,15 +5681,18 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       vs.forEach(function(v, i){ h += op("llVol" + i, "↩", "Lo que volvió de " + (v.lugar || v.feria.split(" · ").pop()), dia(v.fecha) + (v.quien ? " · " + v.quien : ""), i === 0); });
     }
     h += '<span class="lbl3">Lo de esta feria</span>';
-    if (x){ const aca = x.feria === ses; h += op("llRepeOk", "↻", aca ? "Lo mismo que llevaste acá" : "Lo mismo que llevaste a " + x.feria.split(" · ").pop(), dia(x.fecha), !vs.length); }
+    // 04/12 (Lucas): hasta 3 «Lo mismo que llevaste…»: acá · el último finde (o día de semana) · la última feria
+    const SG = LL.sugs || (x ? [x] : []);
+    SG.forEach(function(sg, i){ const aca = sg.feria === ses || sg.por === "lugar";
+      h += op("llRepeOk" + (i || ""), "↻", aca ? "Lo mismo que llevaste acá" : "Lo mismo que llevaste a " + sg.feria.split(" · ").pop(), dia(sg.fecha) + (sg.por === "dia" ? " · el último " + ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][fDate(sg.fecha).getDay()] : sg.por === "finde" ? " · el último finde" : ""), !vs.length && i === 0); });
     h += op("llCero", "✎", "Empezar de cero", "", false);
     box.innerHTML = h; box.hidden = false;
     vs.forEach(function(v, i){ el("llVol" + i).addEventListener("click", function(){
       LL.items = llDeLista(v.items); LL.pre = { fecha: v.fecha, feria: v.feria, vol: true }; LL.ori = llOriDe(v.items, true, (v.lugar || v.feria.split(" · ").pop()) + " · " + dia(v.fecha));
       box.hidden = true; llRecPlegar(); pintaLlevo(); showToast("Arrancás con lo que volvió · podés sumar o sacar"); }); });
-    if (x) el("llRepeOk").addEventListener("click", function(){
-      LL.items = llDeLista(x.items); LL.pre = { fecha: x.fecha, feria: x.feria }; LL.ori = llOriDe(x.items, false, x.feria.split(" · ").pop() + " · " + dia(x.fecha));
-      box.hidden = true; llRecPlegar(); pintaLlevo(); showToast("Cargué lo mismo · ajustá lo que cambie"); });
+    SG.forEach(function(sg, i){ el("llRepeOk" + (i || "")).addEventListener("click", function(){
+      LL.items = llDeLista(sg.items); LL.pre = { fecha: sg.fecha, feria: sg.feria }; LL.ori = llOriDe(sg.items, false, sg.feria.split(" · ").pop() + " · " + dia(sg.fecha));
+      box.hidden = true; llRecPlegar(); pintaLlevo(); showToast("Cargué lo mismo · ajustá lo que cambie"); }); });
     llCeroBind(box);
   }
   // 21/11 (Lucas, mockup-recomendacion-plegada aprobado 21:59): al elegir de dónde sale el stock, la recomendación se achica a «💡 Ver la recomendación»

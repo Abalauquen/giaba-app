@@ -2738,7 +2738,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("evFactBox").hidden = sinEnv || E.paga !== "Lo cobramos";
     opts(el("evFact"), "o", ["Sí", "No"], E.fact, function(v){ E.fact = v; pintarEnvio(); });
     el("evFactHint").textContent = E.fact === "No" ? "Se suma al total que paga el cliente, pero no sale en la factura." : "Se suma al total y sale en la factura como «Envío».";
-    el("evOk").classList.toggle("off", E.modo === "Transporte" && !E.transporte);
+    el("evOk").classList.toggle("off", (E.modo === "Transporte" && !E.transporte) || (E.modo === "Feria" && (!E.feria || !E.dia)));
   }
   // 01/11: el mayorista retira en una feria (El Bolsón siempre en Plaza Pagano). Lo arma Fran y lo entrega quien va a la feria.
   function esSurF(f){ return /bols[oó]n|puelo/i.test(String(f || "")); }
@@ -2748,6 +2748,21 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const sur = V.deposito === "Fábrica";
     let FS = ((DATOS && DATOS.ferias) || []).filter(function(f){ return sur ? esSurF(f) : !esSurF(f); });
     if (!FS.length && sur) FS = ["Feria El Bolsón","Feria Lago Puelo"];
+    // 04/12 (Lucas: «puse martes pero es para que lo retiren el jueves en Plaza Lavalle»): en CABA se elige la feria de la agenda (día + lugar), sin nada elegido de entrada
+    const AG = sur ? [] : ((DATOS && DATOS.feriasAg) || []);
+    if (AG.length){
+      if (!E.feria && E.transporte) E.feria = String(E.transporte);
+      const kAg = function(a){ return a.f + "|" + a.feria + " · " + a.ub; };
+      const sel = AG.filter(function(a){ return a.f === E.dia && (a.feria + " · " + a.ub) === E.feria; })[0];
+      el("evFeriaCh").parentNode.querySelector(".label").textContent = "¿En qué feria lo retira?";
+      opts(el("evFeriaCh"), "chip", AG.map(kAg), sel ? kAg(sel) : "", function(v){ const i = v.indexOf("|"); E.dia = v.slice(0, i); E.feria = v.slice(i + 1); pintarEnvio(); },
+        function(v){ const a = AG.filter(function(x){ return kAg(x) === v; })[0]; return esc(a.t + " · " + a.ub); });
+      if (!sel){ E.dia = ""; E.feria = ""; }
+      el("evFeriaDia").hidden = true; el("evFeriaDia").previousElementSibling.hidden = true;
+      el("evFeriaHint").textContent = E.feria ? "Lo lleva la vendedora de esa feria. Se cobra aparte, por la cuenta corriente." : "Elegí la feria y el día en que lo retira.";
+      return;
+    }
+    el("evFeriaDia").hidden = false; el("evFeriaDia").previousElementSibling.hidden = false;
     if (!E.feria && E.transporte) E.feria = String(E.transporte).split(" · ")[0];
     if (FS.indexOf(E.feria) === -1) E.feria = FS[0] || "";
     opts(el("evFeriaCh"), "chip", FS, E.feria, function(v){ E.feria = v; pintarEnvio(); });
@@ -2829,7 +2844,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function leerEnvio(){ V.env.dir = el("evDir").value.trim(); V.env.bultos = num(el("evBultos").value); V.env.peso = dec(el("evPeso").value); }
   // 29/10 (rev · R14): si falta algo, decir qué y llevar ahí (antes el botón gris no decía nada)
   function faltaAca(id, msg){ toast(msg, true); const f = el(id); if (!f) return; f.scrollIntoView({ block: "center", behavior: "smooth" }); f.style.outline = "3px solid var(--terra)"; f.style.outlineOffset = "4px"; setTimeout(function(){ f.style.outline = ""; }, 1800); }
-  el("evOk").addEventListener("click", function(){ if (el("evOk").classList.contains("off")){ faltaAca("evTrList", "Falta elegir el transporte (o tocá «Ver otros transportes»)"); return; } leerEnvio(); abrirCobro(); });
+  el("evOk").addEventListener("click", function(){ if (el("evOk").classList.contains("off")){ if (V.env.modo === "Feria") faltaAca("evFeriaCh", "Falta elegir en qué feria lo retira"); else faltaAca("evTrList", "Falta elegir el transporte (o tocá «Ver otros transportes»)"); return; } leerEnvio(); abrirCobro(); });
 
   // ---- cobro ----
   function envPagaTxt(E){ return E.paga === "Lo cobramos" && E.fact === "No" ? "Lo cobramos · sin factura" : (E.paga || ""); }
@@ -2979,7 +2994,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("rsMail").hidden = !V.fact || !V.mailOn;
     if (!V.editId) el("rsOk").textContent = V.fact ? "Confirmar venta y facturar" : "Confirmar venta";
   }
-  el("rsFactTg").addEventListener("click", function(){ V.fact = !V.fact; V.factManual = true; V.factMedio = String(C.medio || ""); pintarFactRes(); });
+  // 04/12 (Lucas: «lo logré desactivar y ahora no me deja volverlo a activar»): acá no hay «C» (es de abrirResumen) → se cortaba antes de repintar
+  el("rsFactTg").addEventListener("click", function(){ V.fact = !V.fact; V.factManual = true; V.factMedio = String((V.cob && V.cob.medio) || ""); pintarFactRes(); });
   el("cbFactInfo").addEventListener("click", function(e){
     const em = e.target.closest("[data-em]");
     if (em){

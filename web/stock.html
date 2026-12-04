@@ -1175,6 +1175,12 @@ select.txt{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .opt.on{background:var(--accent-soft);border-color:var(--accent)}
 .opt .t{display:flex;flex-direction:column;gap:2px}.opt .t b{font-size:17px}.opt .t span{font-size:15px;color:var(--ink-mid)}
 .opt .ok{color:var(--accent);font-size:20px}
+/* 03/12: acciones de Stock en una fila de tres */
+.hacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hacts .btn{grid-column:1/-1}
+.hact{min-height:84px;border-radius:16px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:15px;line-height:1.15;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;cursor:pointer}
+.hact span{font-size:26px;line-height:1}
+.hact:active{border-color:var(--accent);background:var(--accent-soft)}
 /* cartel Salida sin venta (compartido) */
 :root{--terra:#e9443b;--terra-ink:#ff8a83}
 /* 30/10: Sin etiquetar (mockup sin-etiquetar.html aprobado) */
@@ -1367,7 +1373,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="top"><a class="back" id="homeBack" style="text-decoration:none">Menú</a><span class="who" id="who"></span></div>
   <h1>Stock</h1>
   <div class="seg2" id="hDep"></div>
-  <div class="row2" id="hActs"></div>
+  <div class="hacts" id="hActs"></div>
   <div class="tiles" id="hTiles"></div>
   <div id="hST" hidden></div>
   <div class="av" id="hSe" hidden></div>
@@ -1816,8 +1822,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const deps = D ? D.depositos : (A.nombre === "Lucas" || A.nombre === "Adriana" ? ["Fábrica","CABA"] : ["Fábrica"]);
     el("hDep").hidden = deps.length < 2;
     opts(el("hDep"), "", deps, DEP, function(v){ DEP = v; AL_TODAS = false; pintarHome(); });
-    el("hActs").innerHTML = '<button class="btn y" id="goContar">🔢 Contar stock</button><button class="btn ol" id="goSalida">🍯 Salida sin venta</button>'
-      + '<button class="btn ol" style="grid-column:1/-1" id="goIng">📥 Ingreso de insumos</button>'   // 31/10: Fran, Lucas y Adriana
+    // 03/12 (Lucas): las tres acciones en una fila, todas iguales (ninguna parece «ya elegida»)
+    el("hActs").innerHTML = '<button class="hact" id="goContar"><span>🔢</span>Contar stock</button><button class="hact" id="goSalida"><span>🍯</span>Salida sin venta</button>'
+      + '<button class="hact" id="goIng"><span>📥</span>Ingreso de insumos</button>'   // 31/10: Fran, Lucas y Adriana
       + (adm && DEP === "CABA" ? '<button class="btn ol" style="grid-column:1/-1" id="goMandar">📦 Mandar a Full</button>' : '');
     el("goIng").addEventListener("click", function(){ abrirIng(); });
     el("goContar").addEventListener("click", function(){ if (!D){ toast("Cargando el stock…"); return; } abrirContar(null); });

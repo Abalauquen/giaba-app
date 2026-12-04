@@ -1,6 +1,6 @@
 /* GIABA instalable · service worker: guarda la app en el celu (abre al instante, y sin señal abre la guardada). */
-var VERSION = "giaba-6c52b10";   // los avisos: 25/11
-var ARCHIVOS = ["./", "./index.html", "./ferias/index.html", "./ferias/gsr.js", "./manifest.webmanifest", "./icono.svg", "./icono-192.png", "./icono-512.png"];
+var VERSION = "giaba-v2";   // 03/12: menú y Ferias guardados + «Sin señal · reintentar»
+var ARCHIVOS = ["./", "./index.html", "./ferias/index.html", "./ferias/gsr.js", "./manifest.webmanifest", "./icono.svg", "./icono-192.png", "./icono-512.png", "./web/menu.html", "./web/local.html", "./web/gsr.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));
 });
@@ -15,11 +15,21 @@ self.addEventListener("fetch", function (e) {
   e.respondWith(caches.open(VERSION).then(function (c) {
     return c.match(e.request, { ignoreSearch: true }).then(function (hit) {
       var red = fetch(e.request, { cache: "no-store" }).then(function (r) { if (r && r.ok) c.put(e.request, r.clone()); return r; });
-      if (!hit) return red;
+      // 03/12 (Sofía en la feria: «Safari no puede abrir la página · Load failed»): sin señal y sin copia guardada, en vez del error de Safari
+      // una pantalla «Sin señal» que vuelve a probar sola
+      if (!hit) return red.catch(function (er) { if (e.request.mode === "navigate") return sinSenal(); throw er; });
       return Promise.race([red.catch(function () { return hit; }), new Promise(function (ok) { setTimeout(function () { ok(hit); }, 3000); })]);
     });
   }));
 });
+function sinSenal() {
+  var h = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GIABA · sin señal</title>'
+    + '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1b1b1a;color:#f2efe6;font:600 17px system-ui,-apple-system,sans-serif;text-align:center;padding:24px}'
+    + 'b{display:block;font-size:24px;margin:10px 0}p{color:#a9a497;line-height:1.45;margin:0 0 18px}button{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:14px;padding:15px 26px;background:#f5cd3d;color:#1b1b1a}</style></head>'
+    + '<body><div><div style="font-size:44px">📶</div><b>Sin señal con la app</b><p>El celu no pudo conectarse. Probá con datos o wifi, o moverte un poco.<br>Vuelve a probar solo cada 5 segundos.</p>'
+    + '<button onclick="location.reload()">Reintentar</button></div><script>setInterval(function(){fetch(location.href,{cache:"no-store"}).then(function(r){if(r.ok)location.reload();}).catch(function(){});},5000);</script></body></html>';
+  return new Response(h, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
 // 24/11 · Avisos al celu (mockup aprobado 23/11): el lugar arriba, el título y el texto; al tocar abre la pantalla que corresponde.
 self.addEventListener("push", function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { t: "GIABA", b: e.data ? e.data.text() : "" }; }

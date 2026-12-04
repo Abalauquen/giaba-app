@@ -1267,8 +1267,8 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 .sx .scal .dn{font-size:11px;color:var(--ink-soft);text-align:center;font-weight:800;letter-spacing:.06em}
 .sx .scal .c{border:0;border-radius:12px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;background:var(--surface,rgba(127,127,127,.12));color:var(--ink-soft);position:relative;padding:4px 0;cursor:pointer}
 .sx .scal .c b{font-size:16px}.sx .scal .c small{font-size:10px;font-weight:800;line-height:1.1}
-.sx .scal .c.ok{background:var(--good-soft);color:var(--good)}.sx .scal .c.fer{background:rgba(150,120,230,.22);color:#b9a2f0}
-.sx .scal .c.enf{background:var(--blue-soft);color:var(--blue)}.sx .scal .c.dud{background:var(--warn-soft);color:var(--warn)}
+.sx .scal .c.ok{background:var(--good-soft);color:var(--good)}.sx .scal .c.fer{background:rgba(255,140,66,.22);color:#ff9a52;box-shadow:inset 0 0 0 1.5px #ff9a52}
+.sx .scal .c.enf{background:var(--blue-soft);color:var(--blue)}.sx .scal .c.dud{background:rgba(245,205,61,.16);color:#f5cd3d}
 .sx .scal .c.mal{background:var(--red-soft);color:var(--red)}.sx .scal .c.fs{background:transparent;opacity:.5;cursor:default}
 .sx .scal .c.sel{outline:2.5px solid var(--accent);outline-offset:1px}.sx .scal .c .pt{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
 .sx .slg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ink-soft)}.sx .slg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px}
@@ -1940,9 +1940,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     s.dias.forEach(function(d){ M[d.fecha] = d; });
     const cls = function(d, finde){
       if (!d) return finde ? "fs" : "";
+      // 03/12 (Lucas): los feriados siempre en naranja, aunque se haya decidido que trabajó o que no se trabajó
+      if (d.feriado || d.tipo === "feriado") return "fer";
       if (d.tipo === "trabajo") return "ok";
       if (d.tipo === "extra") return d.pend ? "dud" : "ok";
-      if (d.tipo === "feriado") return "fer";
       if (d.pend) return "dud";
       if (d.tipo === "falta") return d.motivo || d.pag ? "enf" : "mal";   // 01/12 (Lucas): si avisó (enfermo, lesión, etc.) no es «no vino» en rojo
       if (d.tipo === "vineSinFichar") return "dud";
@@ -1951,10 +1952,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     };
     const sub = function(d){
       if (!d) return "";
+      if (d.feriado && d.tipo === "extra") return d.pend ? "¿?" : esDoble(d) ? "feriado ×2" : d.pag ? "feriado $" : "feriado";
       if (esDoble(d)) return "doble";
       if (d.tipo === "trabajo" || (d.tipo === "extra" && !d.pend)) return d.min ? Math.floor(d.min / 60) + ":" + ("0" + Math.round(d.min % 60)).slice(-2) : "vino";
       if (d.tipo === "feriado") return d.pag ? "feriado $" : "feriado";
       if (d.pend) return "¿?";
+      if (d.tipo === "falta" && d.motivo === "No se trabajó") return d.pag ? "se paga" : "no se trabajó";
       if (d.tipo === "falta") return d.motivo === "Enfermo" ? "enfermo" : d.pag ? "se paga" : d.marca && d.marca.decision === "compensa" ? "compensa" : d.motivo === "Otro" && /lesi|m[eé]dic|doctor|operac|accident/i.test(d.marca && d.marca.nota || "") ? "médico" : d.motivo ? "avisó" : "no vino";
       if (d.tipo === "vineSinFichar") return "sin fichar";
       return d.pag ? "se paga" : "no vino";
@@ -1965,10 +1968,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     for (let k = 1; k <= nd; k++){
       const f = ("0" + k).slice(-2) + "/" + ("0" + (m + 1)).slice(-2) + "/" + y, d = M[f], wd = new Date(y, m, k).getDay(), c = cls(d, wd === 0 || wd === 6);
       if (c === "ok") nV++; else if (c === "fer") nF++; else if (c === "enf") nE++; else if (c === "dud") nD++; else if (c === "mal") nM++;
-      h += '<button type="button" class="c ' + c + (SEDIT === f ? " sel" : "") + '"' + (d ? ' data-cal="' + f + '"' : ' disabled') + '><b>' + k + '</b><small>' + esc(sub(d)) + '</small>' + (c === "dud" ? '<span class="pt"></span>' : '') + '</button>';
+      h += '<button type="button" class="c ' + c + (SEDIT === f ? " sel" : "") + '"' + (d ? ' data-cal="' + f + '"' : ' disabled') + '><b>' + k + '</b><small>' + esc(sub(d)) + '</small>' + (c === "dud" || (c === "fer" && d && d.pend) ? '<span class="pt"></span>' : '') + '</button>';
     }
-    h += '</div><div class="slg"><span><i style="background:var(--good-soft);border:1px solid var(--good)"></i>Vino</span><span><i style="background:rgba(150,120,230,.22);border:1px solid #b9a2f0"></i>Feriado</span><span><i style="background:var(--blue-soft);border:1px solid var(--blue)"></i>Avisó (enfermo, médico) / se paga</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>Para decidir</span><span><i style="background:var(--red-soft);border:1px solid var(--red)"></i>No vino</span></div>'
-      + '<div class="skp"><div style="background:var(--good-soft);color:var(--good)"><b>' + nV + '</b><small>vino</small></div><div style="background:rgba(150,120,230,.22);color:#b9a2f0"><b>' + nF + '</b><small>feriado</small></div><div style="background:var(--blue-soft);color:var(--blue)"><b>' + nE + '</b><small>con aviso / pago</small></div><div style="background:' + (nD ? "var(--warn-soft);color:var(--warn)" : nM ? "var(--red-soft);color:var(--red)" : "var(--good-soft);color:var(--good)") + '"><b>' + (nD || nM) + '</b><small>' + (nD ? "a decidir" : "no vino") + '</small></div></div>'
+    h += '</div><div class="slg"><span><i style="background:var(--good-soft);border:1px solid var(--good)"></i>Vino</span><span><i style="background:rgba(255,140,66,.22);border:1px solid #ff9a52"></i>Feriado (×2 si trabajó y se pagó doble)</span><span><i style="background:var(--blue-soft);border:1px solid var(--blue)"></i>Avisó (enfermo, médico) / se paga</span><span><i style="background:rgba(245,205,61,.16);border:1px solid #f5cd3d"></i>Para decidir</span><span><i style="background:var(--red-soft);border:1px solid var(--red)"></i>No vino</span></div>'
+      + '<div class="skp"><div style="background:var(--good-soft);color:var(--good)"><b>' + nV + '</b><small>vino</small></div><div style="background:rgba(255,140,66,.22);color:#ff9a52"><b>' + nF + '</b><small>feriado</small></div><div style="background:var(--blue-soft);color:var(--blue)"><b>' + nE + '</b><small>con aviso / pago</small></div><div style="background:' + (nD ? "rgba(245,205,61,.16);color:#f5cd3d" : nM ? "var(--red-soft);color:var(--red)" : "var(--good-soft);color:var(--good)") + '"><b>' + (nD || nM) + '</b><small>' + (nD ? "a decidir" : "no vino") + '</small></div></div>'
       + '<span class="sm">Tocá un día para ver el detalle y decidir.</span></div>';
     return h;
   }

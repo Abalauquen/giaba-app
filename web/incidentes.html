@@ -1334,6 +1334,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   </div>
   <!-- 01/11/2026: mails desde info@ por Brevo (solo Lucas) -->
   <div id="mailCfg" hidden style="margin-top:14px"></div>
+  <!-- 07/12/2026: 🔑 Perfit · aviso de ferias a clientes (solo Lucas) -->
+  <div id="perfitCfg" hidden style="margin-top:14px"></div>
   <!-- 01/11/2026: base de datos (Supabase) · clave secreta (solo Lucas) -->
   <div id="baseCfg" hidden style="margin-top:14px"></div>
   <!-- 03/11/2026: etapa 3 · Ferias en la base, modo sombra (solo Lucas) -->
@@ -1745,6 +1747,35 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     });
   }
   if (YO === "Lucas" && hasGs()) google.script.run.withSuccessHandler(function(r){ if (r && r.status === "ok"){ MAILC = r; pintarMailCfg(); } }).mailEstado(auth.nombre, auth.pin);
+  // 07/12/2026: 🔑 Perfit (aviso de ferias a clientes, de a 200 por hora). Se pegan la dirección de Custom Triggers y la clave de dev api.
+  let PFC = null, PF_FORM = false;
+  function pintarPerfitCfg(){
+    const b = el("perfitCfg"); if (YO !== "Lucas" || !PFC){ b.hidden = true; return; } b.hidden = false;
+    const listo = PFC.trigger && PFC.api;
+    let h = '<div class="section-t">🔑 Perfit · aviso de ferias a clientes</div><div class="card" style="cursor:default;gap:10px">';
+    h += listo ? '<b style="color:var(--good)">✓ Conectado con Perfit' + (PFC.cuenta ? ' · ' + esc(PFC.cuenta) : '') + '</b><span class="hint">El aviso de ferias de los miércoles y viernes sale por Perfit, de a 200 por hora.</span>'
+      : '<b>Falta conectar Perfit</b><span class="hint">' + (PFC.trigger ? '✓ Custom Triggers' : '✗ Custom Triggers') + ' · ' + (PFC.api ? '✓ Clave de la API' : '✗ Clave de la API') + '</span>';
+    if (PFC.ultimaPrueba) h += '<span class="hint">Última vez: ' + esc(PFC.ultimaPrueba) + '</span>';
+    if (!listo || PF_FORM){
+      h += '<span class="hint" style="font-size:14px">1 · Perfit › Integraciones › <b>custom triggers</b> › Activar › copiá la dirección que empieza con https://webhooks.myperfit.net/…</span>'
+        + '<input class="txt" id="pfTrig" type="password" autocomplete="off" placeholder="' + (PFC.trigger ? 'ya está guardada · pegá otra solo para cambiarla' : 'https://webhooks.myperfit.net/events/customtriggers/…') + '" style="min-height:52px">'
+        + '<span class="hint" style="font-size:14px">2 · Perfit › Integraciones › <b>dev api</b> › copiá la clave</span>'
+        + '<input class="txt" id="pfApi" type="password" autocomplete="off" placeholder="' + (PFC.api ? 'ya está guardada · pegá otra solo para cambiarla' : 'clave de la API') + '" style="min-height:52px">'
+        + '<span class="hint">Se guardan escondidas: nadie las puede ver después.</span>'
+        + '<button class="btn-y" id="pfOk" style="min-height:52px">Guardar y probar</button>';
+    } else h += '<button class="v3-btn" id="pfCambiar" style="min-height:52px">🔑 Cambiar las claves</button>';
+    b.innerHTML = h + '</div>';
+    if (el("pfCambiar")) el("pfCambiar").addEventListener("click", function(){ PF_FORM = true; pintarPerfitCfg(); });
+    if (el("pfOk")) el("pfOk").addEventListener("click", function(){
+      const t = el("pfTrig").value.trim(), k = el("pfApi").value.trim(); if (!t && !k){ toast("Pegá al menos una", true); return; }
+      const bt = el("pfOk"); if (bt.dataset.busy) return; bt.dataset.busy = "1"; bt.textContent = "Probando con Perfit…";
+      google.script.run.withSuccessHandler(function(r){
+        if (r && r.status === "ok"){ if (r.trigger) PFC.trigger = true; if (r.api) PFC.api = true; PFC.cuenta = r.cuenta || PFC.cuenta; PFC.ultimaPrueba = "recién · claves guardadas"; PF_FORM = false; pintarPerfitCfg(); toast("Guardado ✓"); }
+        else { delete bt.dataset.busy; bt.textContent = "Guardar y probar"; toast((r && r.msg) || "No se pudo guardar", true); }
+      }).withFailureHandler(function(){ delete bt.dataset.busy; bt.textContent = "Guardar y probar"; toast("Sin conexión: probá de nuevo", true); }).perfitGuardar(auth.nombre, auth.pin, { trigger: t, api: k });
+    });
+  }
+  if (YO === "Lucas" && hasGs()) google.script.run.withSuccessHandler(function(r){ if (r && r.status === "ok"){ PFC = r; pintarPerfitCfg(); } }).perfitEstado(auth.nombre, auth.pin);
   // 01/11/2026: 🗄️ Base de datos (Supabase). Misma idea: se pega la clave secreta, se prueba y queda escondida.
   let BASEC = null, BASE_FORM = false;
   function pintarBaseCfg(){

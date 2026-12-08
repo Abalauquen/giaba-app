@@ -1344,6 +1344,22 @@ body.v3f .graf2>[hidden]{display:none!important}
 .keypad.calc{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .keypad.calc .key.op{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink,#1a1305)!important;font-size:26px;font-weight:800}
 .keypad.calc .key.del,.keypad.calc .key.clr{background:#e9443b!important;border-color:#e9443b!important;color:#fff!important}
+.lp-sum{padding:10px 0;font-weight:700;font-size:14px}
+.lp-search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;background:var(--surface);width:100%}
+.lp-search input{border:0;background:transparent;font:inherit;color:var(--ink);flex:1;min-width:0;outline:0;font-size:16px}
+.lp-tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;width:100%}.lp-tabs .chip{flex:0 0 auto}
+#lpTams{display:block}
+.lp-sec{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:12px 2px 6px}
+.lp-g{display:grid;gap:7px}.lp-g.big{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-g.sm{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lp-p{position:relative;border:1.5px solid #e4dacb;border-radius:12px;padding:6px 4px 5px;text-align:center;cursor:pointer;user-select:none;background:#faf5ec;color:#2b2320;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.lp-p.on{border-color:#FFD100;box-shadow:0 0 0 2px #FFD100 inset}
+.lp-p img,.lp-ph{border-radius:8px;object-fit:cover;background:#faf5ec}
+.lp-g.big .lp-p img,.lp-g.big .lp-ph{width:86px;height:86px}.lp-g.sm .lp-p img,.lp-g.sm .lp-ph{width:52px;height:52px}
+.lp-ph{display:grid;place-items:center;font-weight:800;color:#7a6d66;border:1px dashed #e4dacb}
+.lp-p b{display:block;font-size:12.5px;line-height:1.15;margin-top:4px}.lp-g.sm .lp-p b{font-size:11.5px}
+.lp-p small{font-size:12px;color:#2b2320;font-weight:700}
+.lp-n{position:absolute;top:4px;right:4px;min-width:24px;height:24px;border-radius:12px;background:#A8182E;color:#fff;font-weight:700;font-size:13.5px;display:grid;place-items:center;padding:0 6px}
+.lp-menos{margin:6px 0 2px;width:calc(100% - 8px);padding:6px 0;border-radius:9px;background:#fff;border:1.5px solid #283443;color:#283443;font-weight:800;font-size:13px;box-shadow:0 2px 0 #283443}
 </style>
 <style>
 /* 28/10 (Lucas 15:28): Canastos de feria (degustación + insumos + muestras) — igual al mockup aprobado */
@@ -5863,38 +5879,76 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const e = LP.edit; LP.items = e.prev.items; LP.nota = e.prev.nota; LP.edit = null; el("lpOk").textContent = "Listo"; el("lpEy").textContent = "Este cobro";
     showScreen(e.volver); pintarLpSel();
   }
+  // 08/12 (Lucas: mockup-local-botones-fotos aprobado 13:52): botones con foto de Tienda Nube, buscador como en Mayoristas, chips de tamaño.
+  // Un toque suma 1; «− Quitar 1» resta. Arriba los que más salen en el Local. Sin precios (el monto va en el teclado).
+  LP.q = ""; LP.t = "Todos";
+  const LP_TABS = ["Todos", "454", "300", "Minis", "Diet", "830", "Otros", "Grandes"];
+  const LP_SEC = { "454": "Dulces 454 g", "300": "Dulces 300 g", "Minis": "Minis 40 g · sueltos", "Diet": "Diet", "830": "830 g", "Otros": "Otros productos", "Grandes": "Mangas y frascos gigantes" };
+  function lpGrupo(p){
+    const f = String(p.familia || ""), t = Number(p.tam) || 0;
+    if (/manga|gigante/i.test(f)) return "Grandes";
+    if (/diet/i.test(f)) return "Diet";
+    if (/^dulce$/i.test(f)){ if (t === 454 || t === 300) return String(t); if (t === 40) return "Minis"; if (t === 830) return "830"; return p.hay > 0 ? "Otros" : null; }
+    return "Otros";
+  }
+  function lpCorto(p){
+    const g = lpGrupo(p);
+    if (g === "454" || g === "300" || g === "Minis" || g === "830") return [p.sabor || p.nombre, (p.tam || "") + " g"];
+    if (g === "Diet") return ["Diet " + (p.sabor || ""), (p.tam || "") + " g"];
+    let n = String(p.nombre || "");
+    [["Manga repostera ", "Manga "], ["Frasco gigante ", "Gigante "], ["Aceite esencial de ", "Aceite "], ["Aceite de rosa mosqueta", "Aceite mosqueta"], ["Cascarilla de rosa mosqueta", "Cascarilla mosqueta"], ["Torta Tachtel ", "Tachtel "], ["Tachtel individual ", "Tachtel ind. "], ["Dulce de membrillo", "Membrillo"], ["Jalea de membrillo", "Jalea membrillo"], ["Relish de ciruela y manzana", "Relish ciruela"]].forEach(function(r){ n = n.replace(r[0], r[1]); });
+    const m = n.match(/\s(\d[\d,]*\s?(g|kg|ml|l|cc))$/i);
+    return m ? [n.slice(0, m.index), m[1]] : [n, ""];
+  }
+  function lpNorm(x){ return String(x || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function lpIni(n){ return String(n || "").split(/\s+/).map(function(w){ return w[0] || ""; }).join("").slice(0, 2).toUpperCase(); }
   function pintarLp(){
-    const list = el("lpList"); list.innerHTML = "";
     // 29/10: en un cobro después del cierre de una feria de CABA no es el Local ni el stock de Fábrica
     el("lpPill").textContent = LP.post && session ? (session.ubicacion || session.feria) : "Local Dulcería";
     el("lpDepT").textContent = "Solo qué se llevó, sin precios · se descuenta del stock de " + (LP.dep === "CABA" ? "CABA" : "Fábrica");
-    if (!LP.items.length) list.innerHTML = '<div class="empty">' + (LP.prods ? "Tocá los productos que se llevó" : (LP.sinLista ? "Sin la lista de productos" : "Cargando productos…")) + '</div>';
-    LP.items.forEach(function(it){
-      const row = document.createElement("div"); row.className = "st-row";
-      row.innerHTML = '<div class="nm"><span>' + esc(it.nombre) + '</span></div>';
-      row.appendChild(stepper(it.cant, 0, 999, function(v){ it.cant = v; if (!v) LP.items.splice(LP.items.indexOf(it), 1); pintarLp(); },
-        function(){ LP.items.splice(LP.items.indexOf(it), 1); pintarLp(); }));
-      list.appendChild(row);
-    });
-    const P = LP.prods || [];
-    // 29/10 (R1 + R6): sabores en el orden de siempre; elegido uno, quedan ese y «↺ Otro sabor»; el tamaño tocado queda en amarillo con «✓ N»
-    const sabs = sabOrdenados(P);
-    const sb = el("lpSab"); sb.innerHTML = "";
-    sabs.forEach(function(k){ if (LP.sabor && LP.sabor !== k) return; const c = document.createElement("div"); c.className = "chip" + (LP.sabor === k ? " active" : ""); c.textContent = k;
-      c.addEventListener("click", function(){ LP.sabor = LP.sabor === k ? null : k; pintarLp(); }); sb.appendChild(c); });
-    if (LP.sabor){ const o = document.createElement("div"); o.className = "chip"; o.textContent = "↺ Otro sabor"; o.addEventListener("click", function(){ LP.sabor = null; pintarLp(); }); sb.appendChild(o); }
-    const t = el("lpTams"); t.innerHTML = "";
-    if (LP.sabor) P.filter(function(p){ return (p.sabor || p.nombre) === LP.sabor; }).sort(function(a, b){ return ordKey(a.sku) - ordKey(b.sku); }).forEach(function(p){
-      const en = LP.items.filter(function(x){ return x.sku === p.sku; })[0], n = en ? en.cant : 0;
-      const b = document.createElement("div"); b.className = "tam" + (n ? " on" : "");
-      b.innerHTML = '<span>' + esc(tamDe(p)) + (n ? ' · ✓ ' + n : '') + '</span><small>' + (p.hay > 0 ? 'hay ' + p.hay : '⚠ figura sin stock') + (p.se ? ' · 🏷️ ' + p.se + ' sin etiquetar' : '') + '</small>';
-      b.addEventListener("click", function(){ const ya = LP.items.filter(function(x){ return x.sku === p.sku; })[0]; if (ya) ya.cant++; else insertarOrdenado(LP.items, { sku: p.sku, nombre: p.nombre, cant: 1, ref: p.precio || 0 }); pintarLp(); });
-      t.appendChild(b);
-    });
+    const P = (LP.prods || []).filter(function(p){ return lpGrupo(p); });
+    const cant = {}; LP.items.forEach(function(it){ cant[it.sku] = it.cant; });
+    // resumen arriba (lo elegido)
+    const tot = LP.items.reduce(function(a, it){ return a + it.cant; }, 0);
+    el("lpList").innerHTML = tot ? '<div class="lp-sum">🫙 ' + ordenar(LP.items.slice()).map(function(it){ return esc(it.nombre) + " ×" + it.cant; }).join(" · ") + '</div>'
+      : '<div class="empty">' + (LP.prods ? "Tocá los productos que se llevó" : (LP.sinLista ? "Sin la lista de productos" : "Cargando productos…")) + '</div>';
+    el("lpSab").innerHTML = '<div class="lp-search">🔎<input id="lpQ" placeholder="Escribí: fra 454, mosq, hongos…" autocomplete="off" value="' + esc(LP.q) + '"></div>'
+      + '<div class="lp-tabs">' + LP_TABS.map(function(t){ return '<span class="chip' + (LP.t === t ? " active" : "") + '" data-lpt="' + t + '">' + t + '</span>'; }).join("") + '</div>';
+    const ws = lpNorm(LP.q).split(/\s+/).filter(Boolean);
+    const L = P.filter(function(p){ const g = lpGrupo(p), c = lpCorto(p); return (LP.t === "Todos" || g === LP.t) && ws.every(function(w){ return lpNorm(c[0] + " " + c[1] + " " + p.nombre + " " + g).indexOf(w) !== -1; }); });
+    const card = function(p){ const n = cant[p.sku] || 0, c = lpCorto(p);
+      return '<div class="lp-p' + (n ? " on" : "") + '" data-lps="' + esc(p.sku) + '">' + (n ? '<span class="lp-n">' + n + '</span>' : '')
+        + (p.foto ? '<img src="' + esc(p.foto) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=lp-ph>' + esc(lpIni(c[0])) + '</div>\'">' : '<div class="lp-ph">' + esc(lpIni(c[0])) + '</div>')
+        + '<b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + (p.hay > 0 ? '' : ' · sin stock') + '</small>' + (n ? '<div class="lp-menos" data-lpm="' + esc(p.sku) + '">− Quitar 1</div>' : '') + '</div>'; };
+    const grid = function(arr, big){ return '<div class="lp-g ' + (big ? "big" : "sm") + '">' + arr.map(card).join("") + '</div>'; };
+    let h = "";
+    if (!P.length) h = "";
+    else if (!L.length) h = '<div class="empty">No encontré nada con «' + esc(LP.q) + '»</div>';
+    else {
+      let resto = L;
+      if (LP.t === "Todos" && !ws.length){
+        const top = L.filter(function(p){ return (p.v || 0) > 0; }).sort(function(a, b){ return (b.v || 0) - (a.v || 0); }).slice(0, 12);
+        if (top.length){ h += '<div class="lp-sec">⭐ Los que más salen</div>' + grid(top, true); resto = L.filter(function(p){ return top.indexOf(p) === -1; }); }
+      }
+      ["454", "300", "Minis", "Diet", "830", "Otros", "Grandes"].forEach(function(g){ const x = resto.filter(function(p){ return lpGrupo(p) === g; }).sort(function(a, b){ return ordKey(a.sku) - ordKey(b.sku); }); if (x.length) h += '<div class="lp-sec">' + LP_SEC[g] + '</div>' + grid(x, g === "454" || g === "300"); });
+    }
+    el("lpTams").innerHTML = h;
     el("lpNotaBox").hidden = !(LP.sinLista && !P.length) || !!LP.post;
     const listo = LP.items.length || (LP.sinLista && el("lpNota").value.trim());
     el("lpOk").style.opacity = listo ? 1 : .45;
+    el("lpOk").textContent = LP.edit ? "Guardar productos" : (tot ? "Listo · " + tot + (tot > 1 ? " productos" : " producto") : "Listo");
+    const q = el("lpQ"); if (q) q.addEventListener("input", function(){ LP.q = q.value; const pos = q.selectionStart; pintarLp(); const q2 = el("lpQ"); if (q2){ q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (e) {} } });
   }
+  document.addEventListener("click", function(e){
+    const t = e.target.closest && e.target.closest("[data-lpt]"); if (t){ LP.t = t.dataset.lpt; pintarLp(); return; }
+    const m = e.target.closest && e.target.closest("[data-lpm]");
+    if (m){ const it = LP.items.filter(function(x){ return x.sku === m.dataset.lpm; })[0]; if (it){ it.cant--; if (it.cant <= 0) LP.items.splice(LP.items.indexOf(it), 1); } pintarLp(); return; }
+    const b = e.target.closest && e.target.closest("[data-lps]"); if (!b) return;
+    const p = (LP.prods || []).filter(function(x){ return x.sku === b.dataset.lps; })[0]; if (!p) return;
+    const ya = LP.items.filter(function(x){ return x.sku === p.sku; })[0];
+    if (ya) ya.cant++; else insertarOrdenado(LP.items, { sku: p.sku, nombre: lpCorto(p).join(" "), cant: 1, ref: p.precio || 0 });
+    pintarLp();
+  });
   function precioAR(v){ let t = String(v || "").replace(/[$\s]/g, ""); if (t.indexOf(",") !== -1) t = t.replace(/\./g, "").replace(",", "."); else if (/^\d{1,3}(\.\d{3,})+$/.test(t)) t = t.replace(/\./g, ""); const n = parseFloat(t); return isNaN(n) ? 0 : Math.round(n * 100) / 100; }
   el("lpNota").addEventListener("input", function(){ pintarLp(); });
   el("lpOk").addEventListener("click", function(){
@@ -7288,7 +7342,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function cnBindTk(box, d){ Array.prototype.forEach.call(box.querySelectorAll("[data-cn]"), function(b){ b.addEventListener("click", function(){ if (d){ CN.d = d; CN.zona = d.zona; } CN.i = +b.dataset.cn; cnAbrirDet(); }); }); }
   // 26/11: un solo aviso por canasto (el último) y «✓ Resuelto» para sacarlo
   function cnNoLlegoHtml(L, zt){ const u = {}; (L || []).forEach(function(x){ u[x.canasto] = x; });
-    return Object.keys(u).map(function(k){ const x = u[k]; return '<div class="cn-tk r"><b>⚠ No llegó · ' + esc(x.canasto) + (zt ? ' · ' + esc(zt) : '') + '</b><span>' + esc(x.puesto + " · " + x.fecha.slice(0, 5) + " " + x.hora + " · " + x.quien + ": " + x.txt) + '</span>'
+    return Object.keys(u).map(function(k){ const x = u[k]; const soloBil = /^Billetera \d+: había/.test(String(x.txt || "")); return '<div class="cn-tk r"><b>⚠ ' + (soloBil ? 'Billetera distinta' : 'No llegó') + ' · ' + esc(x.canasto) + (zt ? ' · ' + esc(zt) : '') + '</b><span>' + esc(x.puesto + " · " + x.fecha.slice(0, 5) + " " + x.hora + " · " + x.quien + ": " + x.txt) + '</span>'
       + (esAdmin() ? '<button class="btn sm" style="margin-top:6px" data-cnres="' + esc(x.canasto) + '">✓ Resuelto</button>' : '') + '</div>'; }).join(""); }
   document.addEventListener("click", function(e){ const b = e.target.closest && e.target.closest("[data-cnres]"); if (!b || b.disabled) return; const a = auth(); b.disabled = true; b.textContent = "Guardando…";
     google.script.run.withSuccessHandler(function(r){ if (!r || r.status !== "ok"){ b.disabled = false; b.textContent = "✓ Resuelto"; showToast((r && r.msg) || "No se pudo", true); return; } const t = b.closest(".cn-tk"); if (t) t.remove(); showToast("Listo: aviso resuelto"); })
@@ -7718,12 +7772,15 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const L = cnChequeoItems(), R = CNK.r;
     if (L.some(function(x){ return !R[x[0]]; })){ showToast("Contestá los chequeos para abrir", true); return; }
     const no = L.filter(function(x){ return R[x[0]] === "no"; }).map(function(x){ return x[1].slice(3); });
-    google.script.run.withFailureHandler(function(){}).canastoChequeo({ feria: session.feria, ubicacion: session.ubicacion || "", quien: session.vendedor, no: no, txt: el("cnkNo").value.trim() });
+    // 08/12 (Lucas: aprobado): si la billetera no coincide, el aviso dice cuánto había y cuánto se esperaba (se manda después de contar el cambio)
+    const chk = { feria: session.feria, ubicacion: session.ubicacion || "", quien: session.vendedor, no: no, txt: el("cnkNo").value.trim() };
+    const mandarChk = function(){ google.script.run.withFailureHandler(function(){}).canastoChequeo(chk); };
     const k = CNK, haySt = k.st && k.st.llevado && k.st.llevado.length; CNK = null;
+    if (R.b !== "no") mandarChk();
     lsSet(cnChkKey(), { stockOk: !!(R.s === "si" && haySt), t: Date.now() });
     const sigStock = function(){ if (R.s === "si" && haySt) abrirLoop(); else abrirLlevo(true); };
     if (R.b === "si"){ lsSet(aperturaKey(), Number(k.a.monto) || 0); sigStock(); }
-    else abrirApertura(sigStock);
+    else abrirApertura(function(){ const hay = Number(lsGet(aperturaKey(), null)); chk.bil = { esperado: Number(k.a.monto) || 0, hay: isNaN(hay) ? null : hay }; mandarChk(); sigStock(); });
   });
   el("cnkBack").addEventListener("click", function(){ CNK = null; renderHome(); });
 

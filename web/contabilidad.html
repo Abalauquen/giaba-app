@@ -2662,11 +2662,26 @@ function conGenBorrar(id){run("guardarGenericaMP",MES,{id:id,borrar:true}).then(
 function conExcel(){if(CON.busy)return;if(nResp()){t("Primero guardá las respuestas de abajo",true);return;}
   CON.busy=true;$("conXls").className="btn off";$("conXls").textContent="Armando el Excel… (tarda un poco)";
   run("armarExcelConciliacionMP",MES).then(r=>{CON.busy=false;$("conXls").className="btn y";$("conXls").textContent="📄 Armar el Excel del mes";
+    if(r&&r.status==="ok"&&r.local){conXlsxBajar(r);return;}   // 09/12: sin Google, el Excel se arma acá y se baja
     if(r&&r.status==="ok"){CON.xls=`<div class="card" style="border:2px solid var(--good)"><div class="okb">${r.nuevo?"Listo: armé":"Listo: actualicé"} «${esc(r.nombre)}» en la carpeta Contabilidad - ABALAUQUEN ✓</div>
       ${r.soloConc?`<div class="info">Ese archivo lo hicieron a mano: <b>no toqué Compras ni Ventas</b>, solo agregué la hoja «Conciliacion MP (GIABA)».</div>`:""}
       ${r.nPreg?`<div class="wrb">Quedan <b>${r.nPreg} preguntas</b> sin responder: en el Excel van como «A revisar».</div>`:""}
       <div class="row2"><a class="btn y" href="${esc(r.url)}" target="_blank">Abrir en Drive</a><a class="btn ol" href="${esc(r.xlsx)}" target="_blank">⬇ Bajar en Excel</a></div></div>`;conPint();}
     else t((r&&r.msg)||"No se pudo armar el Excel",true);});}
+// 09/12: arma el .xlsx con las 4 hojas que manda la app (SheetJS) y lo baja
+function conXlsxCargar(){return window.XLSX?Promise.resolve():new Promise((ok,mal)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=()=>ok();s.onerror=()=>mal(new Error("no cargó"));document.head.appendChild(s);});}
+function conXlsxBajar(r){
+  conXlsxCargar().then(()=>{
+    const wb=XLSX.utils.book_new();
+    (r.hojas||[]).forEach(h=>{const ws=XLSX.utils.aoa_to_sheet(h.f||[]);
+      const w=Math.max(0,...(h.f||[]).map(x=>x.length));ws["!cols"]=Array.from({length:w},(_,i)=>({wch:Math.min(45,Math.max(10,...(h.f||[]).slice(0,200).map(x=>String(x[i]==null?"":x[i]).length+2)))}));
+      (h.plata||[]).forEach(c=>{for(let i=1;i<(h.f||[]).length;i++){const a=XLSX.utils.encode_cell({r:i,c:c-1});if(ws[a]&&typeof ws[a].v==="number")ws[a].z="#,##0.00";}});
+      XLSX.utils.book_append_sheet(wb,ws,String(h.n).slice(0,31));});
+    XLSX.writeFile(wb,String(r.nombre||"Conciliacion").replace(/[\\/:*?"<>|]/g,"-")+".xlsx");
+    CON.xls=`<div class="card" style="border:2px solid var(--good)"><div class="okb">Listo: se bajó «${esc(r.nombre)}.xlsx» ✓</div>
+      ${r.nPreg?`<div class="wrb">Quedan <b>${r.nPreg} preguntas</b> sin responder: en el Excel van como «A revisar».</div>`:""}
+      <div class="hint">Está en Descargas. Para las contadoras: subilo a la carpeta del mes en Drive (Contabilidad - ABALAUQUEN).</div></div>`;conPint();
+  }).catch(()=>t("No se pudo armar el Excel (no cargó el armador). Probá de nuevo",true));}
 function conTraer(off){if(CON.busy)return;CON.busy=true;CON.traer="Trayendo de Mercado Pago… (no cierres)";conPint();
   run("mpTraer","abalauquen",MES,off||0).then(r=>{CON.busy=false;
     if(r&&r.status==="ok"&&r.faltan>0){CON.traer=`Trajo ${r.offset} de ${r.total}…`;conTraer(r.offset);return;}

@@ -2661,7 +2661,7 @@ function conGen(){const n=$("genNro").value.replace(/\s/g,""),tot=pm($("genTot")
 function conGenBorrar(id){run("guardarGenericaMP",MES,{id:id,borrar:true}).then(r=>{if(r&&r.status==="ok"){t("Sacada ✓");olvidar(/^getConciliacionMP/);conPint();}else t("No se pudo",true);});}
 function conExcel(){if(CON.busy)return;if(nResp()){t("Primero guardá las respuestas de abajo",true);return;}
   CON.busy=true;$("conXls").className="btn off";$("conXls").textContent="Armando el Excel… (tarda un poco)";
-  run("armarExcelConciliacionMP",MES).then(r=>{CON.busy=false;$("conXls").className="btn y";$("conXls").textContent="📄 Armar el Excel del mes";
+  run("getExcelConciliacionMP",MES).then(r=>{CON.busy=false;$("conXls").className="btn y";$("conXls").textContent="📄 Armar el Excel del mes";
     if(r&&r.status==="ok"&&r.local){conXlsxBajar(r);return;}   // 09/12: sin Google, el Excel se arma acá y se baja
     if(r&&r.status==="ok"){CON.xls=`<div class="card" style="border:2px solid var(--good)"><div class="okb">${r.nuevo?"Listo: armé":"Listo: actualicé"} «${esc(r.nombre)}» en la carpeta Contabilidad - ABALAUQUEN ✓</div>
       ${r.soloConc?`<div class="info">Ese archivo lo hicieron a mano: <b>no toqué Compras ni Ventas</b>, solo agregué la hoja «Conciliacion MP (GIABA)».</div>`:""}

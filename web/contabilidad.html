@@ -2678,9 +2678,15 @@ function conXlsxBajar(r){
       (h.plata||[]).forEach(c=>{for(let i=1;i<(h.f||[]).length;i++){const a=XLSX.utils.encode_cell({r:i,c:c-1});if(ws[a]&&typeof ws[a].v==="number")ws[a].z="#,##0.00";}});
       XLSX.utils.book_append_sheet(wb,ws,String(h.n).slice(0,31));});
     XLSX.writeFile(wb,String(r.nombre||"Conciliacion").replace(/[\\/:*?"<>|]/g,"-")+".xlsx");
-    CON.xls=`<div class="card" style="border:2px solid var(--good)"><div class="okb">Listo: se bajó «${esc(r.nombre)}.xlsx» ✓</div>
-      ${r.nPreg?`<div class="wrb">Quedan <b>${r.nPreg} preguntas</b> sin responder: en el Excel van como «A revisar».</div>`:""}
-      <div class="hint">Está en Descargas. Para las contadoras: subilo a la carpeta del mes en Drive (Contabilidad - ABALAUQUEN).</div></div>`;conPint();
+    const pre=r.nPreg?`<div class="wrb">Quedan <b>${r.nPreg} preguntas</b> sin responder: en el Excel van como «A revisar».</div>`:"";
+    CON.xls=`<div class="card" style="border:2px solid var(--good)"><div class="okb">Listo: se bajó «${esc(r.nombre)}.xlsx» ✓</div>${pre}
+      <div class="hint">Subiéndolo a Drive (carpeta del mes)…</div></div>`;conPint();
+    // 09/12 22:36 (Lucas): también queda en Drive, en la carpeta del mes; si había uno anterior de GIABA, lo reemplaza
+    run("guardarExcelConcDrive",MES,XLSX.write(wb,{type:"base64",bookType:"xlsx"}),r.nombre).then(d=>{
+      CON.xls=(d&&d.status==="ok")?`<div class="card" style="border:2px solid var(--good)"><div class="okb">Listo: «${esc(d.nombre)}» quedó en Drive${d.reemplazo?" (reemplazó al anterior)":""} y se bajó ✓</div>${pre}
+        <div class="row2"><a class="btn y" href="${esc(d.url)}" target="_blank">Abrir en Drive</a></div></div>`
+        :`<div class="card" style="border:2px solid var(--good)"><div class="okb">Listo: se bajó «${esc(r.nombre)}.xlsx» ✓</div>${pre}
+        <div class="wrb">No se pudo subir a Drive (${esc((d&&d.msg)||"sin respuesta")}). Subilo a mano a la carpeta del mes.</div></div>`;conPint();});
   }).catch(()=>t("No se pudo armar el Excel (no cargó el armador). Probá de nuevo",true));}
 function conTraer(off){if(CON.busy)return;CON.busy=true;CON.traer="Trayendo de Mercado Pago… (no cierres)";conPint();
   run("mpTraer","abalauquen",MES,off||0).then(r=>{CON.busy=false;

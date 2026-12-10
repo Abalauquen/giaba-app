@@ -1,5 +1,5 @@
 /* GIABA instalable · service worker: guarda la app en el celu (abre al instante, y sin señal abre la guardada). */
-var VERSION = "giaba-52af4ed";   // 03/12: menú y Ferias guardados + «Sin señal · reintentar»
+var VERSION = "giaba-1d710e9";   // 03/12: menú y Ferias guardados + «Sin señal · reintentar»
 var ARCHIVOS = ["./", "./index.html", "./ferias/index.html", "./ferias/gsr.js", "./manifest.webmanifest", "./icono.svg", "./icono-192.png", "./icono-512.png", "./web/menu.html", "./web/local.html", "./web/gsr.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));

@@ -334,6 +334,7 @@
     document.addEventListener("click", function (e) { try { var b = e.target && e.target.closest ? e.target.closest("button,a,[onclick],[data-sku],.chip,.btn") : null; if (b) ULT_TOQUE = (b.id ? "#" + b.id + " " : "") + String(b.textContent || "").replace(/\s+/g, " ").trim().slice(0, 50); } catch (_) {} }, true);
     window.addEventListener("error", function (e) { if (!e || !(e.message || e.error)) return; errAnotar(e.message || (e.error && e.error.message), String(e.filename || "").split("/").pop().split("?")[0] + ":" + (e.lineno || 0) + ":" + (e.colno || 0)); });
     window.addEventListener("unhandledrejection", function (e) { var r = e && e.reason; errAnotar("promesa: " + ((r && r.message) || r), ""); });
+    window.__apError = function (e, donde) { errAnotar((e && e.message) || String(e), "atrapado:" + (donde || "")); };   // 10/12: errores atrapados que igual conviene ver
   } catch (_) {}
   var LIBRES = /^(registrarTiemposApp|apToken|vfToken|vfProcesar|vfLog|validarAcceso|biSubirAhora|vmtProcesar|borradoresListar|reclamosDeVenta|personas|feriaIniciada$|get)/;   // 29/11: feriaIniciada solo lee (iba como guardado y esperaba el candado: Julieta 69 s el 28/11 12:10) · 19/11: vfProcesar/vmtProcesar son el «empujón» a Google (con la base como dueña no hacen nada)
   function envolver(t, ok, fail, uo) {
@@ -4839,7 +4840,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       lsSet("cf_apertura_ult", n);
       const ap = { monto: n, medioPago: "Efectivo", tipo: "Apertura", motivo: "caja inicial" };
       if (PREP) ap.fechaFeria = PREP.fecha;
-      registrar(ap, PREP ? "Caja inicial del " + PREP.txt + ": " + formatMoney(n) : "Caja abierta con " + formatMoney(n));
+      // 10/12 (Adriana): pase lo que pase al registrar, la apertura sigue al paso siguiente (antes, un error acá dejaba el botón muerto)
+      try { registrar(ap, PREP ? "Caja inicial del " + PREP.txt + ": " + formatMoney(n) : "Caja abierta con " + formatMoney(n)); } catch (e) { reportarError_(e, "apertura"); }
     }
     if (apNext) apNext();
   });
@@ -6066,11 +6068,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (PREP && payload.tipo !== "Apertura") return; // preparando otro día: solo la caja inicial
     payload.vendedor = session.vendedor; payload.feria = session.feria; payload.ubicacion = session.ubicacion||"";
     const q = getQueue(); q.push(payload); setQueue(q);
-    showUndoRow(payload);
-    renderTotal();
-    showToast(toastMsg);
+    // 10/12 (Adriana en Pagano: cargó el cambio inicial y «Seguir» no avanzaba): si algo de lo que se ve falla, lo guardado sale igual
+    try { showUndoRow(payload); renderTotal(); showToast(toastMsg); } catch (e) { reportarError_(e, "registrar"); }
     flushQueue();
   }
+  function reportarError_(e, donde){ try { if (window.console) console.error(e); if (typeof window.__apError === "function") window.__apError(e, donde); } catch (x) {} }
   el("acceptBtn").addEventListener("click", function(){
     if (!el("acceptBtn").classList.contains("ready")){
       // el botón se ve amarillo siempre (mockup): si falta algo, lo dice

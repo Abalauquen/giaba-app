@@ -228,7 +228,7 @@ h1{font-family:'Manrope',sans-serif;margin:0;font-size:26px;font-weight:800;line
 }
 @media (min-width:600px) and (max-width:1023px){ #menuList{grid-template-columns:repeat(3,minmax(0,1fr))} }
 /* detalle de cada aviso, uno abajo del otro; si son muchos, se desliza adentro de la tarjeta */
-.lns{display:flex;flex-direction:column;margin-top:8px;border-top:1px solid var(--paper-line);max-height:236px;overflow-y:auto;overscroll-behavior:contain}
+.lns{display:flex;flex-direction:column;margin-top:8px;border-top:1px solid var(--paper-line);}   /* 13/12 (Adriana): la lista con scroll propio atrapaba el dedo y la pantalla no bajaba */
 .lns .ln{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--paper-line);font-size:14px;color:#3d3833}
 .lns .ln b{font:700 13px 'IBM Plex Mono',monospace;color:var(--paper-ink);white-space:nowrap}
 .lns .ln.lg{display:block;font:800 12px 'Manrope',sans-serif;letter-spacing:.06em;color:var(--paper-soft);padding:8px 0 2px;border-bottom:none}
@@ -1858,7 +1858,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         + '<button id="mailOk" style="min-height:56px;border-radius:16px;border:2px solid var(--accent,#ffd100);background:var(--accent,#ffd100);color:var(--accent-ink,#1a1305);font-weight:800;font-size:17px;font-family:inherit">Guardar mi mail</button>'
         + '<button id="mailNo" style="min-height:48px;border-radius:16px;border:2px solid var(--line-2,#545456);background:transparent;color:var(--ink,#f5efe8);font-weight:800;font-size:16px;font-family:inherit">Ahora no</button>';
       list.parentNode.insertBefore(c, list);
-      if (oblig){ c.querySelector("#mailNo").remove(); c.querySelector("b").textContent = "✉️ Antes de seguir, cargá tu mail"; list.hidden = true; }
+      // 13/12 (Adriana: «no puedo entrar a nada, solo a Retiros»): el mail obligatorio escondía TODOS los botones del menú y la tarjeta quedaba
+      // abajo de los urgentes, sin verse → parecía la app trabada. Ahora pide el mail arriba de todo pero no esconde nada.
+      if (oblig){ c.querySelector("#mailNo").remove(); c.querySelector("b").textContent = "✉️ Cargá tu mail (una sola vez)"; }
       else c.querySelector("#mailNo").addEventListener("click", function(){ lsSet("mailluego_" + nombre, Date.now()); c.remove(); });
       c.querySelector("#mailOk").addEventListener("click", function(){
         const v = (c.querySelector("#mailIn").value || "").trim(), b = c.querySelector("#mailOk");

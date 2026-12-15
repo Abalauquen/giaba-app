@@ -159,6 +159,10 @@ h1{font-family:'Manrope',sans-serif;margin:0;font-size:24px;font-weight:800;line
 .lh-dia,.lh-cob{background:var(--surface);border-radius:16px;padding:12px 14px;cursor:pointer}
 .lh-dia{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .lh-dia small{display:block;color:var(--ink-mid);font-size:13px;margin-top:2px}
+.lh-pp{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;margin-top:5px}
+.lh-pp.ok{background:rgba(143,209,158,.16);color:#8fd19e}.lh-pp.w{background:rgba(240,163,94,.18);color:#f0a35e}
+.lh-sin{color:#f0a35e;font-weight:700;font-size:13px;margin-top:4px}
+.lh-cargar{display:inline-block;margin-top:6px;padding:6px 12px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px}
 .lh-r2{display:flex;align-items:center;gap:8px}.lh-r2 b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lh-ch{color:var(--accent);font-weight:900;font-size:18px}
 .lh-cob{display:flex;flex-direction:column;gap:5px}.lh-cob.an{opacity:.5}
@@ -434,6 +438,18 @@ h1{font-size:27px}
 .st3g{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex-shrink:0}
 .st3{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;background:var(--surface);min-width:0;border:0;text-align:left;color:var(--ink);font-family:inherit}
 button.st3{cursor:pointer}
+/* 04/12 · 👛 Lo que se llevó cada vendedora (Mis ferias, solo el dueño) */
+.llv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 12px;border-radius:14px;background:var(--surface);cursor:pointer;border:0;color:var(--ink);font-family:inherit;text-align:left;width:100%}
+.llv b{font-size:15px}.llv .rr{text-align:right;font-weight:800}.llv small{color:var(--ink-soft);font-size:12px}
+.llk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.llk div{background:var(--surface);border-radius:14px;padding:9px 12px}.llk small{display:block;color:var(--ink-soft);font-size:12px;font-weight:700}.llk b{font-size:18px}
+.llk .fa{background:rgba(255,154,82,.16)}.llk .fa b{color:#e8772e}
+.llb{display:flex;height:9px;border-radius:6px;overflow:hidden;background:var(--line,rgba(127,127,127,.2))}.llb i{display:block;height:100%}
+.llb .c1{background:#3aa66a}.llb .c2{background:#8aa4ff}.llb .c3{background:#ff9a52}
+.llf{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line,rgba(127,127,127,.2));align-items:center}
+.llf .d{font-weight:800;font-size:13px;width:42px}.llf .n{min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.llf .t{font-weight:800}
+.llf .s{grid-column:2/4;color:var(--ink-soft);font-size:12px}.llf .llb{grid-column:2/4;height:5px}
+.lltag{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}.lltag.f{background:rgba(255,154,82,.18);color:#e8772e}.lltag.ok{background:rgba(58,166,106,.15);color:#3aa66a}
 .st3>span{font-size:15px;color:var(--ink-mid)}.st3 b{font:800 21px 'Manrope',sans-serif;overflow-wrap:anywhere}.st3 .cmp{font-size:15px;font-weight:700}
 .st3 .up{color:var(--good)}.st3 .dn{color:var(--warn)}
 .cli3.o{border-color:var(--warn)}
@@ -2398,6 +2414,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="chips" id="misVend" hidden></div>
   <div class="st3g" id="misStats" hidden></div>
   <div class="card" id="misTotal"><div class="empty">Cargando…</div></div>
+  <div class="card" id="misLlevo" hidden></div>
   <div class="graf2"><div class="card" id="misBars" hidden style="gap:14px"><span class="ct3">Qué feria rindió más</span><div class="bars3" id="misBarsL"></div></div>
   <div class="card" id="misHora" hidden style="gap:14px"><span class="ct3">A qué hora se vende</span><div class="bars3" id="misHoraL"></div></div></div>
   <div class="card" id="misMedios" hidden style="gap:5px"></div>
@@ -6482,6 +6499,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       .withFailureHandler(function(e){ LH.cargando = false; LH.data = { error: (e && e.message) || "No se pudo leer" }; pintarLH(); })
       .getHistorialLocal(a.nombre, a.pin, LH.rango);
   }
+  // 12/12 (Lucas, mockup claude/mockup-local-frasquitos.html): cuántos cobros del día no tienen cargado qué se vendió
+  function lhSinProd(d){ return (d.cobros || []).filter(function(c){ return !c.anulado && !(c.prods && c.prods.length); }).length; }
   function lhFm(n){ return n == null ? "" : formatMoney(n); }
   function lhDiaTxt(f){ const p = String(f).split("/"), d = new Date(+p[2], +p[1] - 1, +p[0]); return ["dom","lun","mar","mié","jue","vie","sáb"][d.getDay()] + " " + p[0] + "/" + p[1]; }
   function pintarLH(){
@@ -6494,7 +6513,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       const tot = D.dias.reduce(function(a, d){ return a + (d.total || 0); }, 0), n = D.dias.reduce(function(a, d){ return a + d.n; }, 0);
       b.innerHTML = '<div class="chips lh-r">' + lhChips() + '</div>'
         + '<div class="card" style="gap:4px"><span class="label">' + (LH.rango === "todo" ? "Todo" : "Últimos " + LH.rango + " días") + '</span>' + (D.plata ? '<div class="lh-big">' + lhFm(tot) + '</div>' : '') + '<span class="hint">' + n + ' cobro' + (n === 1 ? "" : "s") + ' · ' + D.dias.length + ' día' + (D.dias.length === 1 ? "" : "s") + ' con ventas</span></div>'
-        + (D.dias.length ? D.dias.map(function(d){ return '<div class="lh-dia" role="button" data-d="' + esc(d.fecha) + '"><span><b>' + lhDiaTxt(d.fecha) + '</b><small>' + d.n + ' cobro' + (d.n === 1 ? "" : "s") + ' · ' + esc(d.quien.join(", ")) + '</small></span><span class="lh-r2">' + (D.plata ? '<b>' + lhFm(d.total) + '</b>' : '') + '<span class="lh-ch">›</span></span></div>'; }).join("") : '<div class="empty">No hay ventas del Local en estos días.</div>');
+        + (D.dias.length ? D.dias.map(function(d){ const sp = lhSinProd(d); return '<div class="lh-dia" role="button" data-d="' + esc(d.fecha) + '"><span><b>' + lhDiaTxt(d.fecha) + '</b><small>' + d.n + ' cobro' + (d.n === 1 ? "" : "s") + ' · ' + esc(d.quien.join(", ")) + '</small>'
+          + (sp ? '<span class="lh-pp w">⚠ ' + sp + ' sin productos</span>' : '<span class="lh-pp ok">🫙 productos cargados</span>') + '</span><span class="lh-r2">' + (D.plata ? '<b>' + lhFm(d.total) + '</b>' : '') + '<span class="lh-ch">›</span></span></div>'; }).join("") : '<div class="empty">No hay ventas del Local en estos días.</div>');
       lhBindChips();
       b.querySelectorAll("[data-d]").forEach(function(x){ x.addEventListener("click", function(){ LH.dia = x.dataset.d; pintarLH(); window.scrollTo(0, 0); }); });
       return;
@@ -6504,7 +6524,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     b.innerHTML = '<div class="card" style="gap:6px"><div class="lh-h"><span><b>' + lhDiaTxt(d.fecha) + '</b> · ' + d.n + ' cobro' + (d.n === 1 ? "" : "s") + '</span>' + (D.plata ? '<b>' + lhFm(d.total) + '</b>' : '') + '</div>'
       + (D.plata ? '<div class="lh-med">' + Object.keys(d.medios).map(function(m){ return '<span>' + esc(m) + ' ' + lhFm(d.medios[m]) + '</span>'; }).join("") + '</div>' : '') + '</div>'
       + d.cobros.map(function(c, i){ return '<div class="lh-cob' + (c.anulado ? ' an' : '') + '" role="button" data-c="' + i + '"><div class="lh-h"><span><b>' + esc(c.hora) + '</b> · ' + esc(c.vendedor) + ' · ' + esc(c.medio) + '</span><b>' + (c.anulado ? 'Anulado' : lhFm(c.monto)) + '</b></div>'
-        + (c.prods.length ? c.prods.map(function(p){ return '<div class="lh-it"><span>' + p.cant + ' × ' + esc(p.nombre) + '</span><span>' + (D.plata && !c.anulado && p.precio != null ? lhFm(Math.round(p.precio * p.cant * 100) / 100) : '') + '</span></div>'; }).join("") : '<div class="lh-it"><span>Sin productos cargados</span><span></span></div>') + '</div>'; }).join("")
+        + (c.prods.length ? c.prods.map(function(p){ return '<div class="lh-it"><span>' + p.cant + ' × ' + esc(p.nombre) + '</span><span>' + (D.plata && !c.anulado && p.precio != null ? lhFm(Math.round(p.precio * p.cant * 100) / 100) : '') + '</span></div>'; }).join("") : (c.anulado ? '<div class="lh-it"><span>Sin productos cargados</span><span></span></div>' : '<div class="lh-sin">⚠ Sin productos cargados</div><span class="lh-cargar">Cargar qué se vendió</span>')) + '</div>'; }).join("")
       + (D.plata ? '<div class="hint">El precio de cada producto es su parte del total, repartido según el costo de cada presentación. Tocá un cobro para corregirlo o anularlo.</div>' : '<div class="hint">Tocá un cobro para ver qué se llevó.</div>');
     b.querySelectorAll("[data-c]").forEach(function(x){ x.addEventListener("click", function(){ const c = d.cobros[+x.dataset.c];
       abrirMov(c, { admin: esAdmin(), fecha: d.fecha, feria: FERIA_LOCAL, ubicacion: "" }, function(){ abrirLH(); }); }); });
@@ -7497,7 +7517,43 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         misData = res; if (misVendFiltro !== "Todos" && !(res.total && res.total.porVendedor && res.total.porVendedor[misVendFiltro] !== undefined)) misVendFiltro = "Todos"; pintarMis();
       } });
   }
-  function pintarMis(){
+  // 04/12 (mockup aprobado por Lucas): 👛 lo que se llevó cada vendedora en el período · «Todos» = una fila por vendedora; con una elegida = su detalle feria por feria
+function pintarLlevo(res, puestos){
+  const box = el("misLlevo"); if (!box) return;
+  const con = (puestos || []).filter(function(p){ return p.pagosV && p.pagosV.length; });
+  if (!res.admin || LOCAL || !con.length){ box.hidden = true; return; }
+  const $ = function(n){ return formatMoney(Math.round(n || 0)).replace(/ /g, " "); };
+  const G = {}, ord = [];
+  con.slice().reverse().forEach(function(p){ p.pagosV.forEach(function(x){
+    let g = G[x[0]]; if (!g){ g = G[x[0]] = { n: x[0], f: [], c: 0, p: 0, mas: 0, d: 0, fa: 0, h: 0, v: 0, gan: 0, hayGan: false }; ord.push(x[0]); }
+    const vend = (p.porVendedor || {})[x[0]] || 0, sola = Object.keys(p.porVendedor || {}).length === 1 && p.ganancia;
+    g.f.push({ p: p, x: x, vend: vend, gan: sola ? p.ganancia.neto : null });
+    g.c += x[4]; g.p += Math.min(x[5], x[4]); g.mas += Math.max(0, x[5] - x[4]); g.d += x[6]; g.fa += x[7]; g.h += x[1]; g.v += vend;
+    if (sola){ g.gan += p.ganancia.neto; g.hayGan = true; }
+  }); });
+  const bar = function(a, b, c, t){ t = t || 1; return '<div class="llb"><i class="c1" style="width:'+(a/t*100)+'%"></i><i class="c2" style="width:'+(b/t*100)+'%"></i><i class="c3" style="width:'+(c/t*100)+'%"></i></div>'; };
+  const hs = function(h){ return String(Math.round(h * 10) / 10).replace(".", ","); };
+  box.hidden = false;
+  const g = misVendFiltro !== "Todos" ? G[misVendFiltro] : null;
+  if (!g){
+    ord.sort(function(a, b){ return G[b].c - G[a].c; });
+    box.innerHTML = '<span class="ey">👛 Lo que se llevó cada vendedora</span>' + ord.map(function(n){ const x = G[n];
+      return '<button class="llv" data-v="'+esc(n)+'"><b>'+esc(n)+'</b><span class="rr">'+$(x.c)+'</span><small>'+x.f.length+' ferias · '+hs(x.h)+' h</small><small style="text-align:right">'+(x.fa ? '<span class="lltag f">falta '+$(x.fa)+'</span>' : '<span class="lltag ok">al día</span>')+'</small></button>'; }).join('<div style="height:6px"></div>');
+    box.querySelectorAll(".llv").forEach(function(b){ b.addEventListener("click", function(){ misVendFiltro = b.dataset.v; pintarMis(); }); });
+    return;
+  }
+  const fil = g.f.slice().reverse().map(function(o){ const p = o.p, x = o.x, fp = String(p.fecha).slice(0, 5);
+    return '<div class="llf"><span class="d">'+fp+'</span><span class="n">'+esc(p.ubicacion || p.feria)+'</span><span class="t">'+$(x[4])+'</span><span class="s">vendió '+$(o.vend)+' · día '+$(x[2])+(x[3] ? ' + comisión '+$(x[3]) : '')
+      +(x[6] ? ' · descontado '+$(x[6]) : '')+(x[5] > x[4] ? ' · <b>pagado de más '+$(x[5]-x[4])+'</b>' : '')+(x[7] ? ' · <b style="color:#e8772e">falta '+$(x[7])+'</b>' : '')
+      +(o.gan !== null ? ' · <b class="'+(o.gan >= 0 ? "pos" : "neg")+'">ganancia de la feria '+(o.gan >= 0 ? "+" : "−")+$(Math.abs(o.gan))+'</b>' : '')+'</span>'+bar(Math.min(x[5], x[4]), x[6], x[7], x[4])+'</div>'; }).join("");
+  box.innerHTML = '<span class="ey">👛 Lo que se llevó '+esc(g.n)+'</span>'
+    + '<div class="llk"><div><small>Le correspondió</small><b>'+$(g.c)+'</b></div><div><small>Ya cobró</small><b class="pos">'+$(g.p + g.mas)+'</b></div><div><small>Descontado</small><b>'+$(g.d)+'</b></div><div class="'+(g.fa ? "fa" : "")+'"><small>Falta pagar</small><b'+(g.fa ? '' : ' class="pos"')+'>'+$(g.fa)+'</b></div></div>'
+    + '<div style="height:8px"></div>' + bar(g.p, g.d, g.fa, g.c)
+    + '<span class="hint">🟩 cobrado · 🟦 descontado (comida, adelantos, lo que se llevó) · 🟧 falta'+(g.mas ? ' · incluye '+$(g.mas)+' pagados de más' : '')+'</span>'
+    + (g.hayGan ? '<div class="r"><span>Ganancia de sus ferias (después de pagarle)</span><b class="'+(g.gan >= 0 ? "pos" : "neg")+'">'+(g.gan >= 0 ? "+" : "−")+$(Math.abs(g.gan))+'</b></div><span class="hint">Lo que vendió − mercadería − su sueldo − gastos de la feria. Solo las ferias donde estuvo sola.</span>' : '')
+    + fil;
+}
+function pintarMis(){
     let res = misData; if (!res) return;
     let actual = null;
     if (LOCAL){
@@ -7579,6 +7635,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("misVendidos").innerHTML = '<span class="ey">Más vendidos del período</span>' + vds.slice(0, 8).map(function(v){ return filaR(esc(v.nombre), v.cant + " u."); }).join("")
       + (vds.length > 8 ? '<details><summary class="hint" style="cursor:pointer">Ver todos (' + vds.length + ')</summary>' + vds.slice(8).map(function(v){ return filaR(esc(v.nombre), v.cant + " u."); }).join("") + '</details>' : '')
       + '<span class="hint">De las ferias con el stock cerrado (lo que volvió).</span>';
+    pintarLlevo(res, puestos);
     el("misAnal").hidden = !res.admin || LOCAL;
     el("misListEy").textContent = "Cada feria";
     el("misHint").textContent = puestos.some(function(p){ return p.ganancia && p.ganancia.sinStock; }) ? "* Falta cerrar el stock de esa feria: la ganancia todavía no resta la mercadería." : "";

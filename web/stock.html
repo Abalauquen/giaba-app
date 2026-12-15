@@ -1341,6 +1341,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const t = p.tam; const f = String(p.familia).toLowerCase();
     let s = t >= 1000 ? String(t/1000).replace(".", ",") + " kg" : t + " g";
     if (/ml|cc/i.test(p.nombre)) s = (p.nombre.match(/(\d+\s*(ml|cc))/i) || [s])[0];
+    // 11/12 (Lucas): el tamaño como lo dice el nombre («Jugo de ciruela 1 l», «Licor de guinda 250 ml»): antes salía «1 kg»
+    const mN = String(p.nombre || "").match(/(\d+(?:[.,]\d+)?\s*(?:ml|cc|l|kg|g))\s*$/i); if (mN) s = mN[1].replace(/\s+/, " ");
     if (f.indexOf("diet") !== -1) s += " sin azúcar";
     return s;
   }
@@ -1819,7 +1821,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // 06/11 (Lucas): en el conteo el número es lo que hay en el ESTANTE; lo apartado (feria, pedidos armados) se muestra en azul y no se cuenta
   // 06/11 (Lucas): los sin etiquetar también se cuentan (van dentro del número del estante, aclarado en naranja)
   // 06/11 (apartados): los ⛔ apartados también están en el estante: se cuentan (como los sin etiquetar)
-  function estAj(p, dep){ return (((D.estante || {})[dep || DEP] || {})[p.sku] || 0) + ((dep || DEP) === "Fábrica" ? (Number(p.se) || 0) : 0) + apN(p, dep) - ferN(p, dep); }
+  // 11/12 (Lucas): los ⛔ apartados NO se cuentan en el estante (están aparte): se muestran «+ N apartados», como lo reservado
+  // 15/12 (Lucas aprobó el mockup «Contar stock»): el número es lo LISTO PARA VENDER: los frascos de pedidos sin armar ya van descontados (no se cuentan)
+  function estAj(p, dep){ return (((D.estante || {})[dep || DEP] || {})[p.sku] || 0) - sinArm(p, dep) + ((dep || DEP) === "Fábrica" ? (Number(p.se) || 0) : 0) - ferN(p, dep); }
+  // 11/12: ¿el producto está (o estuvo) en ese depósito? stock inicial ahí, stock hoy, apartados, cajón en la feria o en camino
+  function enDep(p, dep){ dep = dep || DEP; return !!(((D.conInicial || {})[dep] || {})[p.sku]) || qty(p, dep) !== 0 || !!apN(p, dep) || !!ferN(p, dep) || camino(p, dep) > 0; }
+  // en Dulces y Diet el sabor alcanza; en Otros y Reventa, el nombre sin el tamaño («Licor de guinda», «Jugo de ciruela»)
+  function nomCnt(p){ const c = cat(p); if (c === "Dulces" || c === "Diet") return p.sabor; return String(p.nombre || p.sabor).replace(/\s*\d+(?:[.,]\d+)?\s*(?:ml|cc|l|kg|g)\s*$/i, "") || p.sabor; }
   // 06/11 (Lucas): lo que está en una feria abierta (cajón armado) todavía está en el stock de la app, pero no en el estante
   function ferN(p, dep){ try { return enFer(p, dep).reduce(function(a, x){ return a + (x.n > 0 ? x.n : 0); }, 0); } catch (e) { return 0; } }
   // número grande de Stock = lo que hay en el estante para vender: stock − lo que salió a ferias (lo apartado y sin etiquetar va aparte)
@@ -1839,13 +1847,14 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     opts(el("cCat"), "chip", ["Dulces","Diet","Reventa","Otros","Materia prima e insumos"], CT.cat, function(v){
       if (v === "Materia prima e insumos"){ if (!MP){ toast("Cargando materia prima…"); cargarMP().then(function(){ if (MP) abrirMPLista(); }); return; } abrirMPLista(); return; }
       CT.cat = v; CT.sabor = null; CT.tam = null; pintarContar(); });
-    const porT = CT.ver === "Por tamaño", base = D.productos.filter(function(p){ return cat(p) === CT.cat; });
+    // 11/12 (Lucas): en cada depósito, solo los productos que hay (o hubo) ahí: nada de 200 g ni lo que nunca se mandó a CABA
+    const porT = CT.ver === "Por tamaño", base = D.productos.filter(function(p){ return cat(p) === CT.cat && enDep(p, CT.dep); });
     let L;
     if (porT){
-      const tams = []; base.filter(activo).sort(porOrd).forEach(function(p){ const t = tamLbl(p); if (tams.indexOf(t) === -1) tams.push(t); });
+      const tams = []; base.slice().sort(porOrd).forEach(function(p){ const t = tamLbl(p); if (tams.indexOf(t) === -1) tams.push(t); });
       if (tams.indexOf(CT.tam) === -1) CT.tam = tams[0] || null;
       opts(el("cSab"), "chip", tams, CT.tam, function(v){ CT.tam = v; pintarContar(); }, function(v){ return esc(v) + badge(nDif(function(p){ return cat(p) === CT.cat && tamLbl(p) === v; })); });
-      L = base.filter(function(p){ return tamLbl(p) === CT.tam && (activo(p) || CT.val[p.sku] !== undefined); }).sort(function(a, b){ return sabIx(a.sabor) - sabIx(b.sabor); });
+      L = base.filter(function(p){ return tamLbl(p) === CT.tam; }).sort(function(a, b){ return sabIx(a.sabor) - sabIx(b.sabor); });
     } else {
       const sabs = []; base.forEach(function(p){ if (sabs.indexOf(p.sabor) === -1) sabs.push(p.sabor); }); sabs.sort(function(a, b){ return sabIx(a) - sabIx(b); });
       if (sabs.indexOf(CT.sabor) === -1) CT.sabor = sabs[0] || null;
@@ -1854,7 +1863,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     }
     el("cList").innerHTML = L.map(function(p){
       const app = qEst(p, CT.dep), v = CT.val[p.sku] !== undefined ? CT.val[p.sku] : app, d = v - app;
-      return '<div class="cnt' + (d ? " dif" : "") + '" data-sku="' + esc(p.sku) + '"><span class="t"><b>' + (porT ? dot(p.sabor) + " " + esc(p.sabor) : esc(tamLbl(p))) + '</b><span>' + subCnt2(p, app, d) + '</span></span><div class="stp"><button class="m">−</button><input class="v" inputmode="numeric" value="' + v + '"><button class="p">+</button></div></div>';
+      return '<div class="cnt' + (d ? " dif" : "") + '" data-sku="' + esc(p.sku) + '"><span class="t"><b>' + (porT ? dot(p.sabor) + " " + esc(nomCnt(p)) : esc(tamLbl(p))) + '</b><span>' + subCnt2(p, app, d) + '</span></span><div class="stp"><button class="m">−</button><input class="v" inputmode="numeric" value="' + v + '"><button class="p">+</button></div></div>';
     }).join("") || '<div class="empty">Nada por acá.</div>';
     Array.prototype.forEach.call(el("cList").querySelectorAll(".cnt"), function(row){
       const sku = row.dataset.sku, p = prodDe(sku), inp = row.querySelector(".v");
@@ -1876,11 +1885,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function refrescar(row, p){ const app = qEst(p, CT.dep), d = (CT.val[p.sku] || 0) - app; row.classList.toggle("dif", !!d); row.querySelector(".t > span").innerHTML = subCnt2(p, app, d); pintarCOk(); }
   // «en el estante 48 · + 24 apartados: 12 en la feria de Plaza Pagano · 6 pedido de X (armado)…»
   function subCnt2(p, app, d){ const ap = aparte(p, CT.dep).filter(function(x){ return x.n > 0; }), nAp = ap.reduce(function(a, x){ return a + x.n; }, 0), se = CT.dep === "Fábrica" ? p.se : 0, sa = sinArm(p, CT.dep);
-    return 'en el estante ' + nf(app)
-      + (nAp ? ' · <span style="color:var(--blue)">+ ' + nf(nAp) + ' reservados (ferias y pedidos armados)</span>' : '')
-      + (sa ? ' · <span style="color:var(--ink-soft)">incluye ' + nf(sa) + ' de pedidos sin armar</span>' : '')
+    return 'listos para vender ' + nf(app)
+      + (sa ? '<br><span style="color:var(--warn,#e8772e)">📦 aparte: ' + nf(sa) + ' para pedidos sin armar (ya descontados, no los cuentes)</span>' : '')
+      + (nAp ? '<br><span style="color:var(--blue)">🔒 aparte: ' + nf(nAp) + ' reservados en ferias y pedidos armados (ya descontados, no los cuentes)</span>' : '')
+      + (apN(p, CT.dep) ? '<br><span style="color:var(--blue)">🔒 aparte: ' + nf(apN(p, CT.dep)) + ' apartado' + (apN(p, CT.dep) === 1 ? '' : 's') + ' (ya descontados, no los cuentes)</span>' : '')
       + (se ? ' · <span class="s-w">🏷️ incluye ' + nf(se) + ' sin etiquetar</span>' : '')
-      + (apN(p, CT.dep) ? ' · <span style="color:var(--ap)">⛔ incluye ' + nf(apN(p, CT.dep)) + ' apartado' + (apN(p, CT.dep) === 1 ? '' : 's') + '</span>' : '')
       + (d ? ' · <span class="dif-t">dif. ' + (d > 0 ? "+" : "") + d + '</span>' : ''); }
   function pintarCOk(){ const n = difs().length; el("cOk").classList.toggle("off", !n); el("cOk").textContent = n ? "✓ Guardar conteo · " + n + " diferencia" + (n > 1 ? "s" : "") : "Guardar conteo"; }
   let guardando = false;

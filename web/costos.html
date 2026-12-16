@@ -2243,9 +2243,10 @@ function arrancar(r){ if (!r) return;
   ir(dest || "home"); if (GIABA_IR === "cambios") setTimeout(() => { const b = $("hmCambios"); if (b && !b.hidden) b.scrollIntoView({ behavior: "smooth", block: "start" }); }, 400); }
 /* 21/11 (Lucas: «Costos sigue tardando, al menos la primera vez»): se muestra al toque lo último que se vio (guardado en este celu)
    y se actualiza solo en segundo plano; si cambió algo, se repinta la pantalla donde estés. */
+// 16/12 (Lucas: «Costos tarda ~12 s en abrir»): lo último que se vio sirve 7 días (antes 24 h: si no entrabas todos los días, abría siempre de cero)
 const COS_K = "cos_ult_" + (AUTH && AUTH.nombre || "");
 function cosGuardarUlt(r){ try { localStorage.setItem(COS_K, JSON.stringify({ t: Date.now(), r: r })); } catch (e) { try { localStorage.removeItem(COS_K); } catch (e2) {} } }
-function cosDeCache(){ const c = lsGet(COS_K, null); if (!c || !c.r || Date.now() - c.t > 24 * 3600000) return null; const r = c.r; r.idx = {}; (r.productos || []).forEach(p => r.idx[p.sku] = p); return r; }
+function cosDeCache(){ const c = lsGet(COS_K, null); if (!c || !c.r || Date.now() - c.t > 7 * 24 * 3600000) return null; const r = c.r; r.idx = {}; (r.productos || []).forEach(p => r.idx[p.sku] = p); return r; }
 const COS_C = OK ? cosDeCache() : null;
 if (!OK) show("noauth");
 else if (COS_C){

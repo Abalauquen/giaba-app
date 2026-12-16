@@ -2447,6 +2447,9 @@ function conGen(){const n=$("genNro").value.replace(/\s/g,""),tot=pm($("genTot")
     if(r&&r.status==="ok"){t("Factura genérica guardada ✓");olvidar(/^getConciliacionMP/);conPint();}else{$("genOk").textContent="+ Agregar la factura genérica";t((r&&r.msg)||"No se pudo",true);}});}
 function conGenBorrar(id){run("guardarGenericaMP",MES,{id:id,borrar:true}).then(r=>{if(r&&r.status==="ok"){t("Sacada ✓");olvidar(/^getConciliacionMP/);conPint();}else t("No se pudo",true);});}
 function conExcel(){if(CON.busy)return;if(nResp()){t("Primero guardá las respuestas de abajo",true);return;}
+  // 16/12 (Lucas: «que no deje sacar el Excel si falta algo»): con preguntas sin responder o cobros sin facturar, no se arma
+  {const d=conDat(),it=d&&d.items||[],np=it.filter(x=>x.preg).length,sf=it.filter(x=>x.clase==="Sin factura"&&!x.preg),tf=sf.reduce((a,x)=>a+(Number(x.monto)||0),0);
+   if(np||sf.length){CON.xls=`<div class="wrb"><b>Todavía no se puede armar el Excel.</b> Falta:${np?`<br>• Responder <b>${np} pregunta${np===1?"":"s"}</b>`:""}${sf.length?`<br>• Facturar <b>${sf.length} cobro${sf.length===1?"":"s"}</b> (${fm(tf)}) o marcarlos «No es venta»`:""}</div>${np?`<button class="btn y" onclick="cpAbrir()">❓ Responder ahora</button>`:""}`;$("conXlsR").innerHTML=CON.xls;t("Falta completar antes del Excel",true);return;}}
   CON.busy=true;$("conXls").className="btn off";$("conXls").textContent="Armando el Excel… (tarda un poco)";
   run("getExcelConciliacionMP",MES).then(r=>{CON.busy=false;$("conXls").className="btn y";$("conXls").textContent="📄 Armar el Excel del mes";
     if(r&&r.status==="ok"&&r.local){conXlsxBajar(r);return;}   // 09/12: sin Google, el Excel se arma acá y se baja

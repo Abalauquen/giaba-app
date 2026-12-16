@@ -2641,7 +2641,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // 15/12 · 🏷️ Etiquetas en tanda (dentro del mismo bloque: usa D, run y el de esta pantalla)
 
 (function(){
-  const E = { sel: {}, ocup: false, res: "" };
+  const E = { sel: {}, ocup: false, res: "", hechos: [], modo: (function(){ try { return localStorage.getItem("etq_modo") === "a4" ? "a4" : "termica"; } catch (e) { return "termica"; } })() };
   const box = function(){ return document.getElementById("etqBox"); }, back = function(){ return document.getElementById("etqBack"); };
   const es = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   // qué envío es: «JM» (lo llevamos nosotros), «ME» (Mercado Envíos), '' (no lleva etiqueta: Full, Andreani, retiro, local)
@@ -2649,7 +2649,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const e = String(p.entrega || "");
     if (/full/i.test(e)) return "";
     if (p.canal === "ML"){ if (/flex/i.test(e)) return "Flex"; if (/mercado env/i.test(e)) return "Mercado Envíos"; return ""; }
-    if (p.canal === "TN"){ if (/env[ií]o nube|andreani|correo|retir|local/i.test(e)) return ""; if (/llega|flex|jm|moto|envío a domicilio|domicilio/i.test(e)) return "JM"; return ""; }
+    // 16/12 (Lucas): Envío Nube (Andreani) también: se baja la etiqueta que ya generó en Tienda Nube
+    if (p.canal === "TN"){ if (/env[ií]o nube|andreani/i.test(e)) return "Andreani"; if (/correo|retir|local/i.test(e)) return ""; if (/llega|flex|jm|moto|envío a domicilio|domicilio/i.test(e)) return "JM"; return ""; }
     return "";
   }
   function lista(){
@@ -2659,24 +2660,29 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function itemsTxt(p){ return (p.items || []).map(function(i){ return (Number(i.cant) > 1 ? i.cant + " " : "") + (i.producto || i.sku || ""); }).join(" · "); }
   window.etqHay = function(){ return lista().length; };
   window.etqAbrir = function(){
-    const L = lista(); E.sel = {}; L.forEach(function(p){ E.sel[p.id] = true; }); E.res = "";
+    const L = lista(); E.sel = {}; L.forEach(function(p){ E.sel[p.id] = true; }); E.res = ""; E.hechos = [];
     back().hidden = false; if (!back().dataset.ok){ back().dataset.ok = "1"; back().addEventListener("click", function(e){ if (e.target === back()) back().hidden = true; }); } pintar();
   };
   function pintar(){
     const L = lista(), n = L.filter(function(p){ return E.sel[p.id]; }).length;
     const fila = function(p){ const on = !!E.sel[p.id], ml = p.canal === "ML";
-      return '<button type="button" class="p' + (on ? " on" : "") + '" data-etq="' + es(p.id) + '" aria-pressed="' + on + '"><span class="ck">' + (on ? "✓" : "") + '</span><span><b>' + es(p.cliente || "Sin nombre") + '</b><small><span class="tag' + (ml ? " ml" : "") + '">' + (ml ? "ML " + es(tipo(p)) : "TN #" + es(p.numero) + " · JM") + '</span>' + es(p.dir || "") + '</small><small>🫙 ' + es(itemsTxt(p)) + '</small></span></button>'; };
-    const ml = L.filter(function(p){ return p.canal === "ML"; }), tn = L.filter(function(p){ return p.canal === "TN"; });
-    let h = '<h2>🏷️ Etiquetas</h2><div class="hint">Marcá los envíos que salen. Sale una hoja A4 apaisada: cada columna es 1 etiqueta de Mercado Libre o 2 de Tienda Nube. Andreani (Envío Nube) no está: esa etiqueta se paga en Tienda Nube.</div>';
+      return '<button type="button" class="p' + (on ? " on" : "") + '" data-etq="' + es(p.id) + '" aria-pressed="' + on + '"><span class="ck">' + (on ? "✓" : "") + '</span><span><b>' + es(p.cliente || "Sin nombre") + '</b><small><span class="tag' + (ml ? " ml" : "") + '">' + (ml ? "ML " + es(tipo(p)) : "TN #" + es(p.numero) + " · " + (tipo(p) === "Andreani" ? "Andreani" : "JM")) + '</span>' + es(p.dir || "") + '</small><small>🫙 ' + es(itemsTxt(p)) + '</small></span></button>'; };
+    const ml = L.filter(function(p){ return p.canal === "ML"; }), tn = L.filter(function(p){ return p.canal === "TN" && tipo(p) === "JM"; }), an = L.filter(function(p){ return p.canal === "TN" && tipo(p) === "Andreani"; });
+    let h = '<h2>🏷️ Etiquetas</h2><div class="hint">Marcá los envíos que salen. Térmica: un PDF de 10×15, una etiqueta por página, en el orden de armado. A4 (respaldo): cada columna es 1 etiqueta de ML o Andreani, o 2 de TN (JM). Las de Andreani (Envío Nube) se bajan de Tienda Nube: primero generalas ahí.</div>';
     if (!L.length) h += '<div class="ok">No hay envíos de ML ni de Tienda Nube (JM) para armar.</div>';
     if (ml.length) h += '<div class="lb">Mercado Libre · Flex y Mercado Envíos</div>' + ml.map(fila).join("");
     if (tn.length) h += '<div class="lb">Tienda Nube · los llevamos nosotros (JM)</div>' + tn.map(fila).join("");
+    if (an.length) h += '<div class="lb">Tienda Nube · Envío Nube (Andreani)</div>' + an.map(fila).join("");
+    h += '<div class="lb">Formato</div><div class="bt fm"><button type="button" class="' + (E.modo === "termica" ? "y" : "o") + '" data-etqm="termica">🖨️ Térmica 10×15<br><small>una por página</small></button><button type="button" class="' + (E.modo === "a4" ? "y" : "o") + '" data-etqm="a4">📄 A4 común<br><small>respaldo</small></button></div>';
     if (E.res) h += '<div class="ok">' + E.res + '</div>';
+    if (E.hechos.length && E.modo === "termica") h += '<div class="lb">Reimprimir una sola</div>' + E.hechos.map(function(x){ return '<button type="button" class="p" data-etqre="' + es(x.id) + '"><span class="ck">🖨️</span><span><b>' + es(x.txt) + '</b></span></button>'; }).join("");
     h += '<div class="bt"><button type="button" class="o" id="etqCerrar">Cerrar</button><button type="button" class="y" id="etqGo"' + (!n || E.ocup ? " disabled" : "") + '>' + (E.ocup ? "Armando…" : "🏷️ Imprimir " + n + " etiqueta" + (n === 1 ? "" : "s")) + '</button></div>';
     box().innerHTML = h;
     Array.prototype.forEach.call(box().querySelectorAll("[data-etq]"), function(b){ b.onclick = function(){ const id = b.dataset.etq; E.sel[id] = !E.sel[id]; pintar(); }; });
     document.getElementById("etqCerrar").onclick = function(){ back().hidden = true; };
-    document.getElementById("etqGo").onclick = armar;
+    document.getElementById("etqGo").onclick = function(){ armar(); };
+    Array.prototype.forEach.call(box().querySelectorAll("[data-etqm]"), function(b){ b.onclick = function(){ E.modo = b.dataset.etqm; try { localStorage.setItem("etq_modo", E.modo); } catch (e) {} E.res = ""; pintar(); }; });
+    Array.prototype.forEach.call(box().querySelectorAll("[data-etqre]"), function(b){ b.onclick = function(){ armar(b.dataset.etqre); }; });
   }
   let LIB = null;
   function lib(){
@@ -2693,41 +2699,96 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     lat(txt).split(" ").forEach(function(w){ const pr = lin ? lin + " " + w : w; if (font.widthOfTextAtSize(pr, size) <= ancho) lin = pr; else { if (lin) out.push(lin); lin = w; } });
     if (lin) out.push(lin); return out;
   }
-  function armar(){
-    const S = lista().filter(function(p){ return E.sel[p.id]; }); if (!S.length || E.ocup) return;
+  // 16/12 12:52 (Lucas: térmica 3nStar LDT124 en CABA): «Térmica 10×15» = un PDF de 100×150 mm, una etiqueta por página, sin márgenes,
+  // en el orden de armado (el de la lista); «A4» queda de respaldo para una impresora común. Sin impresión automática ni ZPL.
+  function armar(soloId){
+    const S0 = lista().filter(function(p){ return soloId ? p.id === soloId : E.sel[p.id]; }); if (!S0.length || E.ocup) return;
+    if (E.modo === "a4"){ armarA4(S0); return; }
     E.ocup = true; E.res = ""; pintar();
-    const ml = S.filter(function(p){ return p.canal === "ML"; }), tn = S.filter(function(p){ return p.canal === "TN"; });
+    const S = S0, ml = S.filter(function(p){ return p.canal === "ML"; }), an = S.filter(function(p){ return p.canal === "TN" && tipo(p) === "Andreani"; });
+    const pide = ml.length ? run("etiquetasMlTanda", ml.map(function(p){ return String(p.numero); }), true) : Promise.resolve({ status: "ok", porNum: {}, sin: [] });
+    const pideA = an.length ? run("etiquetasTnTanda", an.map(function(p){ return String(p.numero); })) : Promise.resolve({ status: "ok", pdfs: [], ok: [], sin: [] });
+    Promise.all([lib(), pide, pideA]).then(function(R){
+      const Lb = R[0], r = R[1] || {}, ra = R[2] || {}, W = 283.46, H = 425.2;
+      const deA = {}; (ra.ok || []).forEach(function(n, i){ deA[n] = (ra.pdfs || [])[i]; });
+      const pdfDe = function(p){ return p.canal === "ML" ? (r.porNum || {})[String(p.numero)] : (tipo(p) === "Andreani" ? deA[String(p.numero)] : null); };
+      return Lb.PDFDocument.create().then(function(doc){
+        return Promise.all([doc.embedFont(Lb.StandardFonts.Helvetica), doc.embedFont(Lb.StandardFonts.HelveticaBold)]).then(function(F){
+          const fn = F[0], fb = F[1], hechos = [], faltan = [];
+          let cad = Promise.resolve();
+          S.forEach(function(p){ cad = cad.then(function(){
+            if (p.canal === "TN" && tipo(p) === "JM"){ const pg = doc.addPage([W, H]); cajaTN(Lb, fn, fb, pg, p, 0, 0, W, H, true); hechos.push(p); return; }
+            const b = pdfDe(p); if (!b){ faltan.push(p); return; }
+            return Lb.PDFDocument.load(bytes(b)).then(function(src){
+              const pages = src.getPages(); if (!pages.length){ faltan.push(p); return; }
+              return doc.embedPages(pages).then(function(eps){ eps.forEach(function(ep){
+                const pg = doc.addPage([W, H]), k = Math.min(W / ep.width, H / ep.height), ew = ep.width * k, eh = ep.height * k;
+                pg.drawPage(ep, { x: (W - ew) / 2, y: (H - eh) / 2, width: ew, height: eh });
+              }); hechos.push(p); });
+            }).catch(function(){ faltan.push(p); });
+          }); });
+          return cad.then(function(){ if (!doc.getPageCount()) return { b: null, hechos: hechos, faltan: faltan }; return doc.save().then(function(b){ return { b: b, n: doc.getPageCount(), hechos: hechos, faltan: faltan }; }); });
+        });
+      }).then(function(out){
+        E.ocup = false;
+        const motivo = {}; (r.sin || []).forEach(function(s){ motivo[String(s.num)] = s.motivo; }); (ra.sin || []).forEach(function(s){ motivo[String(s.num)] = s.motivo; });
+        const sinTxt = out.faltan.map(function(p){ return (p.canal === "ML" ? "ML #" + es(String(p.numero).slice(-6)) : "TN #" + es(p.numero)) + " · " + es(p.cliente || "") + " (" + es(motivo[String(p.numero)] || (r.status !== "ok" ? r.msg || "ML no dio la etiqueta" : "sin etiqueta")) + ")"; }).join(" · ");
+        if (!out.b){ E.res = "⚠ No hay etiquetas para imprimir" + (sinTxt ? ": " + sinTxt : ""); pintar(); return; }
+        const nombre = bajar(out.b, soloId ? "etiqueta-" + String(out.hechos[0].numero).slice(-6) : "etiquetas-10x15");
+        if (!soloId) E.hechos = out.hechos.map(function(p){ return { id: p.id, txt: (p.canal === "ML" ? "ML" : tipo(p) === "Andreani" ? "Andreani" : "JM") + " · " + (p.cliente || "Sin nombre") }; });
+        E.res = "✓ Listo: <b>" + es(nombre) + "</b> · " + out.n + " etiqueta" + (out.n === 1 ? "" : "s") + " de 10×15, una por página, en el orden de armado. En la impresión elegí la 3nStar, tamaño 100×150 mm y escala 100 %."
+          + (sinTxt ? "<br>⚠ Sin etiqueta: " + sinTxt : "");
+        pintar();
+      });
+    }).catch(function(e){ E.ocup = false; E.res = "⚠ No se pudo armar el PDF (" + es(String(e && e.message || e).slice(0, 60)) + ")"; pintar(); });
+  }
+  function bajar(b, base){
+    const d = new Date(), nombre = base + "-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + ".pdf";
+    const file = new File([b], nombre, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ files: [file], title: nombre }).catch(function(){});
+    else { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); }
+    return nombre;
+  }
+  // el resumen de un envío JM (Tienda Nube): en A4 van 2 por columna; en la térmica, uno por página y sin borde
+  function cajaTN(L, fn, fb, pg, p, x, y, w, h, termica){
+    if (!termica) pg.drawRectangle({ x: x, y: y, width: w, height: h, borderColor: L.rgb(.55, .55, .55), borderWidth: .8, borderDashArray: [4, 3] });
+    let yy = y + h - 22; const ix = x + 12, iw = w - 24;
+    const lin = function(t, f, s, gap){ partir(t, f, s, iw).forEach(function(l){ if (yy > y + 10){ pg.drawText(l, { x: ix, y: yy, size: s, font: f, color: L.rgb(.1, .1, .1) }); yy -= s + (gap || 3); } }); };
+    lin("Abalauquen · Pedido TN #" + p.numero, fb, 11, 5);
+    pg.drawLine({ start: { x: ix, y: yy + 6 }, end: { x: x + w - 12, y: yy + 6 }, thickness: .6, color: L.rgb(.75, .75, .75) }); yy -= 6;
+    lin(p.cliente || "", fb, termica ? 17 : 15, 4);
+    lin(p.dir || "", fn, termica ? 13 : 12, 3);
+    if (p.tel) lin("Tel: " + p.tel, fn, termica ? 13 : 12, 3);
+    lin(p.entrega || "", fn, 10, 3);
+    yy -= 4; pg.drawLine({ start: { x: ix, y: yy + 8 }, end: { x: x + w - 12, y: yy + 8 }, thickness: .6, color: L.rgb(.75, .75, .75) });
+    lin(itemsTxt(p), fn, 10, 2);
+  }
+  function armarA4(S){
+    if (!S.length || E.ocup) return;
+    E.ocup = true; E.res = ""; pintar();
+    const ml = S.filter(function(p){ return p.canal === "ML"; }), tn = S.filter(function(p){ return p.canal === "TN" && tipo(p) === "JM"; }), an = S.filter(function(p){ return p.canal === "TN" && tipo(p) === "Andreani"; });
     const pide = ml.length ? run("etiquetasMlTanda", ml.map(function(p){ return String(p.numero); })) : Promise.resolve({ status: "ok", pdf: "", sin: [] });
-    Promise.all([lib(), pide]).then(function(R){
-      const L = R[0], r = R[1] || {};
-      if (r.status !== "ok" && !tn.length){ E.ocup = false; E.res = "⚠ " + es(r.msg || "No se pudieron traer las etiquetas de ML"); pintar(); return; }
+    const pideA = an.length ? run("etiquetasTnTanda", an.map(function(p){ return String(p.numero); })) : Promise.resolve({ status: "ok", pdfs: [], sin: [] });
+    Promise.all([lib(), pide, pideA]).then(function(R){
+      const L = R[0], r = R[1] || {}, ra = R[2] || {};
+      if (r.status !== "ok" && !tn.length && !(ra.pdfs || []).length){ E.ocup = false; E.res = "⚠ " + es(r.msg || "No se pudieron traer las etiquetas de ML"); pintar(); return; }
       return L.PDFDocument.create().then(function(doc){
         const AW = 841.89, AH = 595.28, CW = AW / 3, M = 10;
-        return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold), r.pdf ? L.PDFDocument.load(bytes(r.pdf)) : Promise.resolve(null)]).then(function(F){
-          const fn = F[0], fb = F[1], src = F[2], cols = [];
+        return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold), r.pdf ? L.PDFDocument.load(bytes(r.pdf)) : Promise.resolve(null)]
+          .concat((ra.pdfs || []).map(function(b){ return L.PDFDocument.load(bytes(b)).catch(function(){ return null; }); }))).then(function(F){
+          const fn = F[0], fb = F[1], cols = [];
           let p0 = Promise.resolve(), grandes = [];
-          if (src){
+          // 16/12: las de Mercado Libre y las de Andreani (Envío Nube) se ponen igual: 10×15 → una columna; hoja grande → tal cual
+          F.slice(2).filter(Boolean).forEach(function(src){ p0 = p0.then(function(){
             const pages = src.getPages();
             // etiqueta de ML de 10×15 cm → una columna; si ML manda hojas grandes (A4), van tal cual en hojas aparte
             const chicas = pages.filter(function(pg){ return pg.getWidth() <= 420; }), gi = [];
             pages.forEach(function(pg, i){ if (pg.getWidth() > 420) gi.push(i); });
-            p0 = Promise.all([chicas.length ? doc.embedPages(chicas) : Promise.resolve([]), gi.length ? doc.copyPages(src, gi) : Promise.resolve([])]).then(function(x){ x[0].forEach(function(ep){ cols.push({ t: "ml", ep: ep }); }); grandes = x[1]; });
-          }
+            return Promise.all([chicas.length ? doc.embedPages(chicas) : Promise.resolve([]), gi.length ? doc.copyPages(src, gi) : Promise.resolve([])]).then(function(x){ x[0].forEach(function(ep){ cols.push({ t: "ml", ep: ep }); }); grandes = grandes.concat(x[1]); });
+          }); });
           return p0.then(function(){
             for (let i = 0; i < tn.length; i += 2) cols.push({ t: "tn", L: tn.slice(i, i + 2) });
-            const tnCaja = function(pg, p, x, y, w, h){
-              pg.drawRectangle({ x: x, y: y, width: w, height: h, borderColor: L.rgb(.55, .55, .55), borderWidth: .8, borderDashArray: [4, 3] });
-              let yy = y + h - 22; const ix = x + 12, iw = w - 24;
-              const lin = function(t, f, s, gap){ partir(t, f, s, iw).forEach(function(l){ if (yy > y + 10){ pg.drawText(l, { x: ix, y: yy, size: s, font: f, color: L.rgb(.1, .1, .1) }); yy -= s + (gap || 3); } }); };
-              lin("Abalauquen · Pedido TN #" + p.numero, fb, 11, 5);
-              pg.drawLine({ start: { x: ix, y: yy + 6 }, end: { x: x + w - 12, y: yy + 6 }, thickness: .6, color: L.rgb(.75, .75, .75) }); yy -= 6;
-              lin(p.cliente || "", fb, 15, 4);
-              lin(p.dir || "", fn, 12, 3);
-              if (p.tel) lin("Tel: " + p.tel, fn, 12, 3);
-              lin(p.entrega || "", fn, 10, 3);
-              yy -= 4; pg.drawLine({ start: { x: ix, y: yy + 8 }, end: { x: x + w - 12, y: yy + 8 }, thickness: .6, color: L.rgb(.75, .75, .75) });
-              lin(itemsTxt(p), fn, 10, 2);
-            };
+            const tnCaja = function(pg, p, x, y, w, h){ cajaTN(L, fn, fb, pg, p, x, y, w, h, false); };
             for (let i = 0; i < cols.length; i += 3){
               const pg = doc.addPage([AW, AH]);
               cols.slice(i, i + 3).forEach(function(c, k){
@@ -2748,14 +2809,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         });
       }).then(function(out){
         E.ocup = false;
-        const sin = (r.sin || []), nML = ml.length - sin.length;
-        if (!out){ E.res = "⚠ No hay etiquetas para imprimir" + (sin.length ? ": " + sin.map(function(s){ return "ML #" + es(String(s.num).slice(-6)) + " " + es(s.motivo); }).join(" · ") : ""); pintar(); return; }
-        const d = new Date(), nombre = "etiquetas-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + ".pdf";
-        const file = new File([out.b], nombre, { type: "application/pdf" });
-        if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ files: [file], title: nombre }).catch(function(){});
-        else { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); }
-        E.res = "✓ Listo: <b>" + es(nombre) + "</b> · " + out.hojas + " hoja" + (out.hojas === 1 ? "" : "s") + " A4 (" + Math.max(0, nML) + " de ML, " + tn.length + " de TN). Recortás por la línea punteada."
-          + (sin.length ? "<br>⚠ Sin etiqueta: " + sin.map(function(s){ return "ML #" + es(String(s.num).slice(-6)) + " (" + es(s.motivo) + ")"; }).join(" · ") : "")
+        const sin = (r.sin || []), nML = ml.length - sin.length, sinA = (ra.sin || []), nA = (ra.ok || []).length;
+        const sinTxt = sin.map(function(s){ return "ML #" + es(String(s.num).slice(-6)) + " (" + es(s.motivo) + ")"; }).concat(sinA.map(function(s){ return "TN #" + es(s.num) + " (" + es(s.motivo) + ")"; })).join(" · ");
+        if (!out){ E.res = "⚠ No hay etiquetas para imprimir" + (sinTxt ? ": " + sinTxt : ""); pintar(); return; }
+        const nombre = bajar(out.b, "etiquetas");
+        E.res = "✓ Listo: <b>" + es(nombre) + "</b> · " + out.hojas + " hoja" + (out.hojas === 1 ? "" : "s") + " A4 (" + Math.max(0, nML) + " de ML, " + tn.length + " de TN" + (an.length ? ", " + nA + " de Andreani" : "") + "). Recortás por la línea punteada."
+          + (sinTxt ? "<br>⚠ Sin etiqueta: " + sinTxt : "")
           + (r.status !== "ok" ? "<br>⚠ " + es(r.msg || "ML no dio las etiquetas") : "");
         pintar();
       });
@@ -2983,6 +3042,7 @@ window.SSV = (function(){
 .etq .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--surface-2,rgba(127,127,127,.15));margin-right:4px}
 .etq .tag.ml{background:#ffe600;color:#2d3277}
 .etq .bt{display:grid;grid-template-columns:auto 1fr;gap:8px;position:sticky;bottom:0;background:var(--bg);padding-top:6px}
+.etq .bt.fm{position:static;grid-template-columns:1fr 1fr;padding-top:0}.etq .bt.fm button{display:block;text-align:center;line-height:1.25}.etq .bt.fm small{font-weight:400;opacity:.8}
 .etq .bt button{font:800 16px 'Manrope',sans-serif;border:0;border-radius:14px;padding:14px 16px;cursor:pointer;min-height:50px}
 .etq .bt .y{background:var(--accent);color:var(--accent-ink,#1e1c18)}.etq .bt .y:disabled{opacity:.4}
 .etq .bt .o{background:transparent;border:2px solid var(--line-2,rgba(127,127,127,.4));color:var(--ink)}

@@ -1476,7 +1476,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 <div class="scr" id="s-pend" hidden>
   <div class="top"><button class="back" data-a="home">Compras / gastos</button><span class="step w">Falta la factura</span></div>
   <div class="narrow">
-    <div class="card" style="gap:4px"><div class="card-t" id="peProv"></div><span class="hint" id="peInfo"></span></div>
+    <div class="card" style="gap:4px"><div class="card-t"><span id="peProv"></span><button class="btn sm" data-a="peCambiar" id="peCambiar">Cambiar</button></div><span class="hint" id="peInfo"></span></div>
     <div class="info">Lo marcado <b>✓ en stock</b> ya se sumó. Si llegó otra parte, agregala: queda como <b>NUEVO</b> y se suma cuando tocás «Sumar lo nuevo al stock».</div>
     <div class="list" id="peList"></div>
     <button class="btn ol" data-a="itAdd">+ Llegó otra parte · agregar</button>
@@ -1956,7 +1956,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   INP.nvBus = function(){ pintarNueva(); };
   ACT.nvProv = function(v){ elegirProv(provPorNombre(v)); };
   ACT.irNueva = function(){ pintarNueva(); show("nueva"); };
-  function elegirProv(p){ if (!C) C = { items: [], stockModo: "todo" }; C.prov = p; C.g0 = NV.g; pintarItems(); show("items"); }
+  function elegirProv(p){
+    // 16/12 (Lucas: «no me dejó poner de quién era»): en «Llegó sin factura» se cambia el proveedor y se guarda ahí mismo (la deuda pasa a su cuenta)
+    if (C && C.pend && C.edit){ peProvGuardar(p); return; }
+    if (!C) C = { items: [], stockModo: "todo" }; C.prov = p; C.g0 = NV.g; pintarItems(); show("items"); }
 
   // ================= 3 PROVEEDOR NUEVO =================
   let PN = { gs: [] }, PN_BUSY = false;
@@ -2011,7 +2014,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const p = C.prov, gs = gsDe(p);
     el("itProv").textContent = p.nombre;
     el("itProvInfo").textContent = p.usos ? "Le comprás " + (gs.map(gNom).join(", ").toLowerCase() || "de todo") + (p.ultima ? " · última compra " + dm(p.ultima) : "") : (p.cuit ? "CUIT " + p.cuit : "Proveedor nuevo");
-    el("itCambiar").hidden = !!C.edit;
+    el("itCambiar").hidden = false;   // 16/12 (Lucas): al editar una compra también se puede cambiar de quién es (se guarda con «Guardar cambios»)
     pintarItRol();
     el("itStep").textContent = C.edit ? "Editar compra" : "Nueva compra · 2/3";
     const alg = C.stockModo === "algunos", n = C.items.length;
@@ -2090,6 +2093,25 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   ACT.itStock = function(v){ C.stockModo = v; C.items.forEach(function(it){ it.noSuma = v === "nada" ? true : (v === "todo" ? false : !!it.noSuma); }); pintarItems(); };
   ACT.itEd = function(v){ abrirItem(+v); };
   ACT.itAdd = function(){ abrirItem(-1); };
+  let PEP_BUSY = false;
+  ACT.peCambiar = function(){ NV.g = ""; el("nvBus").value = ""; pintarNueva(); show("nueva"); };
+  function peProvGuardar(p){
+    if (PEP_BUSY || !p || !p.nombre) return;
+    if (p.nombre === C.prov.nombre){ pintarPend(); show("pend"); return; }
+    const ant = C.prov, k = tot();
+    pintarPend(); show("pend");
+    hoja({ ey: "Llegó sin factura", titulo: "¿Paso esta compra a " + p.nombre + "?", si: "Sí, pasarla a " + p.nombre,
+      html: '<div class="hint">Hoy figura a <b>' + esc(ant.nombre) + '</b>. ' + (k.total > 0 ? 'Lo que se debe (' + fm(k.total) + ') pasa a la cuenta de <b>' + esc(p.nombre) + '</b>. ' : '') + '<b>El stock no cambia.</b></div>',
+      onSi: function(){
+        PEP_BUSY = true; toast("Guardando…");
+        const its = C.items.map(function(it){ return { sku: it.sku, insumo: it.insumo, unidad: it.unidad, cant: it.cant0 !== undefined && it.ya ? it.cant0 : it.cant, precio: it.precio || 0, iva: it.iva, llega: it.llega, noSuma: !!it.noSuma, llego: it.llego || "", bulto: it.bulto || "", pulpa: it.pulpa || "" }; });
+        run("registrarCompra", { uid: C.uid || String(Date.now()), reemplaza: C.edit, recepcion: true, proveedor: p.nombre, cuit: p.cuit || "", items: its.filter(function(x, i){ return C.items[i].ya; }), nota: "", rolPedido: "" }).then(function(r){
+          PEP_BUSY = false;
+          if (r && r.status === "ok"){ C.prov = p; C.edit = r.id || C.edit; toast("Listo: la compra quedó a " + p.nombre + (r.total > 0 ? " · " + fm(r.total) + " en su cuenta" : "")); pintarPend(); show("pend"); cargar(); }
+          else { toast((r && r.msg) || "No se pudo guardar", true); pintarPend(); show("pend"); }
+        });
+      } });
+  }
   ACT.itCambiar = function(){ NV.g = NV.g || C.g0 || ""; el("nvBus").value = ""; pintarNueva(); show("nueva"); };
   ACT.itBack = function(){ if (C && C.edit){ ACT.home(); return; } pintarNueva(); show("nueva"); };
   ACT.itOk = function(){

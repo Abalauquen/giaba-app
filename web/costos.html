@@ -595,6 +595,7 @@ input[type=date].txt{color-scheme:dark;display:block;-webkit-appearance:none;app
 /* inicio */
 .tiles3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cv{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;display:flex;flex-direction:column;gap:4px}.cv:first-of-type{border-top:0;margin-top:0}.cv-t{display:flex;justify-content:space-between;gap:8px;align-items:center}.cv small{color:var(--ink-soft)}.cv .rr{display:flex;justify-content:space-between;gap:8px;font-size:14px}.cv-p{font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;background:var(--red-soft);color:var(--red)}.cv-p.dn{background:rgba(127,212,138,.14);color:var(--good)}.cv-b{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:4px}
+#inLp b.up{color:var(--red)}#inLp b.dn{color:var(--good)}
 .cos-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}.cos-tabs button{min-height:38px;border-radius:999px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);font:700 13.5px inherit;padding:0 14px;cursor:pointer}.cos-tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (min-width:760px){.tiles3{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles3.t4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tl{min-height:74px;border-radius:14px;border:2px solid var(--line-2);background:var(--surface);display:flex;align-items:center;gap:10px;padding:10px 12px;text-align:left;position:relative;min-width:0}
@@ -1037,6 +1038,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="cols">
     <div class="stack">
       <div class="card hl" id="inMO"></div>
+      <button class="btn ol" id="inLpBtn" onclick="lpvAbrir()">📄 Actualizar con la lista del proveedor</button>
+      <div class="card" id="inLp" hidden></div>
       <input class="txt" id="inBus" placeholder="🔍 Buscar insumo…" oninput="IN.q=this.value;IN.foco=null;inList()">
       <div class="chips" id="inGrp"></div>
     </div>
@@ -2095,6 +2098,38 @@ function inGuardar(n, btn){ const i = IN.L[n]; if (!i || btn.dataset.busy) retur
     if (!r || r.status !== "ok"){ btn.textContent = "Guardar"; t((r && r.msg) || "No se pudo", true); return; }
     t("Precio guardado · recalculando"); const foco = IN.foco, volver = IN.volver, grupo = IN.grupo, key = i.skus.join("|");
     cargar().then(x => { if (!x) return; IN.foco = foco; IN.volver = volver; IN.grupo = grupo; inPint(); const j = IN.L.findIndex(y => y.skus.join("|") === key); const c = $("in_" + (j < 0 ? 0 : j)); if (c && j >= 0) c.querySelector("[data-cambio]").hidden = false; }); }); }
+
+/* ================= 16/12 «Actualizar con la lista del proveedor» (mockup costeo vivo, aprobado) =================
+   Elegís el proveedor, cargás los precios nuevos (o un % para todos) y quedan como precio de referencia para los costos:
+   no toca stock, ni plata, ni precios de venta. */
+const LPV = { prov: null, pct: "", v: {} };
+function lpvAbrir(){ const c = $("inLp"); c.hidden = !c.hidden; $("inLpBtn").hidden = !c.hidden; LPV.prov = null; LPV.pct = ""; LPV.v = {}; if (!c.hidden) lpvPint(); }
+function lpvProvs(){ const M = {}; (D.insumos || []).forEach(i => { const p = String(i.proveedor || "").trim(); if (p) M[p] = (M[p] || 0) + 1; }); return Object.keys(M).sort((a, b) => M[b] - M[a] || a.localeCompare(b)); }
+function lpvItems(){ return (D.insumos || []).filter(i => String(i.proveedor || "").trim() === LPV.prov); }
+function lpvPint(){
+  const P = lpvProvs(); let h = `<div class="card-t"><span>Lista del proveedor</span><button class="lnk" onclick="lpvAbrir()">Cerrar</button></div><span class="hint">Los precios nuevos quedan como referencia para los costos, como si fuera una compra. No toca stock, ni plata, ni precios de venta.</span>`;
+  h += `<div class="fl"><span class="lbl">¿De qué proveedor?</span><div class="chips">${P.map(p => `<button class="chip${p === LPV.prov ? " on" : ""}" onclick="LPV.prov=${A(p)};LPV.v={};LPV.pct='';lpvPint()">${esc(p)}</button>`).join("") || '<span class="hint">Ningún insumo tiene proveedor cargado.</span>'}</div></div>`;
+  if (LPV.prov){ const L = lpvItems();
+    h += `<div class="fld"><span>¿Subió todo lo mismo? Poné el % y se completa solo</span><input class="txt num ed" id="lpvPct" inputmode="decimal" placeholder="ej. 8" value="${esc(LPV.pct)}"><button class="btn y sm" onclick="lpvAplPct()">Aplicar %</button></div>`;
+    h += L.map((i, n) => { const v = LPV.v[n], d = v != null && i.precio ? (v - i.precio) / i.precio * 100 : null;
+      return `<div class="hm" style="flex-wrap:wrap"><span class="t" style="min-width:160px"><b>${esc(i.nombre)}</b><span>hoy ${i.precio ? fm(i.precio) : "sin precio"} por ${esc(i.unidad || "unidad")}${d != null && Math.abs(d) >= 0.05 ? ` · <b class="${d > 0 ? "up" : "dn"}">${d > 0 ? "▲ +" : "▼ "}${d.toFixed(1).replace(".", ",")} %</b>` : ""}</span></span><span class="m"><input class="txt num ed" style="width:150px" data-plata="1" inputmode="decimal" data-lpv="${n}" value="${v != null ? fm(v) : ""}" placeholder="precio nuevo"></span></div>`; }).join("");
+    const cambia = Object.keys(LPV.v).filter(n => L[n] && Math.abs(LPV.v[n] - (L[n].precio || 0)) > 0.004).length;
+    h += `<button class="btn ${cambia ? "y" : "off"}" id="lpvOk" onclick="lpvGuardar(this)">${cambia ? "Guardar " + cambia + " precio" + (cambia > 1 ? "s" : "") + " nuevo" + (cambia > 1 ? "s" : "") : "Cargá algún precio nuevo"}</button>`;
+  }
+  $("inLp").innerHTML = h;
+  $("inLp").querySelectorAll("[data-lpv]").forEach(x => x.addEventListener("change", () => { const v = num(x.value); if (v > 0) LPV.v[x.dataset.lpv] = v; else delete LPV.v[x.dataset.lpv]; lpvPint(); }));
+}
+function lpvAplPct(){ const p = num($("lpvPct").value); LPV.pct = $("lpvPct").value; if (!p){ t("Poné un %", true); return; }
+  lpvItems().forEach((i, n) => { if (i.precio) LPV.v[n] = Math.round(i.precio * (1 + p / 100) * 100) / 100; }); lpvPint(); }
+async function lpvGuardar(btn){
+  if (btn.classList.contains("off") || btn.dataset.busy) return; const L = lpvItems(), hoy = new Date(), f = ("0" + hoy.getDate()).slice(-2) + "/" + ("0" + (hoy.getMonth() + 1)).slice(-2);
+  const C = Object.keys(LPV.v).filter(n => L[n] && Math.abs(LPV.v[n] - (L[n].precio || 0)) > 0.004); btn.dataset.busy = "1"; let ok = 0;
+  for (const n of C){ btn.textContent = "Guardando " + (ok + 1) + " de " + C.length + "…";
+    const r = await run("guardarInsumoCos", { skus: L[n].skus, precio: Math.round(LPV.v[n] * 100) / 100, nota: "lista de " + LPV.prov + " " + f });
+    if (!r || r.status !== "ok"){ delete btn.dataset.busy; t((r && r.msg) || "No se pudo guardar " + L[n].nombre, true); lpvPint(); return; } ok++; }
+  t(ok + " precio" + (ok > 1 ? "s" : "") + " de " + LPV.prov + " guardado" + (ok > 1 ? "s" : "") + " · recalculando");
+  const volver = IN.volver; cargar().then(x => { if (!x) return; IN.volver = volver; show("insumos"); inPint(); $("inLp").hidden = true; $("inLpBtn").hidden = false; });
+}
 
 /* ================= 24/11 COSTEO VIVO · Cambios de costo (dentro de «Para revisar») =================
    Cuando la última compra de un insumo salió más de 5 % distinta del precio de referencia: cuánto cambiaría el costo de cada producto

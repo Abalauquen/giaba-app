@@ -322,6 +322,7 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 .cz-r .n{display:flex;flex-direction:column;min-width:0}.cz-r .n b{font-size:16px}.cz-r .n span{font-size:13.5px;color:var(--ink-mid)}.cz-r .m{font-weight:800;white-space:nowrap}
 .cz-p{font-size:11.5px;font-weight:800;border-radius:9px;padding:2px 7px;background:var(--good-soft);color:var(--good);margin-left:6px;white-space:nowrap}
 .cz-d{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--accent)}
+.cz-aj{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft,rgba(255,204,0,.12));border:1.5px solid var(--line)}
 .cz-d textarea{font:inherit;font-size:15px;line-height:1.4;min-height:130px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);padding:10px 12px;resize:vertical;width:100%;box-sizing:border-box}
 .cz-b{display:flex;flex-wrap:wrap;gap:8px}.cz-b>*{flex:1 1 auto}.v3-ant .row span{font-size:15px;color:var(--ink-mid)}
 #pedList{display:flex;flex-direction:column;gap:12px!important;background:none!important;border:none!important;padding:0!important}
@@ -1550,10 +1551,30 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     venc.sort(function(a, b){ return (czDias(b) || 0) - (czDias(a) || 0); });
     return { venc: venc, prox: prox, ret: ret, prep: prep, dorm: dorm };
   }
+  // 16/12 (decisión 21/11): pedido listo sin retirar y la lista subió → se respeta el precio del pedido, salvo que Lucas active «Ajustar al precio nuevo»
+  CZ.aj = {};
+  function czAjuste(p){
+    if (!DATOS || p.estadoEntrega !== "Listo" || p.cobrado > 0.5) return null;
+    const cli = DATOS.clientes.filter(function(k){ return k.id === p.clienteId; })[0]; if (!cli) return null;
+    let base = 0, hoy = 0, sub = 0, nuevo = 0; const L = [];
+    (p.items || []).forEach(function(it){
+      const pr = prodBySku(it.sku), x = pr && pr.precios[cli.lista], cur = x ? Number(x[0]) || 0 : 0, b = Number(it.lista) || Number(it.precio) || 0, q = Number(it.cant) || 0, pu = Number(it.precio) || 0;
+      if (!cur || !b || !q){ sub += q * pu; nuevo += q * pu; L.push({ sku: it.sku, f: 1 }); return; }
+      base += q * b; hoy += q * cur; sub += q * pu; nuevo += q * Math.round(pu * cur / b); L.push({ sku: it.sku, f: cur / b, cur: cur });
+    });
+    if (!base || hoy <= base * 1.005) return null;
+    const pct = Math.round((hoy / base - 1) * 1000) / 10, tot = sub > 0 ? Math.round(p.total * nuevo / sub) : p.total;
+    return { pct: pct, total: tot, items: L, fact: !!(p.fact && p.fact.factura && !p.fact.nc) };
+  }
+  function czPct(n){ return String(n).replace(".", ","); }
   function czMsg(p){
     const firma = (A && A.nombre) || "Lucas";
-    if (p.estadoEntrega === "Listo" && p.estadoEntrega !== "Entregado" && !(p.total - p.cobrado > 0.5 && (p.estadoEntrega === "Entregado" || p.estadoEntrega === "Despachado")))
-      return "Hola, ¿cómo andan? Les escribo de Abalauquen: el pedido del " + dm(p.fecha) + " ya está listo y sigue pendiente de retiro. Acuérdense de venir a buscarlo cuando puedan.\n\nEspero se encuentren bien, ¡muchas gracias!\n" + firma;
+    if (p.estadoEntrega === "Listo" && p.estadoEntrega !== "Entregado" && !(p.total - p.cobrado > 0.5 && (p.estadoEntrega === "Entregado" || p.estadoEntrega === "Despachado"))){
+      const aj = CZ.aj[p.id] ? czAjuste(p) : null;
+      return "Hola, ¿cómo andan? Les escribo de Abalauquen: el pedido del " + dm(p.fecha) + " ya está listo y sigue pendiente de retiro. Acuérdense de venir a buscarlo cuando puedan."
+        + (aj ? "\n\nLes comento que desde que hicieron el pedido la lista de precios aumentó un " + czPct(aj.pct) + " %, así que el pedido queda en " + fm(aj.total).replace(/,00$/, "") + "." : "")
+        + "\n\nEspero se encuentren bien, ¡muchas gracias!\n" + firma;
+    }
     const d = czDias(p), saldo = p.total - p.cobrado;
     const v = d !== null && d > 0 ? ", que venció el " + dm(p.vence) : (p.vence ? ", que vence el " + dm(p.vence) : "");
     return "Hola, ¿cómo andan? Solo para recordarles que necesitamos cobrar lo pendiente del pedido del " + dm(p.fecha) + " (" + fm(saldo).replace(/,00$/, "") + v + ").\n\nEspero se encuentren bien, ¡muchas gracias!\n" + firma + " · Abalauquen";
@@ -1576,7 +1597,14 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       return '<div class="cz-d"><b>¿Cuándo te lo recuerdo?</b>' + op.map(function(x, i){ return '<button class="v3-btn sm" type="button" data-czdia="' + czFecha(x) + '">' + (i === 2 ? "En una semana · " : "") + DS[x.getDay()] + " " + pad(x.getDate()) + "/" + pad(x.getMonth() + 1) + '</button>'; }).join("")
         + '<span class="v3-hint">Hasta ese día no te lo muestra arriba; queda más abajo, en «Para más adelante».</span><button class="v3-btn sm ol" type="button" data-cza="volver">‹ Volver</button></div>';
     }
-    return '<div class="cz-d"><span class="v3-hint">' + (cob ? "Recordatorio de cobro" : "Recordatorio de retiro") + ' · ' + esc(p.id) + ' · pedido del ' + esc(dm(p.fecha)) + '. Tocá el mensaje para cambiar algo:</span>'
+    const aj = cob ? null : czAjuste(p);
+    let ajH = "";
+    if (aj) ajH = '<div class="cz-aj"><b>La lista subió ' + czPct(aj.pct) + ' % después de este pedido</b><span class="v3-hint">Por defecto se respeta el precio del pedido y el mensaje no habla de plata.</span>'
+      + (aj.fact ? '<span class="v3-hint">Ya está facturado: para ajustarlo hay que hacer nota de crédito, así que lo dejo como está.</span>'
+        : '<div class="cz-b"><button class="v3-btn sm' + (CZ.aj[p.id] ? '' : ' y') + '" type="button" data-cza="ajno">Respetar el precio</button><button class="v3-btn sm' + (CZ.aj[p.id] ? ' y' : '') + '" type="button" data-cza="ajsi">Ajustar al precio nuevo</button></div>'
+        + (CZ.aj[p.id] ? '<span class="v3-hint">Queda en <b>' + fm(aj.total).replace(/,00$/, "") + '</b> (antes ' + fm(p.total).replace(/,00$/, "") + '). El mensaje ya lo avisa.</span><button class="v3-btn sm y" type="button" data-cza="ajped">Cambiar los precios del pedido ›</button>' : ''))
+      + '</div>';
+    return '<div class="cz-d">' + ajH + '<span class="v3-hint">' + (cob ? "Recordatorio de cobro" : "Recordatorio de retiro") + ' · ' + esc(p.id) + ' · pedido del ' + esc(dm(p.fecha)) + '. Tocá el mensaje para cambiar algo:</span>'
       + '<textarea id="czTxt">' + esc(czMsg(p)) + '</textarea>'
       + '<div class="cz-b">' + (tel ? '<a class="v3-btn sm g" id="czWa" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(czMsg(p)) + '">📲 Abrir en WhatsApp</a>' : '<span class="v3-hint">Sin teléfono cargado: copiá el mensaje.</span>')
       + '<button class="v3-btn sm" type="button" data-cza="copiar">Copiar</button>' + (cob ? (czMail(p) ? '<button class="v3-btn sm" type="button" data-cza="mail">✉️ Mail</button>' : '<span class="v3-hint">Sin mail cargado</span>') : '') + '</div>'
@@ -1648,6 +1676,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (k === "mail"){ if (a.disabled) return; a.disabled = true; a.textContent = "Mandando…";
       run("cobranzaMail", p.id).then(function(r){ if (!r || r.status !== "ok"){ a.disabled = false; a.textContent = "✉️ Mail"; toast((r && r.msg) || "No se pudo mandar (probá de nuevo)", true); return; }
         czMarcar(p, "avisado"); toast("Listo: le mandé el recordatorio a " + (r.a || czMail(p))); setTimeout(pintarCobz, 300); }); return; }
+    if (k === "ajsi" || k === "ajno"){ CZ.aj[p.id] = k === "ajsi"; pintarCobz(); return; }
+    // abre el pedido para editar con los precios de hoy: Lucas revisa y guarda (no se cambia nada solo)
+    if (k === "ajped"){ const aj = czAjuste(p); if (!aj) return; abrirDetalle(p.id);
+      setTimeout(function(){ try { el("dtEditar").click(); } catch (x) { return; }
+        if (!V || V.editId !== p.id) return;
+        V.items.forEach(function(it){ const m = aj.items.filter(function(z){ return z.sku === it.sku; })[0]; if (m && m.cur){ it.precio = Math.round(it.precio * m.f); it.lista = m.cur; } });
+        pintarPedido(); toast("Precios de hoy puestos: revisá y guardá el pedido"); }, 80); return; }
     if (k === "rec"){ CZ.rec = p.id; pintarCobz(); return; }
     if (k === "volver"){ CZ.rec = null; pintarCobz(); return; }
     // «Ya pagó» abre la carga del cobro con el monto puesto (no se marca pagado solo) · «Ya lo retiró» abre el pedido (ahí se marca entregado)

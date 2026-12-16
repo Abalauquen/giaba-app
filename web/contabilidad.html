@@ -1349,6 +1349,28 @@ textarea.txt{height:auto;min-height:84px;padding:12px 14px;line-height:1.4;resiz
 .c4-mp .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.c4-mp .m{font-size:26px;font-weight:800;line-height:1}.c4-mp .hr{font-size:13px;font-weight:800;color:#ff9ecf}.c4-mp.done .hr{color:var(--good)}.c4-mp .de{font-size:15px;font-weight:800;overflow-wrap:anywhere}.c4-mp .w{font-size:13px;color:var(--ink-mid);font-weight:600}
 .c4-o{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.c4-o button{min-height:50px;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.22);font-weight:800;font-size:13px;line-height:1.15;padding:4px;color:var(--ink);font-family:inherit}.c4-o button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .c4-ok{background:rgba(143,209,158,.14);color:var(--good);border-radius:14px;padding:12px;font-weight:800}
+.nwide{max-width:1000px}
+.nu-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.nu-k div{background:var(--surface);border-radius:14px;padding:10px 12px}.nu-k span{font-size:13px;font-weight:800;color:var(--ink-soft)}.nu-k b{display:block;font-size:20px}
+.nu-bars{display:flex;flex-direction:column;gap:8px}
+.nu-bar{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;background:none;border:2px solid transparent;border-radius:12px;padding:4px;color:var(--ink);font:inherit;text-align:left;width:100%}
+.nu-bar.on{border-color:var(--accent);background:var(--accent-soft)}
+.nu-bar .lb{font-size:13px;font-weight:800}.nu-bar .tr{display:flex;flex-direction:column;gap:3px;min-width:0}.nu-bar .tr b{font-size:14px}
+.nu-st{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line)}.nu-st i{display:block;height:100%}
+.nu-ley{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-weight:700;color:var(--ink-soft)}.nu-ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.nu-cmp{display:flex;flex-direction:column;gap:6px}.nu-cmp .rr small{display:block}
+.nu-p{background:var(--surface);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.nu-p .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.nu-p .h b{font-size:16px;min-width:0}
+.nu-esc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}.nu-esc div{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--ink-soft)}
+.nu-esc i{display:block;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:3px}.nu-esc div.on i{background:var(--good)}.nu-esc b{font-size:15px;color:var(--ink)}
+.nu-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.nu-g3 div{background:var(--bg);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--ink-soft);font-weight:700}.nu-g3 b{display:block;font-size:15px;color:var(--ink)}
+.nu-tw{overflow-x:auto}.nu-t{width:100%;border-collapse:collapse;font-size:14px}.nu-t th,.nu-t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.nu-t th:first-child,.nu-t td:first-child{text-align:left;white-space:normal}
+.nu-f{background:var(--surface);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}.nu-f .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.nu-f .h b{font-size:16px}
+.nu-f .d{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}.nu-f .d .no{color:var(--warn,#ffb36b);font-weight:800}
+.nu-pg{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:14px;padding:10px}
+.nu-pg .bts{display:flex;flex-wrap:wrap;gap:8px}.nu-pg .bts button{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:15px}
+.nu-pg .bts button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nu-pc{display:flex;flex-direction:column;gap:10px}
+@media (min-width:900px){.nu-pc{display:none}}@media (max-width:899px){.nu-pt{display:none!important}}
 </style>
 </head>
 <body>
@@ -1585,6 +1607,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 
 <!-- 14 CIERRE DE MES (03/11 · mockup-cierre-diario) -->
 <!-- 15/12 · Conciliación MP v4.3 (mockup aprobado por Lucas 01:46): cuadre del mes y del día, ferias plegadas, cobros sin cargar en tarjetas -->
+<div class="scr" id="s-num" hidden><div class="narrow nwide">
+  <div class="top"><button class="back" onclick="ir('home')">Contabilidad</button><span class="who" data-yo></span></div>
+  <h1>📊 Números</h1>
+  <div class="seg3" id="nuTab"></div>
+  <div id="nuBody"><div class="card"><div class="hint">Cargando…</div></div></div>
+</div></div>
 <div class="scr" id="s-c4" hidden><div class="narrow">
   <div class="top"><button class="back" onclick="ir('home')">Contabilidad</button><span class="who" data-yo></span></div>
   <h1>🔎 Conciliación MP <span class="nv">nueva</span></h1>
@@ -1706,12 +1734,102 @@ const FX=m=>{const r=dat("getFacturas",m);return r?fxDe(r):r;};
 
 /* ================= navegación ================= */
 let CUR="home", MES=HOY_MES;
-const PINT={c4:c4Pint,home:home,fact:factPint,sf:sfPint,imp:impPint,iva:ivaPint,rep:repPint,pat:patPint,ret:retPint,con:conPint,cpreg:cpPint,cdia:cdPint,cmes:()=>{cmPint();if(CM.dia&&$("cdBody")&&$("cmDiaSlot").contains($("cdBody")))cdPint();},cc:ccPint,ccd:ccdPint,pgc:()=>PagoComun.repintar(),noauth:()=>{}};
+const PINT={num:nuPint,c4:c4Pint,home:home,fact:factPint,sf:sfPint,imp:impPint,iva:ivaPint,rep:repPint,pat:patPint,ret:retPint,con:conPint,cpreg:cpPint,cdia:cdPint,cmes:()=>{cmPint();if(CM.dia&&$("cdBody")&&$("cmDiaSlot").contains($("cdBody")))cdPint();},cc:ccPint,ccd:ccdPint,pgc:()=>PagoComun.repintar(),noauth:()=>{}};
 function ir(s){if(!OK&&s!=="noauth")s="noauth";CUR=s;if(s!=="cmes")cdBodyA($("cdSlot"));document.querySelectorAll(".scr").forEach(x=>x.hidden=x.id!=="s-"+s);document.querySelectorAll(".mesTit").forEach(h=>h.textContent=mesTxt(MES));(PINT[s]||(()=>{}))();window.scrollTo(0,0);}
 
 /* ===== 15/12 · Conciliación MP v4.3 (mockup aprobado) ===== */
 const c4m=n=>fmE(Math.round(Number(n)||0));
 const C4={f:null,ab:{},sel:{},busy:false,res:null};
+
+// ===== 15/12 · 📊 Números (mockup claude/mockup-numeros.html aprobado por Lucas): Canales · Productos · Ferias =====
+// Desde octubre. Canales: barras por mes o semana, se tocan para comparar (hasta 2). Productos: tarjetas con «escalerita» en el celu, tabla en la compu.
+// Ferias: el finde en el mismo lugar es una sola feria; pago del puesto por día; «Registrar pago» con botones (días, cuenta) y el monto prellenado.
+// «Cuánto dura» está en Stock.
+const NU={tab:"can",per:"mes",sel:[],mes:null,tam:"Todos",pg:null,busy:false};
+const NU_COL={"Ferias":"#e07a2e","Local":"#d4a017","Mayoristas":"#2f6fb3","Mercado Libre":"#f2c230","Tienda Nube":"#5aa36f","WhatsApp":"#25a865","En persona":"#8a4fbf"};
+const NU_MES={"01":"ene","02":"feb","03":"mar","04":"abr","05":"may","06":"jun","07":"jul","08":"ago","09":"sep","10":"oct","11":"nov","12":"dic"};
+const nuMesTx=k=>NU_MES[k.slice(5)]+" "+k.slice(2,4);
+const nuK=n=>{n=Math.round(Number(n)||0);return Math.abs(n)>=1e6?"$ "+(Math.round(n/1e5)/10).toLocaleString("es-AR")+" M":"$ "+Math.round(n/1e3).toLocaleString("es-AR")+" mil";};
+function nuPint(){
+  $("nuTab").innerHTML=[["can","💰 Canales"],["pro","🫙 Productos"],["fer","🎪 Ferias"]].map(x=>'<button class="'+(NU.tab===x[0]?"on":"")+'" onclick="NU.tab=\''+x[0]+'\';nuPint()">'+x[1]+'</button>').join("");
+  const r=dat("getNumeros"),b=$("nuBody");
+  if(!r){b.innerHTML='<div class="card"><div class="hint">Cargando…</div></div>';return;}
+  b.innerHTML=NU.tab==="can"?nuCan(r):NU.tab==="pro"?nuPro(r):nuFer(r);
+}
+function nuCan(r){
+  const per=NU.per==="mes"?Object.keys(r.can||{}).sort().map(k=>({k:k,l:nuMesTx(k),c:r.can[k]})):(r.sem||[]).map(x=>({k:x.k,l:x.k,c:x.c}));
+  const tot=c=>Object.values(c||{}).reduce((a,v)=>a+(Number(v)||0),0), mx=Math.max(1,...per.map(p=>tot(p.c)));
+  if(!NU.sel.length&&per.length)NU.sel=[per[per.length-1].k];
+  const cans=Object.keys(NU_COL);
+  let h='<div class="card"><div class="ct">Plata vendida por canal</div><div class="seg3" style="grid-template-columns:repeat(2,minmax(0,1fr))">'
+   +[["mes","Por mes"],["sem","Por semana"]].map(x=>'<button class="'+(NU.per===x[0]?"on":"")+'" onclick="NU.per=\''+x[0]+'\';NU.sel=[];nuPint()">'+x[1]+'</button>').join("")+'</div>'
+   +'<div class="nu-ley">'+cans.map(c=>'<span><i style="background:'+NU_COL[c]+'"></i>'+c+'</span>').join("")+'</div>'
+   +'<div class="nu-bars">'+per.map(p=>{const T=tot(p.c);return '<button class="nu-bar'+(NU.sel.indexOf(p.k)!==-1?" on":"")+'" onclick="nuSel(\''+p.k+'\')"><span class="lb">'+esc(p.l)+'</span><span class="tr"><b>'+nuK(T)+'</b><span class="nu-st" style="width:'+Math.max(4,Math.round(T/mx*100))+'%">'+cans.filter(c=>p.c[c]>0).map(c=>'<i style="width:'+(p.c[c]/T*100)+'%;background:'+NU_COL[c]+'"></i>').join("")+'</span></span></button>';}).join("")+'</div>'
+   +'<div class="hint">Tocá una barra para ver el detalle; tocá otra para comparar las dos. Desde octubre (primer mes completo en la app).</div></div>';
+  const S=NU.sel.map(k=>per.find(p=>p.k===k)).filter(Boolean);
+  if(S.length){const a=S[0],c2=S[1];
+    h+='<div class="card"><div class="ct">'+esc(a.l)+(c2?' vs '+esc(c2.l):'')+'</div><div class="nu-cmp">'
+     +cans.filter(c=>(a.c[c]||0)||(c2&&c2.c[c])).sort((x,y)=>(a.c[y]||0)-(a.c[x]||0)).map(c=>{const v1=a.c[c]||0,v2=c2?(c2.c[c]||0):null,df=c2?v2-v1:0;
+       return '<div class="rr"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+NU_COL[c]+';margin-right:6px"></i>'+c+(c2?'<small>'+esc(a.l)+' '+c4m(v1)+' → '+esc(c2.l)+' '+c4m(v2)+'</small>':'<small>'+Math.round(v1/Math.max(1,tot(a.c))*100)+' % del total</small>')+'</span><b'+(c2&&df<0?' style="color:var(--red)"':c2&&df>0?' style="color:var(--good)"':'')+'>'+(c2?(df>=0?"+ ":"")+c4m(df):c4m(v1))+'</b></div>';}).join("")
+     +'<div class="rr" style="border-top:2px solid var(--line);padding-top:6px"><span><b>Total</b></span><b>'+(c2?c4m(tot(a.c))+' → '+c4m(tot(c2.c)):c4m(tot(a.c)))+'</b></div></div></div>';}
+  return h;
+}
+function nuSel(k){const i=NU.sel.indexOf(k);if(i!==-1)NU.sel.splice(i,1);else{NU.sel.push(k);if(NU.sel.length>2)NU.sel.shift();}nuPint();}
+function nuTamDe(p){const t=Number(p.tam)||0;if(/^DIE-/.test(p.sku))return "Sin azúcar";if([454,300,40].indexOf(t)!==-1)return t+" g";if(t>=1000)return "Grandes y mangas";return "Otros";}
+function nuPro(r){
+  const P=(r.prod||[]),meses=[...new Set(P.flatMap(p=>Object.keys(p.v||{}).concat(Object.keys(p.e||{}))))].sort().slice(-3);
+  if(!NU.mes||meses.indexOf(NU.mes)===-1)NU.mes=meses[meses.length-1];
+  const tams=["Todos","454 g","300 g","40 g","Sin azúcar","Grandes y mangas","Otros"].filter(t=>t==="Todos"||P.some(p=>nuTamDe(p)===t));
+  const L=P.filter(p=>NU.tam==="Todos"||nuTamDe(p)===NU.tam).map(p=>Object.assign({},p,{vm:(p.v||{})[NU.mes]||0})).sort((a,b)=>b.vm-a.vm);
+  const mg=p=>p.precio&&p.costo?Math.round((p.precio-p.costo)/p.precio*100):null;
+  const tv=L.reduce((a,p)=>a+p.vm,0),te=L.reduce((a,p)=>a+((p.e||{})[NU.mes]||0),0);
+  let h='<div class="card"><div class="ct">Productos · vendido y elaborado</div><div class="chips">'+meses.map(m=>'<button class="chip'+(NU.mes===m?" on":"")+'" onclick="NU.mes=\''+m+'\';nuPint()">'+nuMesTx(m)+'</button>').join("")+'</div>'
+   +'<div class="chips">'+tams.map(t=>'<button class="chip'+(NU.tam===t?" on":"")+'" style="min-height:40px;font-size:14px" onclick="NU.tam=\''+t+'\';nuPint()">'+t+'</button>').join("")+'</div>'
+   +'<div class="nu-k"><div><span>Frascos vendidos · '+nuMesTx(NU.mes)+'</span><b>'+tv.toLocaleString("es-AR")+'</b></div><div><span>Elaborados · '+nuMesTx(NU.mes)+'</span><b>'+te.toLocaleString("es-AR")+'</b></div></div>'
+   +'<div class="hint">Vendido = lo que salió por ventas, ferias y online (las partidas rehechas no cuentan). Margen = precio público contra el costo de la receta.</div></div>';
+  const mxv=Math.max(1,...L.map(p=>Math.max(...meses.map(m=>(p.v||{})[m]||0))));
+  h+='<div class="nu-pc">'+L.map(p=>{const m=mg(p);
+    return '<div class="nu-p"><div class="h"><b>'+esc(p.n)+'</b><span class="pill'+(m!==null&&m<35?" r":"")+'">'+(m===null?"sin costo":m+" % margen")+'</span></div>'
+     +'<div class="nu-esc">'+meses.map(k=>{const v=(p.v||{})[k]||0;return '<div class="'+(k===NU.mes?"on":"")+'"><b>'+v+'</b><i style="height:'+Math.max(3,Math.round(v/mxv*44))+'px"></i>'+nuMesTx(k)+'</div>';}).join("")+'</div>'
+     +'<div class="nu-g3"><div>Elaborado<b>'+((p.e||{})[NU.mes]||0)+'</b></div><div>CABA / Fábrica<b>'+Math.round(p.caba||0)+' / '+Math.round(p.fab||0)+'</b></div><div>Precio<b>'+(p.precio?c4m(p.precio):"—")+'</b></div></div></div>';}).join("")+'</div>';
+  h+='<div class="card nu-pt"><div class="nu-tw"><table class="nu-t"><thead><tr><th>Producto</th>'+meses.map(k=>'<th>'+nuMesTx(k)+'</th>').join("")+'<th>Elab. '+nuMesTx(NU.mes)+'</th><th>CABA</th><th>Fábrica</th><th>Costo</th><th>Precio</th><th>Margen</th></tr></thead><tbody>'
+   +L.map(p=>{const m=mg(p);return '<tr><td>'+esc(p.n)+'</td>'+meses.map(k=>'<td>'+((p.v||{})[k]||0)+'</td>').join("")+'<td>'+((p.e||{})[NU.mes]||0)+'</td><td>'+Math.round(p.caba||0)+'</td><td>'+Math.round(p.fab||0)+'</td><td>'+(p.costo?c4m(p.costo):"—")+'</td><td>'+(p.precio?c4m(p.precio):"—")+'</td><td'+(m!==null&&m<35?' style="color:var(--red)"':'')+'>'+(m===null?"—":m+" %")+'</td></tr>';}).join("")+'</tbody></table></div></div>';
+  return h;
+}
+function nuFerGrupos(F){
+  const pd=s=>{const a=s.split("/").map(Number);return new Date(a[2],a[1]-1,a[0]);},G=[];
+  F.slice().sort((a,b)=>pd(a.f)-pd(b.f)).forEach(x=>{const g=G[G.length-1],d=pd(x.f);
+    if(g&&g.feria===x.feria&&g.ub===x.ub&&x.dow===7&&g.dias.length===1&&g.dias[0].dow===6&&(d-pd(g.dias[0].f))===864e5)g.dias.push(x);
+    else G.push({feria:x.feria,ub:x.ub,dias:[x]});});
+  return G.reverse();
+}
+function nuFer(r){
+  const G=nuFerGrupos(r.fer||[]),cu=r.cuentas||[];
+  const ult=(fe,ub)=>{const y=(r.fer||[]).find(x=>x.feria===fe&&x.ub===ub&&x.puesto>0);return y?y.puesto:0;};
+  const sinPago=G.filter(g=>g.dias.some(d=>!d.puesto)).length;
+  let h='<div class="card"><div class="ct">Puestos de feria</div><div class="hint">El finde en el mismo lugar es una sola feria. «No figura»: no hay pago del puesto cargado para ese día (se pagó aparte o falta pagar).</div>'
+   +(sinPago?'<div class="wrb">'+sinPago+' feria'+(sinPago===1?"":"s")+' con algún día sin pago de puesto.</div>':'<div class="c4-ok">✓ Todas las ferias tienen el puesto cargado.</div>')+'</div>';
+  h+=G.map((g,i)=>{const v=g.dias.reduce((a,d)=>a+d.vendido,0),pu=g.dias.reduce((a,d)=>a+d.puesto,0),falta=g.dias.filter(d=>!d.puesto),pg=NU.pg&&NU.pg.i===i;
+    let x='<div class="nu-f"><div class="h"><b>'+esc(g.ub||g.feria)+'</b><span style="font-size:14px;color:var(--ink-soft);font-weight:700">'+esc(g.feria)+' · '+g.dias.map(d=>d.f.slice(0,5)).join(" y ")+'</span></div>'
+      +'<div class="nu-g3"><div>Vendido<b>'+c4m(v)+'</b></div><div>Puesto<b>'+c4m(pu)+'</b></div><div>Queda<b>'+c4m(v-pu)+'</b></div></div>'
+      +g.dias.map(d=>'<div class="d"><span>'+['','lun','mar','mié','jue','vie','sáb','dom'][d.dow]+' '+d.f.slice(0,5)+(d.vend?' · '+esc(d.vend):'')+'</span>'+(d.puesto?'<b>'+c4m(d.puesto)+'</b>':'<span class="no">no figura</span>')+'</div>').join("");
+    if(falta.length&&!pg)x+='<button class="btn y" onclick="nuPgAbrir('+i+')">💸 Registrar pago del puesto</button>';
+    if(pg){const P=NU.pg;
+      x+='<div class="nu-pg"><b>¿Qué día'+(falta.length>1?'s':'')+'?</b><div class="bts">'+falta.map(d=>'<button class="'+(P.dias.indexOf(d.f)!==-1?"on":"")+'" onclick="nuPgDia(\''+d.f+'\')">'+['','lun','mar','mié','jue','vie','sáb','dom'][d.dow]+' '+d.f.slice(0,5)+'</button>').join("")+(falta.length>1?'<button class="'+(P.dias.length===falta.length?"on":"")+'" onclick="nuPgTodos()">Los '+falta.length+'</button>':'')+'</div>'
+       +'<b>¿De qué cuenta salió?</b><div class="bts">'+cu.map(c=>'<button class="'+(P.cta===c?"on":"")+'" onclick="NU.pg.cta=\''+esc(c)+'\';nuPint()">'+esc(c)+'</button>').join("")+'</div>'
+       +'<b>Monto</b><input class="txt" id="nuPgM" inputmode="numeric" value="'+(P.monto||"")+'" oninput="NU.pg.monto=Number(this.value.replace(/\\D/g,\'\'))||0">'
+       +'<div class="hint">'+(ult(g.feria,g.ub)?'Viene con lo último que se pagó en esta feria ('+c4m(ult(g.feria,g.ub))+' por día).':'No hay pagos anteriores de esta feria: poné el monto.')+'</div>'
+       +'<div class="row2" style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="NU.pg=null;nuPint()">Cancelar</button><button class="btn y" style="flex:2" '+(P.dias.length&&P.cta&&P.monto&&!NU.busy?"":"disabled")+' onclick="nuPgOk()">'+(NU.busy?"Guardando…":"Registrar "+(P.monto?c4m(P.monto):""))+'</button></div></div>';}
+    return x+'</div>';}).join("");
+  return h;
+}
+function nuPgAbrir(i){const r=dat("getNumeros"),g=nuFerGrupos(r.fer||[])[i],falta=g.dias.filter(d=>!d.puesto),u=(r.fer||[]).find(x=>x.feria===g.feria&&x.ub===g.ub&&x.puesto>0);
+  NU.pg={i:i,g:g,dias:falta.map(d=>d.f),cta:"",u:u?u.puesto:0,monto:u?u.puesto*falta.length:0};nuPint();}
+function nuPgDia(f){const P=NU.pg,k=P.dias.indexOf(f);if(k===-1)P.dias.push(f);else P.dias.splice(k,1);if(P.u)P.monto=P.u*P.dias.length;nuPint();}
+function nuPgTodos(){const P=NU.pg;P.dias=P.g.dias.filter(d=>!d.puesto).map(d=>d.f);if(P.u)P.monto=P.u*P.dias.length;nuPint();}
+async function nuPgOk(){const P=NU.pg;if(!P||NU.busy||!P.dias.length||!P.cta||!P.monto)return;NU.busy=true;nuPint();
+  const q=await run("agregarPuestoVariosDias",{dias:P.dias.map(f=>({fecha:f,feria:P.g.feria,ubicacion:P.g.ub})),monto:P.monto,medio:P.cta,nota:"desde Números"});
+  NU.busy=false;if(q&&q.status==="ok"){NU.pg=null;olvidar(/^getNumeros/);t("Pago del puesto registrado ✓");}else t((q&&q.msg)||"No se pudo registrar",true);nuPint();}
 function c4Fecha(){if(!C4.f)C4.f=AYER;return C4.f;}
 function c4Ir(f){C4.f=f;C4.ab={};C4.sel={};C4.camb={};C4.res=null;c4Pint();const h=$("c4Dia");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});}
 function c4Mover(k){const p=c4Fecha().split("/").map(Number),d=new Date(p[2],p[1]-1,p[0]+k);const f=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
@@ -1748,7 +1866,8 @@ function c4Pint(){const f=c4Fecha(),r=dat("getConcV4",f),b=$("c4Body");if(!b)ret
   if(F.length){h+='<div class="c4-s">🎪 Ferias del día</div><div style="display:flex;flex-direction:column;gap:12px">';
     F.forEach((x,i)=>{const dif=x.contado==null?null:Math.round(x.contado-x.esperado),ab=!!C4.ab[i];
       const ch=['<span class="c4-t g">'+x.ndig+' digitales · '+c4m(x.dig)+'</span>'];
-      if(dif===null)ch.push('<span class="c4-t w">caja sin contar</span>');else if(dif)ch.push('<span class="c4-t w">caja '+(dif>0?"+":"−")+c4m(Math.abs(dif))+'</span>');else ch.push('<span class="c4-t g">caja ✓</span>');
+      const rev=x.rev&&x.rev.e==="ok";
+      if(dif===null)ch.push('<span class="c4-t '+(rev?"g":"w")+'">caja sin contar'+(rev?" ✓":"")+'</span>');else if(dif)ch.push('<span class="c4-t '+(rev?"g":"w")+'">caja '+(dif>0?"+":"−")+c4m(Math.abs(dif))+(rev?" ✓":"")+'</span>');else ch.push('<span class="c4-t g">caja ✓</span>');
       let det="";
       if(ab){det='<div class="c4-c"><div class="rr"><span>Tenía que haber</span><b>'+c4m(x.esperado)+'</b></div><div class="rr"><span>Se contó</span><b>'+(x.contado==null?"no se contó":c4m(x.contado))+'</b></div>';
         if(dif!==null)det+='<div class="rr"><span>Diferencia</span><b>'+(dif?(dif>0?"+":"−")+c4m(Math.abs(dif)):"$ 0 ✓")+'</b></div>';
@@ -1756,8 +1875,11 @@ function c4Pint(){const f=c4Fecha(),r=dat("getConcV4",f),b=$("c4Body");if(!b)ret
           det+=u?'<p><b>Falta efectivo y apareció en MP:</b> '+u.map(z=>'<b>'+esc(z.hora)+' '+c4m(z.monto)+'</b>').join(" + ")+' entraron a MP sin cargar mientras la feria estaba abierta y suman exacto lo que falta. Puede ser una venta cobrada por transferencia que se cargó como efectivo: revisalo con '+esc(x.quien||"la vendedora")+'.</p>'
             :'<p><b>Falta efectivo.</b> Busqué en MP lo que entró sin cargar mientras la feria estaba abierta'+(cand.length?' ('+cand.map(z=>esc(z.hora)+' '+c4m(z.monto)).join(", ")+')':'')+' algo que dé exacto '+c4m(-dif)+': <b>no hay.</b> Queda revisar un cambio mal dado o una venta cargada en efectivo que no era.</p>';}
         else if(dif>0)det+='<p>Sobra efectivo: no se busca en MP.</p>';
+        // 16/12 00:14 (Lucas: «la diferencia de efectivo no me deja hacer nada, ni desestimar»)
+        if(dif!==0&&x.id){if(rev)det+='<div class="c4-r ok"><span>✓</span><div class="tx"><b>Revisada'+(x.rev.q?' por '+esc(x.rev.q):'')+'.</b>'+(x.rev.nota?' '+esc(x.rev.nota):' Queda así.')+'</div></div><button class="btn sm ol" onclick="c4Caja('+i+',\'\')">Deshacer</button>';
+          else det+='<input class="txt" id="c4cn'+i+'" placeholder="¿Qué pasó? (opcional) · ej. cambio mal dado" style="margin-top:6px"><button class="btn y" '+(C4.busy?"disabled":"")+' onclick="c4Caja('+i+',\'ok\')">✓ Está bien, dejarla así</button>';}
         det+='</div>';}
-      h+='<div class="c4-l '+(dif===0?"ok":"wr")+'"><div class="c4-lh" onclick="C4.ab['+i+']=!C4.ab['+i+'];c4Pint()"><div><b>'+esc(x.ub||x.org)+'</b><small>'+esc(x.org)+(x.quien?' · '+esc(x.quien):'')+'</small></div><span style="font-size:18px;color:var(--ink-soft);font-weight:800">'+(ab?"▾":"›")+'</span><div class="chips">'+ch.join("")+'</div></div>'+det+'</div>';});
+      h+='<div class="c4-l '+(dif===0||rev?"ok":"wr")+'"><div class="c4-lh" onclick="C4.ab['+i+']=!C4.ab['+i+'];c4Pint()"><div><b>'+esc(x.ub||x.org)+'</b><small>'+esc(x.org)+(x.quien?' · '+esc(x.quien):'')+'</small></div><span style="font-size:18px;color:var(--ink-soft);font-weight:800">'+(ab?"▾":"›")+'</span><div class="chips">'+ch.join("")+'</div></div>'+det+'</div>';});
     h+='</div>';}
   // MP sin cargar
   h+='<div class="c4-s">💸 Entró a MP Fábrica y nadie lo cargó</div>';
@@ -1766,15 +1888,15 @@ function c4Pint(){const f=c4Fecha(),r=dat("getConcV4",f),b=$("c4Body");if(!b)ret
     // y arriba se dice cuánto quedó para facturar, con el botón para ir al Cierre del día de esa fecha.
     const resp=pend.filter(x=>x.sel&&!C4.sel[x.id]&&!(C4.camb||{})[x.id]),abiertos=pend.filter(x=>resp.indexOf(x)===-1),aFac=pend.filter(x=>(C4.sel[x.id]||x.sel)==="fac"||(C4.sel[x.id]||x.sel)==="fe");
     if(resp.length){const tf=resp.filter(x=>x.sel==="fac"||x.sel==="fe");
-      h+='<div class="c4-r ok"><span>✓</span><div class="tx"><b>'+resp.length+' ya respondido'+(resp.length===1?"":"s")+'.</b>'+(tf.length?' '+tf.length+' venta'+(tf.length===1?"":"s")+' por '+c4m(tf.reduce((a,x)=>a+x.monto,0))+' quedan para facturar en el Cierre del día (botón «Facturar»).':'')+'</div></div>'
-        +(tf.length?'<button class="btn y" onclick="CDIA=\''+f+'\';salto(\'cdia\')">🧾 Ir a facturar al Cierre del '+esc(f.slice(0,5))+' ›</button>':'')
+      h+='<div class="c4-r ok"><span>✓</span><div class="tx"><b>'+resp.length+' ya respondido'+(resp.length===1?"":"s")+'.</b>'+(tf.length?' '+tf.length+' venta'+(tf.length===1?"":"s")+' por '+c4m(tf.reduce((a,x)=>a+x.monto,0))+' sin factura todavía.':'')+'</div></div>'
+        +(tf.length?'<button class="btn y" '+(C4.busy?"disabled":"")+' onclick="c4Facturar()">'+(C4.busy==="fac"?"Facturando…":"🧾 Facturar "+(tf.length===1?"esta venta":"estas "+tf.length+" ventas")+" · "+c4m(tf.reduce((a,x)=>a+x.monto,0)))+'</button>':'')
         +'<div style="display:flex;flex-direction:column;gap:6px">'+resp.map(x=>'<div class="rr"><span>✓ '+c4m(x.monto)+' · '+esc(x.quien)+'<small>'+esc((OP.find(o=>o[0]===x.sel)||["","",x.sel])[2])+'</small></span><button class="btn sm ol" style="width:auto" onclick="(C4.camb=C4.camb||{})[\''+x.id+'\']=1;c4Pint()">Cambiar</button></div>').join("")+'</div>';}
     if(abiertos.length)h+='<div class="c4-mg">'+abiertos.map(x=>{const s=C4.sel[x.id]||x.sel;
       return '<div class="c4-mp'+(s?" done":"")+'"><div class="hd"><span class="m">'+c4m(x.monto)+'</span><span class="hr">'+(s?"✓ "+(OP.find(o=>o[0]===s)||["","",""])[2]:"🕐 "+esc(x.hora))+'</span></div><div class="de">'+esc(x.quien)+'</div><div class="w">'+esc(x.tipo)+(x.w?' · '+esc(x.w):'')+'</div><div class="c4-o">'
        +OP.map(o=>'<button class="'+(s===o[0]?"on":"")+'" onclick="C4.sel[\''+x.id+'\']=\''+o[0]+'\';c4Pint()">'+o[1]+' '+o[2]+'</button>').join("")+'</div></div>';}).join("")+'</div>';
-    const n=pend.filter(x=>C4.sel[x.id]&&C4.sel[x.id]!==x.sel).length;
-    if(abiertos.length)h+='<div class="row2" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="flex:1 1 180px" onclick="pend4Todos(\'fac\')">🧾 Todos son venta</button><button class="btn y" style="flex:1 1 180px" '+(n&&!C4.busy?"":"disabled")+' onclick="c4Guardar()">'+(C4.busy?"Guardando…":"Guardar "+n+" respuesta"+(n===1?"":"s"))+'</button></div>'
-     +'<div class="hint">Guardar anota qué es cada cobro. Lo marcado como venta queda para facturar en el Cierre del día (botón «Facturar»), como siempre.</div>';}
+    const n=pend.filter(x=>C4.sel[x.id]&&C4.sel[x.id]!==x.sel).length,nf=pend.filter(x=>C4.sel[x.id]&&C4.sel[x.id]!==x.sel&&(C4.sel[x.id]==="fac"||C4.sel[x.id]==="fe")).length;
+    if(abiertos.length)h+='<div class="row2" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="flex:1 1 180px" onclick="pend4Todos(\'fac\')">🧾 Todos son venta</button><button class="btn y" style="flex:1 1 180px" '+(n&&!C4.busy?"":"disabled")+' onclick="c4Guardar()">'+(C4.busy?"Guardando…":nf?"🧾 Guardar y facturar"+(nf===n?"":" ("+n+" respuestas, "+nf+" facturas)"):"Guardar "+n+" respuesta"+(n===1?"":"s"))+'</button></div>'
+     +'<div class="hint">Lo marcado como venta se factura en el momento (factura B a Consumidor Final, con la fecha del cobro). Lo demás solo se anota.</div>';}
   else h+='<div class="c4-ok">✓ Ninguno este día</div>';
   h+='<div class="c4-s">📝 Cargado en la app y no entró a MP</div>';
   h+=noMP.length?'<div style="display:flex;flex-direction:column;gap:6px">'+noMP.map(x=>'<div class="rr"><span>'+esc(x.hora)+' · '+esc(x.que)+(x.fac?'<small>facturado '+esc(x.fac)+'</small>':'')+'</span><b>'+c4m(x.monto)+'</b></div>').join("")+'</div><div class="hint">Regla 1: si está facturado y no entró, va con nota de crédito (desde el Cierre del día).</div>':'<div class="c4-ok">✓ Ninguno este día</div>';
@@ -1784,9 +1906,29 @@ function pend4Todos(op){const r=dat("getConcV4",c4Fecha());if(!r||!r.dia)return;
 async function c4Guardar(){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.dia||C4.busy)return;
   const dec=(r.dia.pend||[]).filter(x=>C4.sel[x.id]&&C4.sel[x.id]!==x.sel).map(x=>{const s=C4.sel[x.id];return {id:x.id,op:s==="fe"?"fac":s,acl:s==="fe"?"Venta de una feria (no estaba cargada)":"",nom:x.quien,clave:x.clave,monto:x.monto,fs:x.fs};});
   if(!dec.length)return;C4.busy=true;c4Pint();
+  const fac=dec.filter(x=>x.op==="fac").map(x=>({k:"mp",id:x.id}));
+  if(fac.length){const q=await run("cierreConfirmar",dec,fac);C4.busy=false;c4FacRes(q,f);return;}
   const q=await run("cierreGuardar",dec);C4.busy=false;
   if(q&&q.status==="ok"){C4.sel={};C4.camb={};C4.res='<div class="c4-ok">✓ Guardado: '+(q.guardadas||dec.length)+' respuesta'+(dec.length===1?"":"s")+'</div>';olvidar(/^(getConcV4|getCierre|getConciliacion)/);t("Guardado ✓");}
   else{C4.res='<div class="wrb">'+esc((q&&q.msg)||"No se pudo guardar")+'</div>';t("No se pudo guardar",true);}
+  c4Pint();}
+// 16/12 00:14 (Lucas: «evitar ese segundo paso y facturar directamente»): factura lo ya respondido como venta, sin ir al Cierre
+async function c4Facturar(){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.dia||C4.busy)return;
+  const L=(r.dia.pend||[]).filter(x=>x.sel==="fac"||x.sel==="fe").map(x=>({k:"mp",id:x.id}));if(!L.length)return;
+  C4.busy="fac";c4Pint();const q=await run("cierreConfirmar",[],L);C4.busy=false;c4FacRes(q,f);}
+function c4FacRes(q,f){
+  if(q&&q.status==="ok"){const err=q.errores||[];C4.sel={};C4.camb={};
+    C4.res='<div class="c4-r '+(err.length?"wr":"ok")+'"><span>'+(err.length?"⚠":"✓")+'</span><div class="tx"><b>'+(q.hechas?q.hechas+" factura"+(q.hechas===1?"":"s")+" hecha"+(q.hechas===1?"":"s"):"No salió ninguna factura")+'.</b>'
+      +(err.length?' '+err.length+' quedó'+(err.length===1?"":"aron")+' sin facturar: '+err.map(e=>esc(e.msg||"")).filter(Boolean).slice(0,2).join(" · ")+'. Las podés terminar en el <a class="lnk" onclick="CDIA=\''+f+'\';salto(\'cdia\')">Cierre del '+esc(f.slice(0,5))+'</a>.':'')
+      +(q.quedan?' Quedaron '+q.quedan+' sin hacer (se cortó por tiempo): tocá «Facturar» de nuevo.':'')+'</div></div>';
+    olvidar(/^(getConcV4|getCierre|getConciliacion|getFacturas|getSinFacturar)/);t(q.hechas?"Facturado ✓":"No salió ninguna factura",!q.hechas);}
+  else{C4.res='<div class="wrb">'+esc((q&&q.msg)||"No se pudo facturar")+'</div>';t("No se pudo facturar",true);}
+  c4Pint();}
+async function c4Caja(i,e){const f=c4Fecha(),r=dat("getConcV4",f),x=r&&(r.ferias||[])[i];if(!x||!x.id||C4.busy)return;
+  const nt=$("c4cn"+i);C4.busy=true;c4Pint();
+  const q=await run("conc4Caja",{id:x.id,estado:e,nota:nt?nt.value.trim():(x.rev&&x.rev.nota)||""});C4.busy=false;
+  if(q&&q.status==="ok"){x.rev=e?{e:e,q:q.quien||"",nota:nt?nt.value.trim():""}:null;t(e?"Listo: queda revisada ✓":"Deshecho");}
+  else t((q&&q.msg)||"No se pudo guardar",true);
   c4Pint();}
 function salto(s){
   if(s==="sf"){abrirSF();}
@@ -1821,7 +1963,8 @@ function home(){
     ["Imp","imp","🧮","¿Cuánto da a pagar?","IVA + Ingresos Brutos · monotributo"],["Iva","iva","%","IVA del mes","Ventas vs compras · fin de mes"],["Rep","rep","⬇","Reportes y descargas","Libros IVA, resumen PDF, facturas ZIP"],
     ["Pat","pat","📈","Patrimonio neto","Plata + stock + nos deben − debemos"],["Ret","ret","👤","Retiros de socios","Lo que sacó cada uno vs. su sueldo"],["Cos","cos","⚖️","Gastos fijos y equilibrio","¿Cubrimos los fijos? (en Costos)"],
     ["Cmes","cmes","🔎","Conciliación MP","Calendario · tocás un día y lo resolvés ahí",AVC&&AVC.n?AVC.n+" preg.":""],
-    ["C4","c4","🆕","Conciliación MP nueva","Cuadre del mes y del día · ferias · lo que entró sin cargar"]];   // 15/12 (Lucas aprobó el mockup v4.3): convive con la de antes hasta que la apruebe andando   // 01/12 (Lucas): Conciliación, Cierre del día y Cierre de mes en una sola pantalla
+    ["C4","c4","🆕","Conciliación MP nueva","Cuadre del mes y del día · ferias · lo que entró sin cargar"],
+    ["Num","num","📊","Números","Canales · productos · puestos de feria"]];   // 15/12 (Lucas aprobó el mockup de Números)   // 15/12 (Lucas aprobó el mockup v4.3): convive con la de antes hasta que la apruebe andando   // 01/12 (Lucas): Conciliación, Cierre del día y Cierre de mes en una sola pantalla
   T.splice(1,0,["CC","cc","📒","Cuentas corrientes",ccTileSub()]);   // 06/11 (cuentas corrientes): tile nuevo, segundo (solo acá, no en el menú)
   $("hTiles").innerHTML=T.map(x=>{const inner=`<span class="i">${x[2]}</span><span class="x"><b>${x[3]}</b><small>${esc(x[4])}</small></span>${x[5]?`<span class="badge">${esc(x[5])}</span>`:""}`;
     if(x[1]==="caja")return `<a class="tl" id="goCaja" href="${esc(urlApp("caja"))}">${inner}</a>`;

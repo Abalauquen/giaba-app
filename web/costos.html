@@ -1532,7 +1532,7 @@ function pbCargar(){ PB.cambios = {}; PB.data = null; pbChips(); $("pbMal").inne
   const canal = PB.canal;
   run("getPublicacionesCos", canal).then(r => { if (canal !== PB.canal) return;
     if (!r || r.status !== "ok"){ $("pbList").innerHTML = '<div class="wrb">' + esc((r && r.msg) || "Sin señal") + '</div>'; return; }
-    PB.data = r; pbPint(); if (PM.abrirAl){ PM.abrirAl = false; pmAbrir(); } }); }
+    PB.data = r; pbPint(); if (PM.abrirAl){ PM.abrirAl = false; pmAbrir(); if (PM.compAl){ PM.compAl = false; PM.verComp = true; pmPint(); setTimeout(() => { const c = $("pmComp"); if (c && !c.hidden) c.scrollIntoView({ block: "start" }); }, 600); } } }); }
 // 10/11 (Lucas): el margen objetivo se elige acá (20 … 45 %) y el «Nos queda» se recalcula al tipear el precio
 function pbObj(){ const r = PB.data; let v = Number(lsGet("pb_obj", 0)); return v || (r && r.objetivo) || 35; }
 // 19/11 (Lucas): el envío gratis. Abajo del límite (x.lim): costo fijo por tramo (x.fijoBajo) y sin envío; desde el límite: envío gratis
@@ -2202,6 +2202,8 @@ function pdPint(){ pintMes(); const r = NUM, L = r.productos.filter(x => x.u > 0
 function arrancar(r){ if (!r) return;
   let cmA = null; try { cmA = JSON.parse(localStorage.getItem("cm_abrir") || "null"); if (cmA === "alertas") localStorage.removeItem("cm_abrir"); } catch (e) {}   // 18/11: desde «Para revisar» del menú
   if (cmA === "alertas" || GIABA_IR === "alertas"){ ir("alertas"); return; }
+  // 15/12 (mockup martes · botón «Mercado Libre» en Ventas): pub = precios de publicaciones de ML · promo = Mis promociones · promoml = Promos de ML para sumarte arriba
+  if (GIABA_IR === "pub" || GIABA_IR === "promo" || GIABA_IR === "promoml"){ PB.canal = "Mercado Libre"; if (GIABA_IR !== "pub") PM.abrirAl = true; if (GIABA_IR === "promoml") PM.compAl = true; ir("pub"); return; }
   const dest = { rev: "rev", fijos: "fijos", cubrimos: "cubrimos", productos: "productos", calc: "calc", cuanto: "cuanto", lpre: "lpre", lpremay: "lpre", cambios: "home" }[GIABA_IR];
   ir(dest || "home"); if (GIABA_IR === "cambios") setTimeout(() => { const b = $("hmCambios"); if (b && !b.hidden) b.scrollIntoView({ behavior: "smooth", block: "start" }); }, 400); }
 /* 21/11 (Lucas: «Costos sigue tardando, al menos la primera vez»): se muestra al toque lo último que se vio (guardado en este celu)

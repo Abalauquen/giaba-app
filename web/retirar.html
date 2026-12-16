@@ -953,7 +953,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     $("ptF").innerHTML = PT_FIL.filter(function(f){ return f[0] !== "cobrar" || PT.plata; }).map(function(f){ return '<button class="chip' + (PTF === f[0] ? ' on' : '') + '" data-ptf="' + f[0] + '">' + f[1] + ' <small>' + (cuenta[f[0]] || 0) + '</small></button>'; }).join("");
     const V = L.filter(function(x){ return PTF === "abiertos" ? x.paso < 4 : PTF === "cobrar" ? x.falta > 500 : String(x.paso) === PTF; });
     const col = { 1: "w", 2: "b", 3: "", 4: "g" }, nsel = Object.keys(PT_SEL).length;
-    let h = nsel ? '<div class="r" style="border-left-color:var(--accent);position:sticky;top:0;z-index:3"><b>' + nsel + (nsel === 1 ? ' pedido elegido' : ' pedidos elegidos') + '</b><div class="acts"><button class="btn y" data-ptvarios="1">✓ Pasar ' + (nsel === 1 ? 'al' : 'los ' + nsel + ' al') + ' próximo paso</button><button class="btn" data-ptlimpiar="1">Ninguno</button></div><small class="hint">Cada uno pasa a su paso que sigue (armado → listo, listo → salió o lo retiró).</small></div>' : '';
+    let h = nsel ? '<div class="r" style="border-left-color:var(--accent);position:sticky;top:0;z-index:3"><b>' + nsel + (nsel === 1 ? ' pedido elegido' : ' pedidos elegidos') + '</b><div class="acts">' + (ptSelSig() ? '<button class="btn y" data-ptvarios="1">✓ Pasar ' + (nsel === 1 ? 'al' : 'los ' + nsel + ' al') + ' próximo paso</button>' : '') + (ptSelVm().length ? '<button class="btn" data-ptimp="1">🖨️ Imprimir ' + ptSelVm().length + '</button>' : '') + '<button class="btn" data-ptlimpiar="1">Ninguno</button></div><small class="hint">Cada uno pasa a su paso que sigue (armado → enviado).</small></div>' : '';
     h += V.length ? '<div class="rl">' + V.map(function(x){
       const pasos = [1,2,3,4].map(function(i){ return '<i style="flex:1;height:6px;border-radius:9px;background:' + (i <= x.paso ? 'var(--good)' : 'var(--line-2)') + '"></i>'; }).join("");
       const k = ptKey(x), sel = !!PT_SEL[k], A = [];
@@ -965,7 +965,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       A.push('<a class="btn" href="' + ptLink((x.k === "vm" ? "app=mayoristas" : "app=ventas") + "&ped=" + encodeURIComponent(x.pid)) + '" target="_top">Ver ›</a>');
       const trk = PT_TRK === k ? '<div class="stack" style="gap:6px"><input id="ptTrk" placeholder="N° de seguimiento (opcional)" style="min-height:48px;border-radius:12px;border:2px solid var(--line-2);background:var(--inp);color:var(--ink);font-size:16px;padding:0 12px"><div class="acts"><button class="btn y" data-ptok="' + esc(k) + '">🚚 Salió</button><button class="btn" data-ptno="1">Cancelar</button></div></div>' : '';
       return '<div class="r' + (x.paso === 4 ? ' ok' : x.paso === 1 ? ' w' : '') + '"' + (sel ? ' style="outline:3px solid var(--accent)"' : '') + '><div class="l1">'
-        + (x.sig ? '<label style="display:flex;gap:10px;align-items:flex-start;min-width:0;cursor:pointer"><input type="checkbox" data-ptsel="' + esc(k) + '"' + (sel ? ' checked' : '') + ' style="width:24px;height:24px;flex:0 0 auto;margin-top:1px;accent-color:var(--accent)"><b>' + esc(x.id) + ' · ' + esc(x.cliente) + '</b></label>' : '<b>' + esc(x.id) + ' · ' + esc(x.cliente) + '</b>')
+        + (x.sig || (PT.plata && x.k === "vm" && PT_IMPRIMIR) ? '<label style="display:flex;gap:10px;align-items:flex-start;min-width:0;cursor:pointer"><input type="checkbox" data-ptsel="' + esc(k) + '"' + (sel ? ' checked' : '') + ' style="width:24px;height:24px;flex:0 0 auto;margin-top:1px;accent-color:var(--accent)"><b>' + esc(x.id) + ' · ' + esc(x.cliente) + '</b></label>' : '<b>' + esc(x.id) + ' · ' + esc(x.cliente) + '</b>')
         + '<span class="tag ' + (col[x.paso] || '') + '">' + esc(x.pasoTxt) + '</span></div>'
         + '<small>' + esc(x.canal) + ' · ' + esc(x.dep) + (x.entrega ? ' · ' + esc(x.entrega) : '') + ' · ' + esc(String(x.fecha || '').slice(0, 5)) + '</small>'
         + (x.items ? '<small>🫙 ' + esc(x.items) + '</small>' : '')
@@ -977,6 +977,84 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (PT_TRK){ const i = $("ptTrk"); if (i) i.focus(); }
   }
   function ptBuscar(k){ return (PT && PT.pedidos || []).filter(function(x){ return ptKey(x) === k; })[0]; }
+  // ===== 02/12 · 🖨️ Imprimir en tanda (mockup claude/mockup-imprimir-masivo.html · solo Mayoristas · Lucas: «no lo implementemos todavía» → PT_IMPRIMIR) =====
+  const PT_IMPRIMIR = true;   // 15/12 (Lucas: «avanzar con todo lo de imprimir en tandas»): prendido para todos los que ven Mayoristas
+  function ptSelVm(){ return PT_IMPRIMIR && PT && PT.plata ? Object.keys(PT_SEL).map(ptBuscar).filter(function(x){ return x && x.k === "vm"; }) : []; }
+  function ptSelSig(){ return Object.keys(PT_SEL).map(ptBuscar).some(function(x){ return x && x.sig; }); }
+  const IMP = { fac: true, rem: true, pre: false, cop: 2, orden: "pedido", ocup: false };
+  function impHoja(){
+    let s = $("impBack");
+    if (!s){
+      s = document.createElement("div"); s.id = "impBack";
+      s.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50";
+      s.innerHTML = '<div id="impSh" style="background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px"></div>';
+      s.addEventListener("click", function(e){ if (e.target === s && !IMP.ocup) s.hidden = true; });
+      s.addEventListener("click", function(e){
+        const b = e.target.closest("[data-imp]"); if (!b || IMP.ocup) return;
+        const k = b.dataset.imp;
+        if (k === "fac" || k === "rem" || k === "pre") IMP[k] = !IMP[k];
+        else if (k === "cop") IMP.cop = +b.dataset.v;
+        else if (k === "orden") IMP.orden = b.dataset.v;
+        else if (k === "no") { s.hidden = true; return; }
+        else if (k === "ok") { impArmar(); return; }
+        impPintar();
+      });
+      document.body.appendChild(s);
+    }
+    return s;
+  }
+  function impPaginas(){
+    const S = ptSelVm(), pg = [];
+    const F = function(x){ return IMP.fac && x.factura ? [["F", "Factura", x]] : []; };
+    const R = function(x){ return IMP.rem ? [0,1,2].slice(0, IMP.cop).map(function(i){ return ["R", "Remito " + ["orig.","dupl.","tripl."][i], x]; }) : []; };
+    const P = function(x){ return IMP.pre ? [["P", "Presup.", x]] : []; };
+    if (IMP.orden === "pedido") S.forEach(function(x){ pg.push.apply(pg, F(x).concat(R(x), P(x))); });
+    else { S.forEach(function(x){ pg.push.apply(pg, F(x)); }); S.forEach(function(x){ pg.push.apply(pg, R(x)); }); S.forEach(function(x){ pg.push.apply(pg, P(x)); }); }
+    return { pg: pg, sinF: IMP.fac ? S.filter(function(x){ return !x.factura; }) : [] };
+  }
+  function impPintar(){
+    const S = ptSelVm(), n = S.length, P = impPaginas();
+    const sw = function(k, tt, sub){ return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line-2)"><span><b style="font-size:16px">' + tt + '</b>' + (sub ? '<br><small class="hint">' + sub + '</small>' : '') + '</span><button type="button" class="btn' + (IMP[k] ? ' y' : '') + '" data-imp="' + k + '" aria-pressed="' + IMP[k] + '" style="min-width:74px">' + (IMP[k] ? '✓ Sí' : 'No') + '</button></div>'; };
+    const seg = function(k, L){ return '<div class="acts" style="flex-wrap:wrap">' + L.map(function(o){ return '<button type="button" class="btn' + (String(IMP[k]) === String(o[0]) ? ' y' : '') + '" data-imp="' + k + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join("") + '</div>'; };
+    let h = '<b style="font-size:19px">🖨️ Imprimir ' + n + ' pedido' + (n === 1 ? '' : 's') + '</b>';
+    h += sw("fac", "🧾 Facturas", "las que ya están hechas · no factura nada nuevo");
+    h += sw("rem", "📦 Remitos", "") + (IMP.rem ? seg("cop", [[1, "Solo original"], [2, "Original + duplicado"], [3, "Las 3 copias"]]) : "");
+    h += sw("pre", "📄 Presupuestos", "con el precio de cada pedido");
+    h += '<div style="border-top:1px solid var(--line-2);padding-top:10px"><b>Orden</b>' + seg("orden", [["pedido", "Por pedido (todo junto)"], ["tipo", "Por tipo (facturas, después remitos)"]]) + '</div>';
+    if (P.sinF.length) h += '<div class="wrb">' + esc(P.sinF.map(function(x){ return x.cliente; }).join(", ")) + ': sin factura, va sin ella.</div>';
+    h += '<small class="hint">Así sale · ' + P.pg.length + ' página' + (P.pg.length === 1 ? '' : 's') + ' (aprox.)</small><div style="display:flex;gap:6px;flex-wrap:wrap">' + P.pg.map(function(x){ return '<span style="width:46px;height:62px;border-radius:6px;border:1px solid ' + (x[0] === "F" ? "var(--good)" : "var(--line-2)") + ';display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;font-weight:800;line-height:1.2">' + esc(x[1]) + '<br>' + esc(String(x[2].id).replace(/^VTA-0*/, "#")) + '</span>'; }).join("") + '</div>';
+    h += '<div class="acts"><button type="button" class="btn" data-imp="no">Cancelar</button><button type="button" class="btn y" data-imp="ok" id="impOk"' + (P.pg.length ? '' : ' disabled') + '>' + (IMP.ocup ? 'Armando el PDF…' : 'Armar el PDF') + '</button></div>';
+    $("impSh").innerHTML = h;
+  }
+  function impAbrir(){ if (!ptSelVm().length) return; impHoja().hidden = false; impPintar(); }
+  let PDFLIB = null;
+  function impLib(){
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (PDFLIB) return PDFLIB;
+    PDFLIB = new Promise(function(ok, no){ const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"; sc.onload = function(){ ok(window.PDFLib); }; sc.onerror = function(){ PDFLIB = null; no(new Error("sin internet")); }; document.head.appendChild(sc); });
+    return PDFLIB;
+  }
+  function impBytes(b64){ const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function impArmar(){
+    const S = ptSelVm(); if (!S.length || IMP.ocup) return;
+    IMP.ocup = true; impPintar();
+    const fin = function(m){ IMP.ocup = false; impPintar(); if (m) t(m); };
+    Promise.all([impLib(), run("imprimirTandaVM", { ids: S.map(function(x){ return x.pid; }), fac: IMP.fac, rem: IMP.rem, pre: IMP.pre, cop: IMP.cop, orden: IMP.orden })]).then(function(R){
+      const L = R[0], r = R[1];
+      if (!r || r.status !== "ok" || !r.partes || !r.partes.length){ fin((r && r.msg) || "No se pudo armar el PDF"); return; }
+      return L.PDFDocument.create().then(function(doc){
+        return r.partes.reduce(function(pr, pa){
+          return pr.then(function(){ return L.PDFDocument.load(impBytes(pa.b64)).then(function(src){ return doc.copyPages(src, src.getPageIndices()); }).then(function(pp){ pp.forEach(function(x){ doc.addPage(x); }); }); });
+        }, Promise.resolve()).then(function(){ return doc.save(); });
+      }).then(function(bytes){
+        const nombre = r.nombre || "pedidos.pdf", file = new File([bytes], nombre, { type: "application/pdf" });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ files: [file], title: nombre }).catch(function(){});
+        else { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); }
+        $("impBack").hidden = true;
+        fin("✓ PDF listo · " + r.partes.length + " documento" + (r.partes.length === 1 ? "" : "s") + (r.errores && r.errores.length ? " · ⚠ " + r.errores.join(" · ") : ""));
+      });
+    }).catch(function(e){ fin("No se pudo armar el PDF (" + String(e && e.message || e).slice(0, 60) + ")"); });
+  }
   function ptMandar(L){
     if (PT_OCUP || !L.length) return; PT_OCUP = true;
     t("Guardando…");
@@ -1175,6 +1253,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if ((b = g("[data-ptf]"))){ PTF = b.dataset.ptf; ptPintar(); return; }
     if ((b = g("[data-ptsel]"))){ const k = b.dataset.ptsel; if (b.checked) PT_SEL[k] = 1; else delete PT_SEL[k]; ptPintar(); return; }
     if ((b = g("[data-ptlimpiar]"))){ PT_SEL = {}; ptPintar(); return; }
+    if ((b = g("[data-ptimp]"))){ impAbrir(); return; }
     if ((b = g("[data-ptvarios]"))){ ptMandar(Object.keys(PT_SEL).map(ptBuscar).filter(function(x){ return x && x.sig; }).map(function(x){ return { k: x.k, id: x.pid, a: x.sig.a }; })); return; }
     if ((b = g("[data-ptsig]"))){ const x = ptBuscar(b.dataset.ptsig); if (!x || !x.sig) return;
       if (x.online && x.sig.a === "Despachada"){ PT_TRK = b.dataset.ptsig; ptPintar(); return; }   // Tienda Nube / Mercado Libre: pide el seguimiento, como en Ventas online

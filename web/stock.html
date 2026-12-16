@@ -659,6 +659,18 @@ details.hist .h{font-size:15px;color:var(--ink-soft);line-height:1.6;padding-bot
 .grp3{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:8px 2px 0;grid-column:1/-1}
 .grp{font-size:15px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
 @media (max-width:380px){.stp{grid-template-columns:50px 70px 50px} .tile b{font-size:17px}}
+.du-cob{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}.du-cob span{font-size:14px;font-weight:800;color:var(--ink-soft)}
+.du-cob button{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.du-cob button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#1a1305)}
+.du-it{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.du-it.rojo{border-color:var(--red)}
+.du-it .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.du-it .h b{font-size:16px;min-width:0}
+.du-it .n3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.du-it .n3 div{background:var(--bg);border-radius:10px;padding:6px 8px;font-size:12px;color:var(--ink-soft);font-weight:700}.du-it .n3 b{display:block;font-size:17px;color:var(--ink)}
+.du-it .ed{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.du-it .ed .stp{display:flex;align-items:center;gap:6px}.du-it .ed .stp button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;font-weight:800}
+.du-it .ed .v{min-width:64px;text-align:center;font-weight:800;font-size:20px}.du-it .ed .v small{display:block;font-size:12px;color:var(--ink-soft);font-weight:700}
+.du-res{font-size:14px;font-weight:700;margin-bottom:6px;line-height:1.4}
 </style>
 <style>
 /* Stock v3 */
@@ -1125,6 +1137,18 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 </div>
 
 <!-- 12 MANDAR A FULL -->
+<!-- 15/12 · Números (mockup aprobado): 📊 Cuánto dura en CABA · cobertura 6/8/12 semanas · Sumar al envío -->
+<div class="scr" id="s-dura" hidden>
+  <div class="top"><button class="back" id="duBack">Atrás</button><span class="who" data-who></span></div>
+  <div class="narrow">
+    <h1>📊 Cuánto dura en CABA</h1>
+    <div class="sub">Lo que se vende por semana es el promedio de las últimas 6 semanas en CABA (ferias, mayoristas y online). Un envío tarda 3 a 4 semanas: lo que dura menos de 4 sale en rojo.</div>
+    <div class="du-cob" id="duCob"></div>
+    <div id="duList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="hint">«Sumar al envío»: lo que hay en Fábrica se suma a la comanda «Pedido para CABA» (para armar el envío) y lo que falta, a la de Fábrica como producto a elaborar.</div>
+    <div class="sticky"><div class="du-res" id="duRes"></div><button class="btn y off" id="duOk">＋ Sumar al envío</button></div>
+  </div>
+</div>
 <div class="scr" id="s-mfull" hidden>
   <div class="top"><button class="back" id="mfuBack">Atrás</button><span class="who" data-who></span></div>
   <div class="narrow">
@@ -1286,7 +1310,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   document.querySelectorAll(".back").forEach(function(b){ b.innerHTML = SV + b.innerHTML; });
   ["homeBack","naBack","naMenu"].forEach(function(i){ el(i).href = GIABA_BASE_URL; });
   const URL_COMANDAS = GIABA_BASE_URL + (GIABA_BASE_URL.indexOf("?")===-1?"?":"&") + "app=comandas";
-  const SC = ["noauth","home","prods","det","contar","acom","mp","mpdet","mpf","ap","cat","catf","full","mfull","mfullok","hist","val","chist","cdet","etq","ing","ingpk","ingok","teo","teou","teop","apt","apl"];
+  const SC = ["noauth","home","dura","prods","det","contar","acom","mp","mpdet","mpf","ap","cat","catf","full","mfull","mfullok","hist","val","chist","cdet","etq","ing","ingpk","ingok","teo","teou","teop","apt","apl"];
   function show(n){ SC.forEach(function(s){ el("s-"+s).hidden = s!==n; }); window.scrollTo(0,0); }
   document.querySelectorAll("[data-home]").forEach(function(b){ b.addEventListener("click", function(){ show("home"); pintarHome(); }); });
   const A = lsGet("giaba_auth", null);
@@ -1366,11 +1390,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     // 03/12 (Lucas): las tres acciones en una fila, todas iguales (ninguna parece «ya elegida»)
     el("hActs").innerHTML = '<button class="hact" id="goContar"><span>🔢</span>Contar stock</button><button class="hact" id="goSalida"><span>🍯</span>Salida sin venta</button>'
       + '<button class="hact" id="goIng"><span>📥</span>Ingreso de insumos</button>'   // 31/10: Fran, Lucas y Adriana
+      + (adm ? '<button class="btn ol" style="grid-column:1/-1" id="goDura">📊 Cuánto dura en CABA · armar envío</button>' : '')
       + (adm && DEP === "CABA" ? '<button class="btn ol" style="grid-column:1/-1" id="goMandar">📦 Mandar a Full</button>' : '');
     el("goIng").addEventListener("click", function(){ abrirIng(); });
     el("goContar").addEventListener("click", function(){ if (!D){ toast("Cargando el stock…"); return; } abrirContar(null); });
     el("goSalida").addEventListener("click", function(){ SSV.abrir({ desde: "Stock", dep: DEP, toast: toast, listo: function(){ cargar(); } }); });
     if (el("goMandar")) el("goMandar").addEventListener("click", function(){ if (!D){ toast("Cargando el stock…"); return; } abrirMandar("home"); });
+    if (el("goDura")) el("goDura").addEventListener("click", function(){ if (!D){ toast("Cargando el stock…"); return; } abrirDura(); });
     if (!D){
       el("hAl").innerHTML = '<div class="empty">Cargando…</div>';
       const T0 = [["🫙","Productos","Cargando…",null,"goProds"]];
@@ -1448,6 +1474,66 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const s0 = ev.target.closest("[data-sts]"); if (s0){ ST.ab = ST.ab === s0.dataset.sts ? null : s0.dataset.sts; pintarST(); return; }
     const c = ev.target.closest("[data-stc]"); if (c){ const p = prodDe(c.dataset.stc); if (p) abrirAComanda(p, "home"); return; }
     const n = ev.target.closest("[data-stn]"); if (n){ const no = stNo(); no[DEP + "|" + n.dataset.stn] = Date.now() + 14 * 864e5; stLsS("st_no", no); ST.ab = null; pintarST(); toast("Listo, no te lo muestro por 2 semanas"); return; }
+  });
+
+  // ===== 15/12 · Números (mockup aprobado por Lucas): 📊 Cuánto dura en CABA =====
+  // Por producto: lo que hay en CABA, lo que sale por semana (6 semanas, de getSeTermina) y cuántas semanas dura; rojo < 4 (lo que tarda un envío).
+  // Cobertura 6/8/12 semanas → sugiere cuánto mandar (en packs de 12). La cantidad se edita de a 12. «Sumar al envío»: lo que hay en Fábrica
+  // va a la comanda «Pedido para CABA» y lo que falta a la de Fábrica para elaborar (con la nota «para CABA»).
+  const DU = { cob: 8, q: {}, ocup: false };
+  function duLista(){
+    if (!ST.d || !ST.d.items) return [];
+    const sem = ST.d.semanas || 6, por = {};
+    ST.d.items.forEach(function(x){ if (x.dep !== "CABA") return; let t = 0; Object.keys(x.u || {}).forEach(function(k){ t += Number(x.u[k]) || 0; }); por[x.sku] = (por[x.sku] || 0) + t / sem; });
+    return D.productos.filter(function(p){ return por[p.sku] > 0.2; }).map(function(p){
+      const ps = por[p.sku], hay = Math.max(0, Number(p.caba) || 0), fab = Math.max(0, Number(p.fab) || 0), w = ps ? hay / ps : 99;
+      const sug = Math.max(0, Math.ceil(Math.max(0, DU.cob * ps - hay) / 12) * 12);
+      return { p: p, ps: ps, hay: hay, fab: fab, w: w, sug: sug };
+    }).sort(function(a, b){ return a.w - b.w; });
+  }
+  function abrirDura(){ DU.q = {}; stTraer(); show("dura"); pintarDura(); if (!ST.d) setTimeout(pintarDura, 1500); }
+  function pintarDura(){
+    el("duCob").innerHTML = '<span>Que me alcance para</span>' + [6, 8, 12].map(function(c){ return '<button type="button" data-cob="' + c + '" class="' + (DU.cob === c ? "on" : "") + '">' + c + ' semanas</button>'; }).join("");
+    const L = duLista();
+    if (!ST.d){ el("duList").innerHTML = '<div class="empty">Cargando lo que se vende…</div>'; el("duOk").classList.add("off"); el("duRes").textContent = ""; return; }
+    const f1 = function(v){ return String(Math.round(v * 10) / 10).replace(".", ","); };
+    el("duList").innerHTML = L.length ? L.map(function(o){
+      const k = o.p.sku, q = DU.q[k] !== undefined ? DU.q[k] : o.sug, rojo = o.w < 4;
+      const pk = q ? Math.floor(q / 12) + " pack" + (Math.floor(q / 12) === 1 ? "" : "s") + (q % 12 ? " + " + (q % 12) : "") : "nada";
+      return '<div class="du-it' + (rojo ? " rojo" : "") + '"><div class="h"><b>' + dot(o.p.sabor) + ' ' + esc(nomP(o.p)) + '</b>' + (o.hay <= 0 ? '<span class="pill r">agotado</span>' : rojo ? '<span class="pill r">' + (o.w < 1 ? "menos de 1 sem." : "~" + Math.round(o.w) + " sem.") + '</span>' : '<span class="pill">~' + Math.min(99, Math.round(o.w)) + ' sem.</span>') + '</div>'
+        + '<div class="n3"><div>En CABA<b>' + nf(o.hay) + '</b></div><div>Sale x semana<b>' + f1(o.ps) + '</b></div><div>En Fábrica<b>' + nf(o.fab) + '</b></div></div>'
+        + '<div class="ed"><span style="font-size:14px;color:var(--ink-soft);font-weight:700">Mandar' + (o.sug ? ' (sugerido ' + nf(o.sug) + ')' : '') + '</span><span class="stp"><button type="button" data-dm="' + esc(k) + '">−</button><span class="v">' + nf(q) + '<small>' + pk + '</small></span><button type="button" data-dp="' + esc(k) + '">+</button></span></div></div>';
+    }).join("") : '<div class="empty">No hay ventas de CABA en las últimas semanas para calcular.</div>';
+    let env = 0, ela = 0, n = 0;
+    L.forEach(function(o){ const q = DU.q[o.p.sku] !== undefined ? DU.q[o.p.sku] : o.sug; if (!q) return; n++; const de = Math.min(q, o.fab); env += de; ela += q - de; });
+    el("duRes").innerHTML = n ? '🚚 Al envío (de Fábrica): <b>' + nf(env) + '</b> · 🍳 A elaborar: <b>' + nf(ela) + '</b> · ' + n + ' producto' + (n === 1 ? "" : "s") : 'Elegí cuánto mandar de cada uno.';
+    el("duOk").classList.toggle("off", !n || DU.ocup);
+    el("duOk").textContent = DU.ocup ? "Sumando…" : "＋ Sumar al envío";
+  }
+  el("duCob").addEventListener("click", function(ev){ const b = ev.target.closest("[data-cob]"); if (!b) return; DU.cob = Number(b.dataset.cob); DU.q = {}; pintarDura(); });
+  el("duList").addEventListener("click", function(ev){
+    const m = ev.target.closest("[data-dm]"), pl = ev.target.closest("[data-dp]"); if (!m && !pl) return;
+    const k = (m || pl).dataset[m ? "dm" : "dp"], o = duLista().filter(function(x){ return x.p.sku === k; })[0]; if (!o) return;
+    const q = DU.q[k] !== undefined ? DU.q[k] : o.sug; DU.q[k] = Math.max(0, q + (m ? -12 : 12)); pintarDura();
+  });
+  el("duBack").addEventListener("click", function(){ show("home"); pintarHome(); });
+  el("duOk").addEventListener("click", function(){
+    if (DU.ocup || el("duOk").classList.contains("off")) return;
+    const L = duLista(), pasos = [];
+    const comDe = function(tipo){ const c = (D.comandas || []).filter(function(x){ return x.tipo === tipo; })[0]; return c ? c.id : null; };
+    const ids = { CABA: comDe("Pedido para CABA"), "Fábrica": comDe("Reposición Fábrica") };
+    L.forEach(function(o){ const q = DU.q[o.p.sku] !== undefined ? DU.q[o.p.sku] : o.sug; if (!q) return; const de = Math.min(q, o.fab);
+      if (de) pasos.push({ destino: "CABA", sku: o.p.sku, nombre: nomP(o.p), cant: de, nota: "Cuánto dura en CABA" });
+      if (q - de) pasos.push({ destino: "Fábrica", sku: o.p.sku, nombre: nomP(o.p), cant: q - de, nota: "a elaborar para CABA (Cuánto dura)" }); });
+    if (!pasos.length) return;
+    DU.ocup = true; pintarDura();
+    let i = 0, mal = 0;
+    const sig = function(){
+      if (i >= pasos.length){ DU.ocup = false; DU.q = {}; toast(mal ? "⚠ " + mal + " no se pudieron sumar" : "✓ Sumado: " + pasos.filter(function(x){ return x.destino === "CABA"; }).length + " al pedido para CABA y " + pasos.filter(function(x){ return x.destino === "Fábrica"; }).length + " a elaborar"); cargar(); show("home"); return; }
+      const x = pasos[i++]; x.comandaId = ids[x.destino] || undefined;
+      run("agregarAComanda", x).then(function(r){ if (r && r.status === "ok"){ if (r.id) ids[x.destino] = r.id; } else mal++; sig(); }).catch(function(){ mal++; sig(); });
+    };
+    sig();
   });
   // 21/11 (Lucas, mockup-apartados-v2 aprobado): UNA tarjeta «⛔ Apartados en <depósito>», como la de «Sin etiquetar»:
   // bloque amarillo «🏷️ Sin etiquetar» (lo de Sin_Etiquetar + apartados «Le falta etiqueta») y rojo «🔴 Para rehacer / con problemas».
@@ -1918,6 +2004,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function nomEn(x, grupo){ let d = String(x.detalle || "").replace(/\s*\(.*\)\s*$/, ""); const re = PREF_TIPO[grupo]; if (re && re.test(d)){ d = d.replace(re, ""); d = d.charAt(0).toUpperCase() + d.slice(1); } return d; }
   // sabor de una etiqueta = nombre sin "Etiqueta" y sin el tamaño (para filtrar Frambuesa y ver todos los tamaños)
   function porTam(a, b){ const n = function(x){ const m = String(x.detalle).match(/(\d+(?:[.,]\d+)?)\s*(g|kg|cc|ml)\b/i); return m ? parseFloat(m[1].replace(",", ".")) * (/kg/i.test(m[2]) ? 1000 : 1) : 0; }; return n(a) - n(b); }
+  // índice de sabor de una materia prima por su nombre («Pulpa de frambuesa», «Arándanos congelados», «Rosa mosqueta»…): 999 si no es de un sabor
+  function sabMP(x){
+    const n = " " + norm(String(x.detalle || "")).replace(/[^a-z0-9 ]/g, " ") + " ";
+    const ALT = { "Arándanos": ["arandano"], "Boysenberry": ["boysen"], "Mosqueta": ["mosqueta"], "Manzana c/canela": ["manzana"], "Frutos del bosque": ["frutos del bosque", "fdb"] };
+    for (let i = 0; i < SAB.length; i++){ const ks = [norm(SAB[i])].concat(ALT[SAB[i]] || []); if (ks.some(function(k){ return n.indexOf(" " + k) !== -1; })) return i; }
+    return 999;
+  }
   function saborEti(x){ return nomEn(x, "Etiquetas").replace(/\s+\d+([.,]\d+)?\s*(g|kg|cc|ml)$/i, "").trim(); }
   function mpBajo(x){ return x.min > 0 && x.actual < x.min; }
   let MG = "Bajos", MV = {}, MMOT = "Corregir diferencias", MSAB = "";
@@ -1940,6 +2033,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       opts(el("mS"), "chip", [""].concat(sabs), MSAB, function(v){ MSAB = v; pintarMP(); }, function(v){ return v ? (COL[v] ? dot(v) + " " : "") + esc(v) : "Todos los sabores"; });
       if (MSAB) lst = lst.filter(function(x){ return saborEti(x) === MSAB; }).sort(porTam);
     }
+    // 15/12 (Lucas): la materia prima en el mismo orden de sabores que los productos (Frambuesa, Frutos del bosque, Mora, Boysenberry…);
+    // lo que no es de un sabor (frascos, tapas, azúcar…) queda como estaba, después
+    if (!(verSab && MSAB)){ const ix = lst.map(function(x, i){ return { x: x, i: i, s: sabMP(x) }; }); ix.sort(function(a, b){ return a.s - b.s || a.i - b.i; }); lst = ix.map(function(o){ return o.x; }); }
     const nom = function(x){ return q || MG === "Bajos" ? String(x.detalle).replace(/\s*\(.*\)\s*$/, "") : nomEn(x, MG); };
     el("mList").innerHTML = lst.map(function(x){
       const v = MV[x.sku] !== undefined ? MV[x.sku] : x.actual, d = Math.round((v - x.actual) * 1000) / 1000;

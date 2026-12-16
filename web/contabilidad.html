@@ -1713,7 +1713,7 @@ function ir(s){if(!OK&&s!=="noauth")s="noauth";CUR=s;if(s!=="cmes")cdBodyA($("cd
 const c4m=n=>fmE(Math.round(Number(n)||0));
 const C4={f:null,ab:{},sel:{},busy:false,res:null};
 function c4Fecha(){if(!C4.f)C4.f=AYER;return C4.f;}
-function c4Ir(f){C4.f=f;C4.ab={};C4.sel={};C4.res=null;c4Pint();const h=$("c4Dia");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});}
+function c4Ir(f){C4.f=f;C4.ab={};C4.sel={};C4.camb={};C4.res=null;c4Pint();const h=$("c4Dia");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});}
 function c4Mover(k){const p=c4Fecha().split("/").map(Number),d=new Date(p[2],p[1]-1,p[0]+k);const f=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
   const hoy=HOY_MES&&AYER?null:null;c4Ir(f);}
 function c4Combo(L,obj){const n=Math.min(L.length,14);for(let m=1;m<(1<<n);m++){let s=0,u=[];for(let i=0;i<n;i++)if(m&(1<<i)){s+=L[i].monto;u.push(L[i]);}if(Math.abs(s-obj)<1)return u;}return null;}
@@ -1732,7 +1732,7 @@ function c4Pint(){const f=c4Fecha(),r=dat("getConcV4",f),b=$("c4Body");if(!b)ret
   const p=f.split("/").map(Number),y=p[2],mo=p[1],ini=(new Date(y,mo-1,1).getDay()+6)%7,nd=new Date(y,mo,0).getDate(),hoyD=r.hoy;
   let g="";for(let i=0;i<ini;i++)g+="<span></span>";
   for(let d=1;d<=nd;d++){const k=String(d).padStart(2,"0")+"/"+String(mo).padStart(2,"0")+"/"+y,c=(M.cal||{})[k],fut=g4fut(k,hoyD),n=c?(c.preg||0)+(c.fac||0)+(c.fer||0):0;
-    g+='<button class="c4-d'+(fut?" fut":c?(n?" wr":" ok"):"")+(k===f?" sel":"")+'" onclick="'+(fut?"":"c4Ir(\''+k+'\')")+'">'+d+'<small>'+(c?(n||"✓"):"")+'</small></button>';}
+    g+='<button class="c4-d'+(fut?" fut":c?(n?" wr":" ok"):"")+(k===f?" sel":"")+'" onclick="'+(fut?"":"c4Ir(\'"+k+"\')")+'">'+d+'<small>'+(c?(n||"✓"):"")+'</small></button>';}
   h+='<div class="card"><div class="c4-dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="c4-g">'+g+'</div></div>';
   // día
   h+='<div class="c4-dia" id="c4Dia"><button onclick="c4Mover(-1)" aria-label="Día anterior">‹</button><h2>'+esc(D.dia||f)+'<small>'+(pend.length?pend.length+" sin cargar":"todo cuadra")+'</small></h2><button onclick="c4Mover(1)" aria-label="Día siguiente">›</button></div>';
@@ -1762,23 +1762,30 @@ function c4Pint(){const f=c4Fecha(),r=dat("getConcV4",f),b=$("c4Body");if(!b)ret
   // MP sin cargar
   h+='<div class="c4-s">💸 Entró a MP Fábrica y nadie lo cargó</div>';
   if(pend.length){const OP=[["fac","🧾","Venta · facturar"],["fe","🎪","Venta de feria"],["no","🚫","No es venta"],["tr","🔁","Entre cuentas"]];
-    h+='<div class="c4-mg">'+pend.map(x=>{const s=C4.sel[x.id]||x.sel;
+    // 15/12 23:43 (Lucas: «guardé y volvió atrás como si no se hubiera facturado»): lo ya respondido queda en una línea plegada (✓ y «Cambiar»)
+    // y arriba se dice cuánto quedó para facturar, con el botón para ir al Cierre del día de esa fecha.
+    const resp=pend.filter(x=>x.sel&&!C4.sel[x.id]&&!(C4.camb||{})[x.id]),abiertos=pend.filter(x=>resp.indexOf(x)===-1),aFac=pend.filter(x=>(C4.sel[x.id]||x.sel)==="fac"||(C4.sel[x.id]||x.sel)==="fe");
+    if(resp.length){const tf=resp.filter(x=>x.sel==="fac"||x.sel==="fe");
+      h+='<div class="c4-r ok"><span>✓</span><div class="tx"><b>'+resp.length+' ya respondido'+(resp.length===1?"":"s")+'.</b>'+(tf.length?' '+tf.length+' venta'+(tf.length===1?"":"s")+' por '+c4m(tf.reduce((a,x)=>a+x.monto,0))+' quedan para facturar en el Cierre del día (botón «Facturar»).':'')+'</div></div>'
+        +(tf.length?'<button class="btn y" onclick="CDIA=\''+f+'\';salto(\'cdia\')">🧾 Ir a facturar al Cierre del '+esc(f.slice(0,5))+' ›</button>':'')
+        +'<div style="display:flex;flex-direction:column;gap:6px">'+resp.map(x=>'<div class="rr"><span>✓ '+c4m(x.monto)+' · '+esc(x.quien)+'<small>'+esc((OP.find(o=>o[0]===x.sel)||["","",x.sel])[2])+'</small></span><button class="btn sm ol" style="width:auto" onclick="(C4.camb=C4.camb||{})[\''+x.id+'\']=1;c4Pint()">Cambiar</button></div>').join("")+'</div>';}
+    if(abiertos.length)h+='<div class="c4-mg">'+abiertos.map(x=>{const s=C4.sel[x.id]||x.sel;
       return '<div class="c4-mp'+(s?" done":"")+'"><div class="hd"><span class="m">'+c4m(x.monto)+'</span><span class="hr">'+(s?"✓ "+(OP.find(o=>o[0]===s)||["","",""])[2]:"🕐 "+esc(x.hora))+'</span></div><div class="de">'+esc(x.quien)+'</div><div class="w">'+esc(x.tipo)+(x.w?' · '+esc(x.w):'')+'</div><div class="c4-o">'
        +OP.map(o=>'<button class="'+(s===o[0]?"on":"")+'" onclick="C4.sel[\''+x.id+'\']=\''+o[0]+'\';c4Pint()">'+o[1]+' '+o[2]+'</button>').join("")+'</div></div>';}).join("")+'</div>';
     const n=pend.filter(x=>C4.sel[x.id]&&C4.sel[x.id]!==x.sel).length;
-    h+='<div class="row2" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="flex:1 1 180px" onclick="pend4Todos(\'fac\')">🧾 Todos son venta</button><button class="btn y" style="flex:1 1 180px" '+(n&&!C4.busy?"":"disabled")+' onclick="c4Guardar()">'+(C4.busy?"Guardando…":"Guardar "+n+" respuesta"+(n===1?"":"s"))+'</button></div>'
+    if(abiertos.length)h+='<div class="row2" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="flex:1 1 180px" onclick="pend4Todos(\'fac\')">🧾 Todos son venta</button><button class="btn y" style="flex:1 1 180px" '+(n&&!C4.busy?"":"disabled")+' onclick="c4Guardar()">'+(C4.busy?"Guardando…":"Guardar "+n+" respuesta"+(n===1?"":"s"))+'</button></div>'
      +'<div class="hint">Guardar anota qué es cada cobro. Lo marcado como venta queda para facturar en el Cierre del día (botón «Facturar»), como siempre.</div>';}
   else h+='<div class="c4-ok">✓ Ninguno este día</div>';
   h+='<div class="c4-s">📝 Cargado en la app y no entró a MP</div>';
   h+=noMP.length?'<div style="display:flex;flex-direction:column;gap:6px">'+noMP.map(x=>'<div class="rr"><span>'+esc(x.hora)+' · '+esc(x.que)+(x.fac?'<small>facturado '+esc(x.fac)+'</small>':'')+'</span><b>'+c4m(x.monto)+'</b></div>').join("")+'</div><div class="hint">Regla 1: si está facturado y no entró, va con nota de crédito (desde el Cierre del día).</div>':'<div class="c4-ok">✓ Ninguno este día</div>';
   b.innerHTML=h;}
 function g4fut(k,hoy){const a=k.split("/"),b=String(hoy||"").split("/");if(b.length<3)return false;return (a[2]+a[1]+a[0])>(b[2]+b[1]+b[0]);}
-function pend4Todos(op){const r=dat("getConcV4",c4Fecha());if(!r||!r.dia)return;(r.dia.pend||[]).forEach(x=>{C4.sel[x.id]=op;});c4Pint();}
+function pend4Todos(op){const r=dat("getConcV4",c4Fecha());if(!r||!r.dia)return;(r.dia.pend||[]).forEach(x=>{if(!x.sel||(C4.camb||{})[x.id])C4.sel[x.id]=op;});c4Pint();}
 async function c4Guardar(){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.dia||C4.busy)return;
   const dec=(r.dia.pend||[]).filter(x=>C4.sel[x.id]&&C4.sel[x.id]!==x.sel).map(x=>{const s=C4.sel[x.id];return {id:x.id,op:s==="fe"?"fac":s,acl:s==="fe"?"Venta de una feria (no estaba cargada)":"",nom:x.quien,clave:x.clave,monto:x.monto,fs:x.fs};});
   if(!dec.length)return;C4.busy=true;c4Pint();
   const q=await run("cierreGuardar",dec);C4.busy=false;
-  if(q&&q.status==="ok"){C4.sel={};C4.res='<div class="c4-ok">✓ Guardado: '+(q.guardadas||dec.length)+' respuesta'+(dec.length===1?"":"s")+'</div>';olvidar(/^(getConcV4|getCierre|getConciliacion)/);t("Guardado ✓");}
+  if(q&&q.status==="ok"){C4.sel={};C4.camb={};C4.res='<div class="c4-ok">✓ Guardado: '+(q.guardadas||dec.length)+' respuesta'+(dec.length===1?"":"s")+'</div>';olvidar(/^(getConcV4|getCierre|getConciliacion)/);t("Guardado ✓");}
   else{C4.res='<div class="wrb">'+esc((q&&q.msg)||"No se pudo guardar")+'</div>';t("No se pudo guardar",true);}
   c4Pint();}
 function salto(s){

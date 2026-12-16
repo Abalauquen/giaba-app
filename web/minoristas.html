@@ -230,6 +230,13 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 .v3-stats2 .st{background:var(--surface);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .v3-stats2 .st.w{grid-column:1 / -1}
 .v3-stats2 span{font-size:14px;color:var(--ink-mid);font-weight:700}.v3-stats2 b{font-size:22px;font-family:'Manrope',sans-serif;overflow-wrap:anywhere}
+.mlsh{display:flex;flex-direction:column;gap:10px}
+.mlb{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--line,rgba(127,127,127,.3));border-radius:16px;padding:14px;text-align:left;width:100%;color:var(--ink);text-decoration:none}
+.mlb.hot{border-color:var(--accent)}
+.mlb .ic{width:44px;height:44px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.mlb .tx{flex:1;min-width:0}.mlb .tx b{display:block;font-size:16px}.mlb .tx small{display:block;color:var(--ink-mid);font-size:13px;font-weight:600}
+.mlb .ar{font-size:20px;color:var(--accent);font-weight:800}
+.mlb .pill{font-size:12px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,179,107,.18);color:#ffb36b;white-space:nowrap}
 .v3-tk2{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);border-left:8px solid var(--accent);flex-shrink:0}
 .v3-tk2.wo{border-left-color:var(--warn)}.v3-tk2.wb{border-left-color:#8cc8ff}.v3-tk2.wg{border-left-color:var(--good)}
 .v3-tk2 .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.v3-tk2 .t b{font-size:17px;font-family:'Manrope',sans-serif}.v3-tk2 .t span{font-size:15px;color:var(--ink-mid)}
@@ -923,6 +930,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="v3-tabs" id="tabsVentas"><div class="on">Minoristas</div><a id="tabMay">Mayoristas</a></div>
   <div class="v3-row2" id="homeBtns"><button class="v3-btn y" id="goNueva" type="button">+ Nueva venta</button><button class="v3-btn ol" id="goImportar" type="button">⇪ Importar TN / ML</button></div>
   <button class="v3-btn" id="goSalida" type="button">🍯 Salida sin venta</button>
+  <button class="v3-btn" id="goMLpro" type="button" hidden>🛒 Mercado Libre · promos y precios</button>
   <div class="v3-stats2" id="resumen"></div>
   <div class="card bz" id="bzBox" hidden></div>
   <div class="v3-lbl" id="phTit" hidden>Para hacer</div>
@@ -1224,6 +1232,28 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   const PEND = ["A preparar","Armado","A coordinar","Para feria"];
   function tagEstado(e){ const c = { "A preparar":"w", "Armado":"y", "A coordinar":"w", "Para feria":"y", "Despachada":"b", "Entregada":"g", "Cancelada":"rd" }[e] || ""; return '<span class="tg '+c+'">'+esc(String(e).toUpperCase())+'</span>'; }
 
+
+  // 15/12 (mockup martes «Promos y publicaciones de ML», Lucas «lo veo bien»): botón propio en Ventas con las 3 cosas de ML, en este orden.
+  // Desde Costos se sigue llegando como siempre.
+  function mlLink(ir){ return GIABA_BASE_URL + (GIABA_BASE_URL.indexOf("?") === -1 ? "?" : "&") + "app=costos&s=" + ir + "&ir=" + ir; }   // en la app web Costos lee la pantalla de «s»
+  el("goMLpro").addEventListener("click", function(){
+    const back = document.createElement("div"); back.className = "sheet-ov";
+    const big = function(ir, ic, t, s, hot){ return '<a class="mlb' + (hot ? " hot" : "") + '" href="' + mlLink(ir) + '" target="_top"><span class="ic">' + ic + '</span><span class="tx"><b>' + t + '</b><small>' + s + '</small></span><span class="ar" data-mlx="' + ir + '">›</span></a>'; };
+    back.innerHTML = '<div class="sheet mlsh"><h2>🛒 Mercado Libre</h2>' + big("promoml", "🔥", "Promos de ML para sumarte", "compartidas, relámpago y de temporada · <span id=\"mlCnt\">viendo cuántas hay…</span>", true)
+      + big("promo", "🏷️", "Mis promociones", "armar una propia · ver las activas y programadas") + big("pub", "💲", "Precios de publicaciones", "Mercado Libre y Tienda Nube")
+      + '<div class="sb no">Cerrar</div></div>';
+    back.querySelector(".no").onclick = function(){ back.remove(); };
+    back.addEventListener("click", function(e){ if (e.target === back) back.remove(); });
+    document.body.appendChild(back);
+    run("getPromoMlCompartidas").then(function(r){
+      const c = back.querySelector("#mlCnt"); if (!c) return;
+      if (!r || r.status !== "ok"){ c.textContent = "no pude ver cuántas hay"; return; }
+      const C = r.campanas || [], hoy = new Date(), hk = String(hoy.getDate()).padStart(2, "0") + "/" + String(hoy.getMonth() + 1).padStart(2, "0");
+      const vencen = C.filter(function(x){ return x.hasta === hk; }).length;
+      c.textContent = C.length ? C.length + " disponible" + (C.length === 1 ? "" : "s") : "ninguna por ahora";
+      if (vencen){ const a = back.querySelector(".mlb.hot .ar"); if (a){ a.className = "pill"; a.textContent = vencen + (vencen === 1 ? " vence hoy" : " vencen hoy"); } }
+    });
+  });
   let D = null, F = "armar";
   function cargar(){
     bzCargar();
@@ -1310,6 +1340,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("goImportar").hidden = !ADM;
     el("homeBtns").style.gridTemplateColumns = ADM ? "" : "1fr";
     el("goNueva").hidden = !ADM;
+    el("goMLpro").hidden = !ADM;
     el("homeBtns").hidden = !ADM;
     // la semana (desde el lunes)
     const hoy = new Date(); hoy.setHours(0,0,0,0);
@@ -1327,7 +1358,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const nPF = ADM ? (D.paraFacturar || 0) : 0, nEf = ADM && D.pf ? D.pf.length : 0;
     const quien = function(L){ return L.slice(0, 3).map(function(p){ return (p.canal === "TN" || p.canal === "ML") ? refP(p) : (CANAL[p.canal] || p.canal) + " " + (p.cliente || ""); }).join(" · ") + (L.length > 3 ? " y " + (L.length - 3) + " más" : ""); };
     let ph = "";
-    if (arm.length) ph += '<div class="v3-tk2"><span class="t"><b>' + arm.length + ' para armar</b><span>' + esc(quien(arm)) + '</span></span><button class="v3-btn sm ol" data-ph="armar" type="button">Ver ›</button></div>';
+    // 15/12: 🏷️ Etiquetas en tanda (ML Flex / Mercado Envíos y TN JM): botón debajo de «para armar»
+    const nEtq = ADM && typeof window.etqHay === "function" ? window.etqHay() : 0;
+    if (arm.length) ph += '<div class="v3-tk2"><span class="t"><b>' + arm.length + ' para armar</b><span>' + esc(quien(arm)) + '</span></span><button class="v3-btn sm ol" data-ph="armar" type="button">Ver ›</button></div>'
+      + (nEtq ? '<button class="v3-btn ol" data-ph="etq" type="button">🏷️ Imprimir etiquetas de envío (' + nEtq + ')</button>' : '');
     if (aCob.length) ph += '<div class="v3-tk2 wo"><span class="t"><b>' + aCob.length + ' a cobrar · ' + fm(aCob.reduce(function(a, p){ return a + totalP(p); }, 0)) + '</b><span>' + esc(aCob.slice(0, 3).map(function(p){ return (p.cliente || "Sin nombre") + " (" + (CANAL[p.canal] || p.canal) + ")"; }).join(" · ")) + '</span></span><button class="v3-btn sm ol" data-ph="cobrar" type="button">Ver ›</button></div>';
     if (nPF) ph += '<div class="v3-tk2 wb"><span class="t"><b>' + nPF + ' para facturar</b><span>' + esc(["TN","WA","PER"].filter(function(c){ return (D.pf || []).some(function(p){ return p.canal === c && p.fx && p.fx.estado !== "efectivo"; }); }).map(function(c){ return CANAL[c]; }).join(", ")) + '</span></span><button class="v3-btn sm ol" data-ph="fact" type="button">Ver ›</button></div>';
     else if (nEf) ph += '<div class="v3-tk2 wg"><span class="t"><b>' + nEf + ' en efectivo sin factura</b><span>Por si querés facturar alguna</span></span><button class="v3-btn sm ol" data-ph="fact" type="button">Ver ›</button></div>';
@@ -1335,6 +1369,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     Array.prototype.forEach.call(el("paraHacer").querySelectorAll("[data-ph]"), function(b){ b.addEventListener("click", function(){
       const k = b.dataset.ph;
       if (k === "fact"){ PF.canal = "Todas"; PF.forzar = {}; pintarPF(); show("fact"); return; }
+      if (k === "etq"){ if (typeof window.etqAbrir === "function") window.etqAbrir(); return; }
       F = k; pintarHome(); el("filtros").scrollIntoView({ block: "start", behavior: "smooth" });
     }); });
     // filtros
@@ -2603,6 +2638,130 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const k = e.target.closest && e.target.closest(".o,.chip,.tile,.btn,.btn2,.li,.v3-btn,.v3-chip,.v3-cat,.v3-cli,.v3-vc,.v3-acts>*,.v3-seg>*,.v3-tams>div");
     if (!k) return; k.classList.add("pressed"); setTimeout(function(){ k.classList.remove("pressed"); }, 160);
   });
+  // 15/12 · 🏷️ Etiquetas en tanda (dentro del mismo bloque: usa D, run y el de esta pantalla)
+
+(function(){
+  const E = { sel: {}, ocup: false, res: "" };
+  const box = function(){ return document.getElementById("etqBox"); }, back = function(){ return document.getElementById("etqBack"); };
+  const es = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  // qué envío es: «JM» (lo llevamos nosotros), «ME» (Mercado Envíos), '' (no lleva etiqueta: Full, Andreani, retiro, local)
+  function tipo(p){
+    const e = String(p.entrega || "");
+    if (/full/i.test(e)) return "";
+    if (p.canal === "ML"){ if (/flex/i.test(e)) return "Flex"; if (/mercado env/i.test(e)) return "Mercado Envíos"; return ""; }
+    if (p.canal === "TN"){ if (/env[ií]o nube|andreani|correo|retir|local/i.test(e)) return ""; if (/llega|flex|jm|moto|envío a domicilio|domicilio/i.test(e)) return "JM"; return ""; }
+    return "";
+  }
+  function lista(){
+    if (typeof D === "undefined" || !D || !D.pedidos) return [];
+    return D.pedidos.filter(function(p){ return ["A preparar","A coordinar","Armado"].indexOf(p.estado) !== -1 && (p.canal === "ML" || p.canal === "TN") && tipo(p); });
+  }
+  function itemsTxt(p){ return (p.items || []).map(function(i){ return (Number(i.cant) > 1 ? i.cant + " " : "") + (i.producto || i.sku || ""); }).join(" · "); }
+  window.etqHay = function(){ return lista().length; };
+  window.etqAbrir = function(){
+    const L = lista(); E.sel = {}; L.forEach(function(p){ E.sel[p.id] = true; }); E.res = "";
+    back().hidden = false; if (!back().dataset.ok){ back().dataset.ok = "1"; back().addEventListener("click", function(e){ if (e.target === back()) back().hidden = true; }); } pintar();
+  };
+  function pintar(){
+    const L = lista(), n = L.filter(function(p){ return E.sel[p.id]; }).length;
+    const fila = function(p){ const on = !!E.sel[p.id], ml = p.canal === "ML";
+      return '<button type="button" class="p' + (on ? " on" : "") + '" data-etq="' + es(p.id) + '" aria-pressed="' + on + '"><span class="ck">' + (on ? "✓" : "") + '</span><span><b>' + es(p.cliente || "Sin nombre") + '</b><small><span class="tag' + (ml ? " ml" : "") + '">' + (ml ? "ML " + es(tipo(p)) : "TN #" + es(p.numero) + " · JM") + '</span>' + es(p.dir || "") + '</small><small>🫙 ' + es(itemsTxt(p)) + '</small></span></button>'; };
+    const ml = L.filter(function(p){ return p.canal === "ML"; }), tn = L.filter(function(p){ return p.canal === "TN"; });
+    let h = '<h2>🏷️ Etiquetas</h2><div class="hint">Marcá los envíos que salen. Sale una hoja A4 apaisada: cada columna es 1 etiqueta de Mercado Libre o 2 de Tienda Nube. Andreani (Envío Nube) no está: esa etiqueta se paga en Tienda Nube.</div>';
+    if (!L.length) h += '<div class="ok">No hay envíos de ML ni de Tienda Nube (JM) para armar.</div>';
+    if (ml.length) h += '<div class="lb">Mercado Libre · Flex y Mercado Envíos</div>' + ml.map(fila).join("");
+    if (tn.length) h += '<div class="lb">Tienda Nube · los llevamos nosotros (JM)</div>' + tn.map(fila).join("");
+    if (E.res) h += '<div class="ok">' + E.res + '</div>';
+    h += '<div class="bt"><button type="button" class="o" id="etqCerrar">Cerrar</button><button type="button" class="y" id="etqGo"' + (!n || E.ocup ? " disabled" : "") + '>' + (E.ocup ? "Armando…" : "🏷️ Imprimir " + n + " etiqueta" + (n === 1 ? "" : "s")) + '</button></div>';
+    box().innerHTML = h;
+    Array.prototype.forEach.call(box().querySelectorAll("[data-etq]"), function(b){ b.onclick = function(){ const id = b.dataset.etq; E.sel[id] = !E.sel[id]; pintar(); }; });
+    document.getElementById("etqCerrar").onclick = function(){ back().hidden = true; };
+    document.getElementById("etqGo").onclick = armar;
+  }
+  let LIB = null;
+  function lib(){
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    if (LIB) return LIB;
+    LIB = new Promise(function(ok, no){ const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"; sc.onload = function(){ ok(window.PDFLib); }; sc.onerror = function(){ LIB = null; no(new Error("sin internet")); }; document.head.appendChild(sc); });
+    return LIB;
+  }
+  function bytes(b64){ const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  // Helvetica de pdf-lib solo escribe Latin-1: se sacan emojis y raros
+  function lat(s){ return String(s == null ? "" : s).replace(/[–—]/g, "-").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[^\x20-\x7E\xA0-\xFF]/g, "").replace(/\s+/g, " ").trim(); }
+  function partir(txt, font, size, ancho){
+    const out = []; let lin = "";
+    lat(txt).split(" ").forEach(function(w){ const pr = lin ? lin + " " + w : w; if (font.widthOfTextAtSize(pr, size) <= ancho) lin = pr; else { if (lin) out.push(lin); lin = w; } });
+    if (lin) out.push(lin); return out;
+  }
+  function armar(){
+    const S = lista().filter(function(p){ return E.sel[p.id]; }); if (!S.length || E.ocup) return;
+    E.ocup = true; E.res = ""; pintar();
+    const ml = S.filter(function(p){ return p.canal === "ML"; }), tn = S.filter(function(p){ return p.canal === "TN"; });
+    const pide = ml.length ? run("etiquetasMlTanda", ml.map(function(p){ return String(p.numero); })) : Promise.resolve({ status: "ok", pdf: "", sin: [] });
+    Promise.all([lib(), pide]).then(function(R){
+      const L = R[0], r = R[1] || {};
+      if (r.status !== "ok" && !tn.length){ E.ocup = false; E.res = "⚠ " + es(r.msg || "No se pudieron traer las etiquetas de ML"); pintar(); return; }
+      return L.PDFDocument.create().then(function(doc){
+        const AW = 841.89, AH = 595.28, CW = AW / 3, M = 10;
+        return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold), r.pdf ? L.PDFDocument.load(bytes(r.pdf)) : Promise.resolve(null)]).then(function(F){
+          const fn = F[0], fb = F[1], src = F[2], cols = [];
+          let p0 = Promise.resolve(), grandes = [];
+          if (src){
+            const pages = src.getPages();
+            // etiqueta de ML de 10×15 cm → una columna; si ML manda hojas grandes (A4), van tal cual en hojas aparte
+            const chicas = pages.filter(function(pg){ return pg.getWidth() <= 420; }), gi = [];
+            pages.forEach(function(pg, i){ if (pg.getWidth() > 420) gi.push(i); });
+            p0 = Promise.all([chicas.length ? doc.embedPages(chicas) : Promise.resolve([]), gi.length ? doc.copyPages(src, gi) : Promise.resolve([])]).then(function(x){ x[0].forEach(function(ep){ cols.push({ t: "ml", ep: ep }); }); grandes = x[1]; });
+          }
+          return p0.then(function(){
+            for (let i = 0; i < tn.length; i += 2) cols.push({ t: "tn", L: tn.slice(i, i + 2) });
+            const tnCaja = function(pg, p, x, y, w, h){
+              pg.drawRectangle({ x: x, y: y, width: w, height: h, borderColor: L.rgb(.55, .55, .55), borderWidth: .8, borderDashArray: [4, 3] });
+              let yy = y + h - 22; const ix = x + 12, iw = w - 24;
+              const lin = function(t, f, s, gap){ partir(t, f, s, iw).forEach(function(l){ if (yy > y + 10){ pg.drawText(l, { x: ix, y: yy, size: s, font: f, color: L.rgb(.1, .1, .1) }); yy -= s + (gap || 3); } }); };
+              lin("Abalauquen · Pedido TN #" + p.numero, fb, 11, 5);
+              pg.drawLine({ start: { x: ix, y: yy + 6 }, end: { x: x + w - 12, y: yy + 6 }, thickness: .6, color: L.rgb(.75, .75, .75) }); yy -= 6;
+              lin(p.cliente || "", fb, 15, 4);
+              lin(p.dir || "", fn, 12, 3);
+              if (p.tel) lin("Tel: " + p.tel, fn, 12, 3);
+              lin(p.entrega || "", fn, 10, 3);
+              yy -= 4; pg.drawLine({ start: { x: ix, y: yy + 8 }, end: { x: x + w - 12, y: yy + 8 }, thickness: .6, color: L.rgb(.75, .75, .75) });
+              lin(itemsTxt(p), fn, 10, 2);
+            };
+            for (let i = 0; i < cols.length; i += 3){
+              const pg = doc.addPage([AW, AH]);
+              cols.slice(i, i + 3).forEach(function(c, k){
+                const x = k * CW + M, w = CW - 2 * M;
+                if (c.t === "ml"){
+                  const s = Math.min(w / c.ep.width, (AH - 2 * M) / c.ep.height), ew = c.ep.width * s, eh = c.ep.height * s;
+                  pg.drawPage(c.ep, { x: x + (w - ew) / 2, y: AH - M - eh, width: ew, height: eh });
+                } else {
+                  const hh = (AH - 3 * M) / 2;
+                  c.L.forEach(function(p, j){ tnCaja(pg, p, x, AH - M - (j + 1) * hh - j * M, w, hh); });
+                }
+              });
+            }
+            grandes.forEach(function(g){ doc.addPage(g); });
+            if (!doc.getPageCount()) return null;
+            return doc.save().then(function(b){ return { b: b, hojas: doc.getPageCount() }; });
+          });
+        });
+      }).then(function(out){
+        E.ocup = false;
+        const sin = (r.sin || []), nML = ml.length - sin.length;
+        if (!out){ E.res = "⚠ No hay etiquetas para imprimir" + (sin.length ? ": " + sin.map(function(s){ return "ML #" + es(String(s.num).slice(-6)) + " " + es(s.motivo); }).join(" · ") : ""); pintar(); return; }
+        const d = new Date(), nombre = "etiquetas-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + ".pdf";
+        const file = new File([out.b], nombre, { type: "application/pdf" });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) navigator.share({ files: [file], title: nombre }).catch(function(){});
+        else { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); }
+        E.res = "✓ Listo: <b>" + es(nombre) + "</b> · " + out.hojas + " hoja" + (out.hojas === 1 ? "" : "s") + " A4 (" + Math.max(0, nML) + " de ML, " + tn.length + " de TN). Recortás por la línea punteada."
+          + (sin.length ? "<br>⚠ Sin etiqueta: " + sin.map(function(s){ return "ML #" + es(String(s.num).slice(-6)) + " (" + es(s.motivo) + ")"; }).join(" · ") : "")
+          + (r.status !== "ok" ? "<br>⚠ " + es(r.msg || "ML no dio las etiquetas") : "");
+        pintar();
+      });
+    }).catch(function(e){ E.ocup = false; E.res = "⚠ No se pudo armar el PDF (" + es(String(e && e.message || e).slice(0, 60)) + ")"; pintar(); });
+  }
+})();
 })();
 </script>
 
@@ -2805,5 +2964,30 @@ window.SSV = (function(){
   }, 300);
 })();
 </script>
+<!-- 15/12 · 🏷️ Etiquetas en tanda (mockup claude/mockup-etiquetas-tanda.html aprobado 02/12; Lucas 15/12 «avanzar con todo lo de imprimir en tandas»).
+     Ventas › Para armar › 🏷️ Etiquetas: se marcan los envíos de ML (Flex / Mercado Envíos) y de TN que llevamos nosotros (JM) y sale UN PDF
+     A4 apaisado con 3 columnas: 1 etiqueta oficial de ML o 2 resúmenes de TN por columna (se mezclan sin huecos). Andreani (Envío Nube) no va. -->
+<style>
+.etq-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;display:flex;align-items:flex-end;justify-content:center}
+.etq-back[hidden]{display:none}
+.etq{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;font-family:'Manrope',system-ui,sans-serif}
+.etq>*{flex-shrink:0}
+.etq h2{margin:0;font-size:21px;font-weight:800}
+.etq .hint{color:var(--ink-mid);font-size:14px;line-height:1.45}
+.etq .lb{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mid);font-weight:800;margin-top:4px}
+.etq .p{background:var(--surface);border:2px solid transparent;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.etq .p.on{border-color:var(--accent)}
+.etq .ck{width:24px;height:24px;border-radius:8px;border:2px solid var(--line-2,rgba(127,127,127,.4));display:grid;place-items:center;font-weight:800;font-size:14px}
+.etq .p.on .ck{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#1e1c18)}
+.etq .p b{display:block;font-size:16px}.etq .p small{color:var(--ink-mid);font-size:13px;display:block;line-height:1.4;overflow-wrap:anywhere}
+.etq .tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--surface-2,rgba(127,127,127,.15));margin-right:4px}
+.etq .tag.ml{background:#ffe600;color:#2d3277}
+.etq .bt{display:grid;grid-template-columns:auto 1fr;gap:8px;position:sticky;bottom:0;background:var(--bg);padding-top:6px}
+.etq .bt button{font:800 16px 'Manrope',sans-serif;border:0;border-radius:14px;padding:14px 16px;cursor:pointer;min-height:50px}
+.etq .bt .y{background:var(--accent);color:var(--accent-ink,#1e1c18)}.etq .bt .y:disabled{opacity:.4}
+.etq .bt .o{background:transparent;border:2px solid var(--line-2,rgba(127,127,127,.4));color:var(--ink)}
+.etq .ok{background:var(--surface);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+</style>
+<div class="etq-back" id="etqBack" hidden><div class="etq" id="etqBox"></div></div>
 </body>
 </html>

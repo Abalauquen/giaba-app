@@ -613,6 +613,7 @@ h1{margin:4px 0 0;font-size:28px;line-height:1.15}
 .it .t span{font-size:15px;font-weight:700;color:var(--ink-mid)}
 .it .q2{font-size:22px;font-weight:800;white-space:nowrap}
 .it .q2 small{font-size:16px;color:var(--ink-soft)}
+.s-dest{color:#8cc8ff!important;font-weight:700!important}
 .s-ok{color:var(--good)!important} .s-y{color:var(--accent)!important} .s-w{color:var(--warn)!important} .s-r{color:var(--red)!important}
 .arm{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
 .armrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -1595,7 +1596,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         const kb = bultoKgB(it);
         tag = ["Bulto", "x"]; titulo = esc(it.que); sub = (it.detalle ? it.detalle + " · " : "") + (kb ? kgTxt(kb) + " kg c/u · " : "") + "no mueve stock";
       }
-      r.innerHTML = mvHtml(i, E.items.length) + '<span class="t"><span class="pill ' + tag[1] + '" style="align-self:flex-start;font-size:13px;padding:3px 8px">' + tag[0] + '</span><b>' + titulo + '</b><span class="' + (warn ? "s-w" : "") + '">' + esc(sub) + '</span></span>'
+      // 15/12 (mockup martes, Lucas «lo veo bien»): al armar un envío entre depósitos, también lo que hay en el depósito que recibe (unidades y packs)
+      let enDest = "";
+      if (it.tipo === "prod" && (E.destino === "CABA" || E.destino === "Fábrica") && E.destino !== E.origen){ const q = Math.max(0, Number(stockEn(it.prod, E.destino)) || 0), pk = packsTxt(it.prod, q); enDest = "en " + E.destino + " hay " + fmt(q) + (pk ? " · " + pk : ""); }
+      r.innerHTML = mvHtml(i, E.items.length) + '<span class="t"><span class="pill ' + tag[1] + '" style="align-self:flex-start;font-size:13px;padding:3px 8px">' + tag[0] + '</span><b>' + titulo + '</b><span class="' + (warn ? "s-w" : "") + '">' + esc(sub) + '</span>' + (enDest ? '<span class="s-dest">' + esc(enDest) + '</span>' : '') + '</span>'
         + '<div class="stp"><button type="button" data-q="-1" aria-label="Uno menos">−</button><input inputmode="' + (it.tipo === "insumo" ? "decimal" : "numeric") + '" aria-label="Cantidad"><button type="button" data-q="1" aria-label="Uno más">+</button></div>'
         + '<button type="button" class="edb" aria-label="Cambiar">✎</button><button type="button" class="del" aria-label="Quitar">✕</button>';
       if (it.tipo === "prod" && E.origen === "CABA"){

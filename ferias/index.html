@@ -643,6 +643,9 @@ h1{font-size:27px}
 #voList .st-row .nm,#llList .st-row .nm{flex:1 1 calc(100% - 44px)}
 #voList .st-row .stp,#llList .st-row .stp{margin-left:auto}
 #llPed{background:none!important;border:none!important;padding:0!important;gap:10px!important}
+/* 15/12 (mockup martes «Lo que llevo» en el celu de Juli): en pantalla angosta o letra grande el nombre va arriba a todo el ancho y abajo ▲▼ al lado + cantidad */
+#llList.ang .st-row .nm{order:-1;flex:1 1 100%}
+#llList.ang .st-row .mvx{flex-direction:row;gap:6px}#llList.ang .st-row .mvx b{width:46px;height:42px}
 .st-row .nm{font-size:17px!important;font-weight:800!important;font-family:'Manrope',sans-serif}
 .st-row .nm small{font-size:14px!important}
 .st-row .nm .dot3{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:0}
@@ -686,6 +689,14 @@ button.st3{cursor:pointer}
 .llf .d{font-weight:800;font-size:13px;width:42px}.llf .n{min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.llf .t{font-weight:800}
 .llf .s{grid-column:2/4;color:var(--ink-soft);font-size:12px}.llf .llb{grid-column:2/4;height:5px}
 .lltag{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}.lltag.f{background:rgba(255,154,82,.18);color:#e8772e}.lltag.ok{background:rgba(58,166,106,.15);color:#3aa66a}
+/* 04/12 · 📝 notas de las ferias (Inicio, solo Lucas) */
+#homeNotas .nfh{display:flex;justify-content:space-between;align-items:center}#homeNotas .nfh b{font-size:17px}
+#homeNotas .nfb{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px}
+#homeNotas .nf{background:var(--bg);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#homeNotas .nf b{font-size:15px}#homeNotas .nf .q{color:var(--ink-soft);font-size:13px;font-weight:700}#homeNotas .nf .tx{font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+#homeNotas .nfa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#homeNotas .nfa button{min-height:44px;border-radius:12px;border:2px solid var(--line-2);color:var(--ink);background:transparent;font:800 14px 'Manrope',sans-serif;cursor:pointer}
+#homeNotas .nfa button.ok{border-color:var(--good);color:var(--good)}
 .st3>span{font-size:15px;color:var(--ink-mid)}.st3 b{font:800 21px 'Manrope',sans-serif;overflow-wrap:anywhere}.st3 .cmp{font-size:15px;font-weight:700}
 .st3 .up{color:var(--good)}.st3 .dn{color:var(--warn)}
 .cli3.o{border-color:var(--warn)}
@@ -2355,6 +2366,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <button type="button" class="tl3" id="homeCan" hidden><i>🧺</i><b>Canastos</b><small>qué falta reponer</small></button>
   <button type="button" class="tl3" id="homeVend" hidden><i>👛</i><b>Vendedoras</b><small>cuánto se les paga</small></button>
   </div>
+  <!-- 04/12 (mockup-notas-ferias.html, aprobado): las notas de los cierres, solo para Lucas -->
+  <div class="card" id="homeNotas" hidden style="gap:10px;margin-bottom:8px"></div>
   <div id="admBox" hidden>
     <div id="admHoyW" style="display:flex;flex-direction:column;gap:10px"><span class="lbl3">Hoy</span><div id="admHoy" style="display:flex;flex-direction:column;gap:10px"></div></div>
     <div class="st3g" id="admStats"></div>
@@ -3700,8 +3713,32 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // cómo van las ferias de hoy (contra el mismo día de la semana ahí, hasta esta hora), la semana, el más vendido,
   // las próximas sin stock preparado (un toque y se prepara) y las que no tienen vendedora.
   const DIA_UN = ["un domingo","un lunes","un martes","un miércoles","un jueves","un viernes","un sábado"];
+  // 04/12 (mockup aprobado): 📝 notas que dejaron al cerrar · solo Lucas · ✓ Resuelto / Desestimar (se va de la lista)
+  function cargarNotas(){
+    const box = el("homeNotas"), a = auth();
+    if (!box) return;
+    if (!a || !a.pin || a.nombre !== "Lucas" || LOCAL || !gs()){ box.hidden = true; return; }
+    google.script.run.withSuccessHandler(function(r){ pintarNotas(r && r.status === "ok" ? r.notas : null); }).withFailureHandler(function(){}).getNotasFerias(a.nombre, a.pin);
+  }
+  function pintarNotas(L){
+    const box = el("homeNotas"); if (!box) return;
+    if (!L || !L.length){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="nfh"><b>📝 Notas de las ferias</b><span class="nfb">' + L.length + '</span></div>' + L.map(function(n){
+      return '<div class="nf" data-id="' + esc(n.id) + '"><div><b>' + esc(n.ub || n.feria) + '</b><div class="q">' + esc(n.dia + " " + String(n.fecha).slice(0, 5) + (n.quien ? " · " + n.quien : "")) + '</div></div>'
+        + '<div class="tx">«' + esc(n.nota) + '»</div><div class="nfa"><button type="button" class="ok" data-e="Resuelta">✓ Resuelto</button><button type="button" data-e="Desestimada">Desestimar</button></div></div>'; }).join("");
+    box.querySelectorAll(".nfa button").forEach(function(b){ b.addEventListener("click", function(){
+      const nf = b.closest(".nf"), id = nf.dataset.id, a = auth(); if (!a) return;
+      nf.style.opacity = ".45"; nf.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+      google.script.run.withSuccessHandler(function(r){
+        if (r && r.status === "ok"){ const resto = L.filter(function(x){ return x.id !== id; }); L.length = 0; resto.forEach(function(x){ L.push(x); }); pintarNotas(L); showToast(b.dataset.e === "Resuelta" ? "✓ Resuelta" : "Desestimada"); }
+        else { nf.style.opacity = ""; nf.querySelectorAll("button").forEach(function(x){ x.disabled = false; }); showToast((r && r.msg) || "No se pudo, probá de nuevo", true); } })
+        .withFailureHandler(function(){ nf.style.opacity = ""; nf.querySelectorAll("button").forEach(function(x){ x.disabled = false; }); showToast("Sin señal, probá de nuevo", true); })
+        .notaFeriaMarcar(a.nombre, a.pin, id, b.dataset.e); }); });
+  }
   function cargarAdm(){
     const box = el("admBox"), a = auth();
+    try { cargarNotas(); } catch(e){}
     if (!esAdmin() || !a || !a.pin){ box.hidden = true; RC_TOK.home = (RC_TOK.home || 0) + 1; rcViejo(box, false); return; }
     box.hidden = true;
     // 09/11: lo último que se vio hoy aparece al toque (por persona); los botones de la tarjeta andan cuando llega lo nuevo
@@ -4979,6 +5016,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         function(){ LL.items = LL.items.filter(function(x){ return x !== it; }); pintaLlevo(); }, !LL.edit));
       list.appendChild(row);
     });
+    // 15/12: si el nombre queda finito (celu angosto o letra grande), pasa arriba a todo el ancho (ver #llList.ang)
+    list.classList.remove("ang");
+    if (Array.prototype.some.call(list.querySelectorAll(".st-row .nm"), function(n){ return n.clientWidth && n.clientWidth < 170; })) list.classList.add("ang");
     const sab = el("llSabores"); sab.innerHTML = "";
     const sabores = sabOrdenados(LL.prods);
     // 28/10 (Lucas 19:40): elegido un sabor, quedan solo ese y "↺ Otro sabor", así se ven bien los tamaños

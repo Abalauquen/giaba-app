@@ -1043,6 +1043,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     <input class="txt" id="mQ" placeholder="🔍 Buscar…" autocomplete="off">
     <div class="chips" id="mG"></div>
     <div class="chips" id="mS" hidden></div>
+    <div class="hint" id="mFria" hidden>🧊 Sumá también la fruta que está <b>afuera del freezer descongelándose</b> para cocinar: sigue siendo stock hasta que se elabora.</div>
     <div id="mList" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="hint">El número es lo que hay ahora: si no coincide, cambialo y guardá. Naranja = cambiado sin guardar. Tocá el nombre para ver la ficha, el mínimo o pedirlo.</div>
     <div class="seg2" id="mMot"></div>
@@ -2025,6 +2026,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const q = norm(el("mQ").value.trim());
     opts(el("mG"), "chip", ["Bajos"].concat(Object.keys(GRUPOS)), MG, function(v){ MG = v; MSAB = ""; pintarMP(); }, function(v){ return v === "Bajos" ? "⚠ Bajos (" + MP.mp.filter(mpBajo).length + ")" : esc(v); });
     let lst = MP.mp.filter(function(x){ return q ? norm(x.detalle + " " + x.sku).indexOf(q) !== -1 : (MG === "Bajos" ? mpBajo(x) : grupoDe(x.cat, x.sku) === MG); });
+    el("mFria").hidden = q ? !lst.some(function(x){ return /^FRU-/.test(x.sku); }) : MG !== "Fruta";
     const verSab = !q && MG === "Etiquetas";
     el("mS").hidden = !verSab;
     if (verSab){

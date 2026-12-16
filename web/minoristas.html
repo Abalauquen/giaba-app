@@ -2633,7 +2633,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   else { show("home"); el("who").textContent = A.nombre;
     // 26/11 (📋 Todos los pedidos › «Ver ›»): ?ped=<id> abre ese pedido
     let PED_IR = ""; try { PED_IR = (new URLSearchParams(location.search).get("ped") || "").replace(/[^\w-]/g, ""); } catch (e) {}
-    cargar().then(function(){ const np = PED_IR && D && D.pedidos ? D.pedidos.filter(function(q){ return q.id === PED_IR; })[0] : null; if (np) abrirDet(np); }); }
+    // 16/12: ?etq=1 (o ?etq=<ids>) desde 📋 Todos los pedidos abre la hoja de 🏷️ Etiquetas (con esos marcados)
+    let ETQ_IR = ""; try { ETQ_IR = (new URLSearchParams(location.search).get("etq") || "").replace(/[^\w,-]/g, ""); } catch (e) {}
+    cargar().then(function(){ const np = PED_IR && D && D.pedidos ? D.pedidos.filter(function(q){ return q.id === PED_IR; })[0] : null; if (np) abrirDet(np);
+      else if (ETQ_IR && typeof window.etqAbrir === "function") window.etqAbrir(ETQ_IR === "1" ? null : ETQ_IR.split(",")); }); }
   document.addEventListener("pointerdown", function(e){
     const k = e.target.closest && e.target.closest(".o,.chip,.tile,.btn,.btn2,.li,.v3-btn,.v3-chip,.v3-cat,.v3-cli,.v3-vc,.v3-acts>*,.v3-seg>*,.v3-tams>div");
     if (!k) return; k.classList.add("pressed"); setTimeout(function(){ k.classList.remove("pressed"); }, 160);
@@ -2659,8 +2662,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   function itemsTxt(p){ return (p.items || []).map(function(i){ return (Number(i.cant) > 1 ? i.cant + " " : "") + (i.producto || i.sku || ""); }).join(" · "); }
   window.etqHay = function(){ return lista().length; };
-  window.etqAbrir = function(){
-    const L = lista(); E.sel = {}; L.forEach(function(p){ E.sel[p.id] = true; }); E.res = ""; E.hechos = [];
+  window.etqAbrir = function(ids){
+    const L = lista(), solo = ids && ids.length && L.some(function(p){ return ids.indexOf(String(p.id)) !== -1; }) ? ids : null;
+    E.sel = {}; L.forEach(function(p){ if (!solo || solo.indexOf(String(p.id)) !== -1) E.sel[p.id] = true; }); E.res = ""; E.hechos = [];
     back().hidden = false; if (!back().dataset.ok){ back().dataset.ok = "1"; back().addEventListener("click", function(e){ if (e.target === back()) back().hidden = true; }); } pintar();
   };
   function pintar(){

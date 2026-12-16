@@ -953,7 +953,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     $("ptF").innerHTML = PT_FIL.filter(function(f){ return f[0] !== "cobrar" || PT.plata; }).map(function(f){ return '<button class="chip' + (PTF === f[0] ? ' on' : '') + '" data-ptf="' + f[0] + '">' + f[1] + ' <small>' + (cuenta[f[0]] || 0) + '</small></button>'; }).join("");
     const V = L.filter(function(x){ return PTF === "abiertos" ? x.paso < 4 : PTF === "cobrar" ? x.falta > 500 : String(x.paso) === PTF; });
     const col = { 1: "w", 2: "b", 3: "", 4: "g" }, nsel = Object.keys(PT_SEL).length;
-    let h = nsel ? '<div class="r" style="border-left-color:var(--accent);position:sticky;top:0;z-index:3"><b>' + nsel + (nsel === 1 ? ' pedido elegido' : ' pedidos elegidos') + '</b><div class="acts">' + (ptSelSig() ? '<button class="btn y" data-ptvarios="1">✓ Pasar ' + (nsel === 1 ? 'al' : 'los ' + nsel + ' al') + ' próximo paso</button>' : '') + (ptSelVm().length ? '<button class="btn" data-ptimp="1">🖨️ Imprimir ' + ptSelVm().length + '</button>' : '') + '<button class="btn" data-ptlimpiar="1">Ninguno</button></div><small class="hint">Cada uno pasa a su paso que sigue (armado → enviado).</small></div>' : '';
+    let h = nsel ? '<div class="r" style="border-left-color:var(--accent);position:sticky;top:0;z-index:3"><b>' + nsel + (nsel === 1 ? ' pedido elegido' : ' pedidos elegidos') + '</b><div class="acts">' + (ptSelSig() ? '<button class="btn y" data-ptvarios="1">✓ Pasar ' + (nsel === 1 ? 'al' : 'los ' + nsel + ' al') + ' próximo paso</button>' : '') + (ptSelVm().length ? '<button class="btn" data-ptimp="1">🖨️ Imprimir ' + ptSelVm().length + '</button>' : '') + (ptSelEtq().length ? '<a class="btn" href="' + ptLink("app=ventas&etq=" + encodeURIComponent(ptSelEtq().map(function(x){ return x.pid; }).join(","))) + '" target="_top">🏷️ Etiquetas ' + ptSelEtq().length + '</a>' : '') + '<button class="btn" data-ptlimpiar="1">Ninguno</button></div><small class="hint">Cada uno pasa a su paso que sigue (armado → enviado).</small></div>' : '';
+    // 16/12 18:38 (Lucas: «imprimir etiquetas que también estén en todos los pedidos», para Luis desde el 6/1): abre la misma hoja de Ventas
+    const nEtqPT = L.filter(ptEsEtq).length;
+    if (!nsel && nEtqPT) h += '<div class="acts one" style="margin-bottom:10px"><a class="btn" href="' + ptLink("app=ventas&etq=1") + '" target="_top">🏷️ Imprimir etiquetas de envío (' + nEtqPT + ')</a></div>';
     h += V.length ? '<div class="rl">' + V.map(function(x){
       const pasos = [1,2,3,4].map(function(i){ return '<i style="flex:1;height:6px;border-radius:9px;background:' + (i <= x.paso ? 'var(--good)' : 'var(--line-2)') + '"></i>'; }).join("");
       const k = ptKey(x), sel = !!PT_SEL[k], A = [];
@@ -980,6 +983,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // ===== 02/12 · 🖨️ Imprimir en tanda (mockup claude/mockup-imprimir-masivo.html · solo Mayoristas · Lucas: «no lo implementemos todavía» → PT_IMPRIMIR) =====
   const PT_IMPRIMIR = true;   // 15/12 (Lucas: «avanzar con todo lo de imprimir en tandas»): prendido para todos los que ven Mayoristas
   function ptSelVm(){ return PT_IMPRIMIR && PT && PT.plata ? Object.keys(PT_SEL).map(ptBuscar).filter(function(x){ return x && x.k === "vm"; }) : []; }
+  // ML / TN que todavía no salieron (Full, retiros y el local no llevan etiqueta: en Ventas se terminan de filtrar)
+  function ptEsEtq(x){ return x && x.k === "vmin" && (x.canal === "Mercado Libre" || x.canal === "Tienda Nube") && x.paso < 4 && !/retir|local|se lo lleva/i.test(String(x.entrega || "")); }
+  function ptSelEtq(){ return Object.keys(PT_SEL).map(ptBuscar).filter(ptEsEtq); }
   function ptSelSig(){ return Object.keys(PT_SEL).map(ptBuscar).some(function(x){ return x && x.sig; }); }
   const IMP = { fac: true, rem: true, pre: false, cop: 2, orden: "pedido", ocup: false };
   function impHoja(){

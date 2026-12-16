@@ -163,6 +163,12 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 .rp-b.y{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .rp-b.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .rp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rp-stats.rp-stats4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rp-us{display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+.rp-card-t + .rp-us{border-top:0;padding-top:0}
+.rp-us-h{display:flex;justify-content:space-between;font-weight:800;font-size:16px}
+.rp-us-r{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--ink-mid)}
+.rp-us-r b{color:var(--ink)}
 .rp-stat{background:var(--surface);border-radius:18px;padding:16px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .rp-stat .t{font-size:15px;color:var(--ink-mid);font-weight:700}
 .rp-stat .v{font-size:30px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
@@ -1362,9 +1368,28 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const e = R.filter(function(x){ return x.t === "E" && !x.rh; }), v = R.filter(function(x){ return x.t === "V" && !x.rob && !x.rh; });
     const o = { e: e, v: v, fruta: 0, azu: 0, cac: 0, kg: 0 };
     e.forEach(function(x){ o.fruta += x.fruta; o.azu += x.azu; o.cac += x.cac; });
+    // 16/12 (mockup-produccion-dia, aprobado): lo que se usó, insumo por insumo (fruta por fruta, azúcar por tipo, otros)
+    o.ins = {}; e.forEach(function(x){ (x.ins || []).forEach(function(i){ const k = String(i[1] || i[0]); const t = /^FRU-/.test(k) ? "f" : /^AZU-/.test(k) ? "a" : "o";
+      (o.ins[k] = o.ins[k] || { n: String(i[0] || k), t: t, q: 0 }).q += Number(i[2]) || 0; }); });
     v.forEach(function(x){ o.kg += x.kg || 0; });
     o.rend = (o.fruta + o.azu) > 0 && o.kg > 0 ? Math.round(o.kg / (o.fruta + o.azu) * 100) : null;
     return o;
+  }
+  function rpCant(q){ return q < 1 ? nf(Math.round(q * 1000)) + " g" : nf(Math.round(q * 10) / 10) + " kg"; }
+  // tarjeta «Lo que se usó»: fruta (barra de colores + fruta por fruta), azúcar por tipo y otros insumos
+  function rpUsado(S){
+    const L = Object.keys(S.ins || {}).map(function(k){ return S.ins[k]; }), F = L.filter(function(x){ return x.t === "f"; }).sort(function(a, b){ return b.q - a.q; }),
+      A = L.filter(function(x){ return x.t === "a"; }).sort(function(a, b){ return b.q - a.q; }), O = L.filter(function(x){ return x.t === "o"; }).sort(function(a, b){ return b.q - a.q; });
+    if (!L.length) return "";
+    const tf = F.reduce(function(a, x){ return a + x.q; }, 0), ta = A.reduce(function(a, x){ return a + x.q; }, 0);
+    const fila = function(x, dot){ return '<div class="rp-us-r"><span>' + (dot ? '<span class="rp-dot" style="background:' + rpCol(x.n) + ';margin-right:8px"></span>' : '') + esc(x.n) + '</span><b>' + rpCant(x.q) + '</b></div>'; };
+    let h = '<div class="rp-card"><div class="rp-card-t">Lo que se usó' + (S.cac ? ' · ' + nf(S.cac) + ' cacerola' + (S.cac === 1 ? '' : 's') : '') + '</div>';
+    if (F.length) h += '<div class="rp-us"><div class="rp-us-h"><span>🍓 Fruta</span><span>' + rpCant(tf) + '</span></div>'
+      + (F.length > 1 ? '<div class="rp-bar" style="height:18px">' + F.map(function(x){ return '<i style="width:' + (x.q / tf * 100) + '%;background:' + rpCol(x.n) + '"></i>'; }).join("") + '</div>' : '')
+      + F.map(function(x){ return fila(x, true); }).join("") + '</div>';
+    if (A.length) h += '<div class="rp-us"><div class="rp-us-h"><span>🧂 Azúcar</span><span>' + rpCant(ta) + '</span></div>' + A.map(function(x){ return fila(x, false); }).join("") + '</div>';
+    if (O.length) h += '<div class="rp-us"><div class="rp-us-h"><span>🧪 Otros insumos</span></div>' + O.map(function(x){ return fila(x, false); }).join("") + '</div>';
+    return h + '</div>';
   }
   function rpStat(t, v, u, c, cls){ return '<div class="rp-stat"><span class="t">' + t + '</span><span class="v">' + v + (u ? '<span class="u"> ' + u + '</span>' : '') + '</span>' + (c ? '<span class="c ' + (cls || "") + '">' + c + '</span>' : '') + '</div>'; }
   function rpManga(vs){ return vs.some(function(x){ return nTam(x.tam) >= 2000 && nTam(x.tam) < 99999; }); }
@@ -1490,12 +1515,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     DIA = f; const S = rpSuma(xs), d = pf(f);
     el("pdBackTxt").textContent = RP_DESDE_SAB ? RP_SAB : "Todos los días";
     el("pdTit").textContent = RP_NOMD[d.getDay()] + " " + f.slice(0, 5);
-    el("pdStats").innerHTML = rpStat("Fruta", S.fruta ? nf(S.fruta) : "—", S.fruta ? "kg" : "") + rpStat("Envasado", S.kg ? nf(S.kg) : "—", S.kg ? "kg" : "") + rpStat("Rendimiento", S.rend === null ? "—" : S.rend + " %", "");
+    el("pdStats").innerHTML = rpStat("Fruta", S.fruta ? nf(S.fruta) : "—", S.fruta ? "kg" : "") + rpStat("Azúcar", S.azu ? nf(Math.round(S.azu * 10) / 10) : "—", S.azu ? "kg" : "") + rpStat("Envasado", S.kg ? nf(S.kg) : "—", S.kg ? "kg" : "") + rpStat("Rendimiento", S.rend === null ? "—" : S.rend + " %", "");
+    el("pdStats").classList.add("rp-stats4");
     const sabs = []; xs.forEach(function(x){ if (!(x.t === "V" && x.rob) && sabs.map(kSab).indexOf(kSab(x.sabor)) === -1) sabs.push(x.sabor); }); sabs.sort(gSabCmp);
     const rob = xs.filter(function(x){ return x.t === "V" && x.rob; });
     // 30/10 (e93): día cerrado → lo corrigen Lucas o Adriana (Fran no ve «✎ Corregir»)
     el("pdSabs").innerHTML = (D && !D.admin && D.cerrados && D.cerrados[f] ? '<span class="rp-nota" style="font-size:15px">🔒 Día cerrado: si hay que corregir algo, lo hacen Lucas o Adriana.</span>' : '')
-      + sabs.map(function(s){ return rpTarjeta(f, s, false); }).join("")
+      + rpUsado(S) + sabs.map(function(s){ return rpTarjeta(f, s, false); }).join("")
       + (rob.length ? '<div class="rp-card"><div class="rp-card-t"><span class="rp-dot" style="background:#c9a3ff"></span>Roberto (a fasón)</div>' + rpPres(rob) + '<span class="rp-nota">No cuenta en el rendimiento.</span></div>' : '');
     rpActivarCorregir(el("pdSabs"));
     rpShow("pd");
@@ -1504,10 +1530,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     RP_SAB = s; DIA = "";
     const xs = (D.registros || []).filter(function(x){ return kSab(x.sabor) === kSab(s) && !(x.t === "V" && x.rob); }), S = rpSuma(xs);
     el("psTit").innerHTML = '<span class="rp-dot" style="width:16px;height:16px;margin-right:10px;background:' + rpCol(s) + '"></span>' + esc(s);
-    el("psStats").innerHTML = rpStat("Fruta", S.fruta ? nf(S.fruta) : "—", S.fruta ? "kg" : "") + rpStat("Envasado", S.kg ? nf(S.kg) : "—", S.kg ? "kg" : "") + rpStat("Rendimiento", S.rend === null ? "—" : S.rend + " %", "");
+    el("psStats").innerHTML = rpStat("Fruta", S.fruta ? nf(S.fruta) : "—", S.fruta ? "kg" : "") + rpStat("Azúcar", S.azu ? nf(Math.round(S.azu * 10) / 10) : "—", S.azu ? "kg" : "") + rpStat("Envasado", S.kg ? nf(S.kg) : "—", S.kg ? "kg" : "") + rpStat("Rendimiento", S.rend === null ? "—" : S.rend + " %", "");
+    el("psStats").classList.add("rp-stats4");
     el("psPres").innerHTML = rpPres(S.v) || '<span class="rp-nota">Todavía sin envasar en este período.</span>';
     const dias = xs.map(function(x){ return x.f; }).filter(function(v, i, z){ return z.indexOf(v) === i; }).sort(function(a, b){ return pf(b) - pf(a); });
-    el("psDias").innerHTML = dias.map(function(f){ return rpTarjeta(f, s, true); }).join("");
+    el("psDias").innerHTML = rpUsado(S) + dias.map(function(f){ return rpTarjeta(f, s, true); }).join("");
     rpActivarCorregir(el("psDias"));
     rpShow("ps");
   }

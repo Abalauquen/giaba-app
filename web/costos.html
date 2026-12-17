@@ -981,6 +981,15 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   </div>
 </div>
 
+<!-- 17/12 · LISTA PARA UN INTERESADO (Mayoristas › 🤝 Interesados · mockup aprobado 16/12) -->
+<div class="screen" id="s-lpint" hidden>
+  <div class="top"><button class="back" id="liBack" onclick="liVolver()">Interesados</button><span class="step">Mandar la lista</span><span class="who" data-yo></span></div>
+  <div class="narrow" style="display:flex;flex-direction:column;gap:14px">
+    <h1 id="liTit">Lista</h1>
+    <div id="liBody"><div class="load"><div class="spin"></div><span>Armando la lista…</span></div></div>
+  </div>
+</div>
+
 <!-- MÁRGENES -->
 <div class="screen" id="s-marg" hidden>
   <div class="top"><button class="back" onclick="ir('home')">Costos</button><span class="step">Márgenes</span><span class="who" data-yo></span></div>
@@ -1157,7 +1166,7 @@ document.addEventListener("blur", e => { const i = e.target; if (!i || i.tagName
 document.addEventListener("pointerdown", e => { const k = e.target.closest && e.target.closest(".btn,.chip,.fr,.tl,.hm,.lnk,.eye,.xb,.swrow,.pr.tap,.seg2 button,.seg3 button,.seg4 button,.mesnav button"); if (!k) return; k.classList.add("pressed"); setTimeout(() => k.classList.remove("pressed"), 160); }, { passive: true });
 
 /* ================= pantallas y servidor ================= */
-const SC = ["load","noauth","home","cuanto","capas","calc","pub","promo","lpre","lmandar","marg","lista","canal","bolsas","insumos","fijos","cubrimos","productos","rev","alertas"];
+const SC = ["load","noauth","home","cuanto","capas","calc","pub","promo","lpre","lmandar","lpint","marg","lista","canal","bolsas","insumos","fijos","cubrimos","productos","rev","alertas"];
 let ACTUAL = "load";
 function show(n){ SC.forEach(s => $("s-" + s).hidden = s !== n); ACTUAL = n; window.scrollTo(0, 0); try { cosPestanas(n); } catch (e) {} }
 const AUTH = lsGet("giaba_auth", null);
@@ -1823,7 +1832,7 @@ function lpCargar(){ LP.cambios = {}; LP.data = null;
   $("lpTams").innerHTML = '<div class="load"><div class="spin"></div><span>Armando la lista…</span></div>';
   run("getListaPreciosCos", LP.lista).then(r => {
     if (!r || r.status !== "ok"){ $("lpTams").innerHTML = '<div class="wrb">' + esc((r && r.msg) || "Sin señal") + '</div>'; return; }
-    LP.data = r; LP.lista = r.lista; lpPint(); }); }
+    LP.data = r; LP.lista = r.lista; lpPint(); if (LI.on) liPint(); }); }
 function lpTamOculto(T){ const c = LP.cambios[T.k + "|*"]; return c && c.oculto !== undefined ? c.oculto : !!T.oculto; }
 function lpVal(T, f){ const c = LP.cambios[lpKey(T.k, f)] || {}; return { precio: c.precio !== undefined ? c.precio : f.precio, oculto: c.oculto !== undefined ? c.oculto : f.oculto }; }
 function lpPint(){ const D2 = LP.data; if (!D2) return;
@@ -1845,7 +1854,8 @@ function lpMarca(ti, fi, campo, val){ const T = LP.data.tams[ti], f = T.filas[fi
 // 27/10 (fix50c): si vino desde Mayoristas, "volver" vuelve a Mayoristas (no al inicio de Costos)
 function lpVolver(){ if (GIABA_IR !== "lpremay"){ ir("home"); return; } const u = link("mayoristas"); try { window.top.location.href = u; } catch (e) { location.href = u; } }
 // cómo queda la lista con los cambios de pantalla aplicados
-function lpFinal(){ return LP.data.tams.map(T => { const filas = T.filas.map(f => { const v = lpVal(T, f); return { sabores: f.sabores, precio: v.precio, oculto: v.oculto }; }).filter(f => !f.oculto).sort((a, b) => b.precio - a.precio); return Object.assign({}, T, { filas }); }).filter(T => T.filas.length && !lpTamOculto(T)); }
+function lpFinal(){ const r = lpFinal0(); return LI.on ? liFiltrar(r) : r; }
+function lpFinal0(){ return LP.data.tams.map(T => { const filas = T.filas.map(f => { const v = lpVal(T, f); return { sabores: f.sabores, precio: v.precio, oculto: v.oculto }; }).filter(f => !f.oculto).sort((a, b) => b.precio - a.precio); return Object.assign({}, T, { filas }); }).filter(T => T.filas.length && !lpTamOculto(T)); }
 function lpGuardar(){ if (LP.solo) return Promise.resolve();
   const cambios = [];
   LP.data.tams.forEach(T => { T.filas.forEach(f => { const c = LP.cambios[lpKey(T.k, f)]; if (!c) return; const v = lpVal(T, f); cambios.push({ tam: T.k, key: f.key, precio: v.precio !== f.calc ? v.precio : 0, oculto: v.oculto }); });
@@ -1963,6 +1973,77 @@ function lmMail(b){ if (b.dataset.busy) return; const ids = LM.clientes.filter((
   run("mandarListaMail", LM.lista, LM.b64, LM.nombre, ids).then(r => { delete b.dataset.busy;
     if (r && r.status === "ok"){ LM.mandado = r.enviados; LM.errores = r.errores || []; t("Mails mandados: " + r.enviados + (LM.errores.length ? " · " + LM.errores.length + " con error" : "")); if (!r.enviados) LM.mandado = 0; lmPint(); }
     else { lmPint(); t((r && r.msg) || "Sin señal", true); } }); }
+
+
+/* ================= 17/12 · LISTA PARA UN INTERESADO =================
+   Mayoristas › 🤝 Interesados › «Armar y mandar la lista». Es la misma Lista de precios (mismos precios, mismo PDF), con:
+   qué lista (Comercio / Distribuidor / Fabricante, desde Fábrica o CABA), tamaños preseleccionados según lo que es, sabores tildables,
+   «siempre lo sacás» (lo recuerda GIABA: g3.config INT_SACAR) y cómo mandarla (mail con el PDF desde info@ y/o WhatsApp con el link). */
+const LI = { on: false, it: null, tipo: "Comercio", zona: "CABA", tamOff: {}, sabOff: {}, sacar: [], preg: null, como: "Los dos", hecho: null, sabStock: {} };
+const LI_TAM_TIPO = { Comercio: ["40 g (mini)", "210 g (dietético)", "300 g", "454 g"], Fabricante: ["830 g", "3,7 kg", "Manga 4 kg"], Distribuidor: null };
+const LI_SUR = /chubut|r[ií]o negro|neuqu[eé]n|santa cruz|tierra del fuego|bariloche|bols[oó]n|esquel|trelew|madryn|comodoro|puelo|epuy[eé]n|hoyo/i;
+function liSab(x){ return String(x || "").replace(/\*+$/, "").trim(); }
+function liVolver(){ const u = link("mayoristas") + (LI.it ? (link("mayoristas").indexOf("?") === -1 ? "?" : "&") + "int=" + encodeURIComponent(LI.it.id) : ""); try { window.top.location.href = u; } catch (e) { location.href = u; } }
+function liLista(){ return (LI.tipo === "Distribuidor" ? "Distribuidor " : "Comercio ") + (LI.zona === "Sur" ? "Sur" : "CABA"); }
+function liAbrir(){ let it = null; try { it = JSON.parse(localStorage.getItem("int_lista") || "null"); } catch (e) {}
+  show("lpint"); if (!it){ $("liBody").innerHTML = '<div class="wrb">No encontré a quién mandarle la lista. Volvé a Interesados y tocá «Armar y mandar la lista».</div>'; return; }
+  LI.on = true; LI.it = it; LI.tipo = it.tipo || "Comercio"; LI.zona = LI_SUR.test([it.localidad, it.arca && it.arca.provincia].join(" ")) ? "Sur" : "CABA";
+  LI.como = it.mail && it.whatsapp ? "Los dos" : it.mail ? "Mail" : "WhatsApp"; LI.hecho = null; LI.preg = null;
+  $("liTit").textContent = "Lista para " + it.lugar;
+  run("getInteresados").then(r => { LI.sacar = r && r.status === "ok" ? (r.sacar || []) : []; liPreset(); if (LP.data) liPint(); });
+  LP.lista = liLista(); lpCargar(); }
+function liPreset(){ const on = LI_TAM_TIPO[LI.tipo]; LI.tamOff = {}; LI.sabOff = {};
+  if (on) ["40 g (mini)", "210 g (dietético)", "300 g", "454 g", "830 g", "3,7 kg", "Manga 4 kg"].forEach(k => { if (on.indexOf(k) === -1) LI.tamOff[k] = 1; });
+  LI.sacar.forEach(x => { const p = String(x).split("|"); if (p[0] === "*") LI.tamOff[p[1]] = 1; else LI.sabOff[p[0]] = 1; }); }
+function liFiltrar(tams){ return tams.filter(T => !LI.tamOff[T.k]).map(T => Object.assign({}, T, { filas: T.filas.map(f => Object.assign({}, f, { sabores: f.sabores.filter(s => !LI.sabOff[liSab(s)]) })).filter(f => f.sabores.length) })).filter(T => T.filas.length); }
+function liSabores(){ const L = []; (LP.data ? LP.data.tams : []).filter(T => !LI.tamOff[T.k]).forEach(T => T.filas.forEach(f => f.sabores.forEach(s => { s = liSab(s); if (L.indexOf(s) === -1) L.push(s); }))); return L; }
+function liSacarTx(x){ const p = String(x).split("|"); return p[0] === "*" ? "Todos los sabores · " + p[1] : p[0] + " · todos los tamaños"; }
+function liPint(){ if (!LP.data) return; const it = LI.it;
+  if (LI.hecho){ liHecho(); return; }
+  const tams = LP.data.tams, sabs = liSabores(), nT = tams.filter(T => !LI.tamOff[T.k]).length, nS = sabs.filter(s => !LI.sabOff[s]).length;
+  const btn = (on, tx, oc) => `<button class="chip${on ? " on" : ""}" style="${on ? "" : "opacity:.55;text-decoration:line-through"}" onclick="${oc}">${on ? "✓ " : ""}${esc(tx)}</button>`;
+  const preg = LI.preg ? `<div class="wrb"><b>¿Sacar «${esc(LI.preg.tx)}» siempre o solo esta vez?</b><div class="row2" style="margin-top:10px"><button class="btn y" onclick="liSacarSiempre()">Siempre</button><button class="btn gol" onclick="LI.preg=null;liPint()">Solo esta vez</button></div></div>` : "";
+  $("liBody").innerHTML = `<div class="card"><div class="card-t"><span>${esc(it.lugar)}</span><small>${esc(it.tipo)} · ${esc(it.localidad || "")}</small></div><span class="hint">${esc(it.nombre || "")}${it.mail ? " · ✉️ " + esc(it.mail) : ""}${it.whatsapp ? " · 💬 " + esc(it.whatsapp) : ""}</span></div>
+    <div class="card"><span class="lbl">¿Qué lista?</span><div class="seg3">${["Comercio","Distribuidor","Fabricante"].map(x => `<button class="${LI.tipo === x ? "on" : ""}" onclick="liTipo('${x}')">${x}</button>`).join("")}</div>
+      <span class="lbl" style="margin-top:6px">¿Desde dónde?</span><div class="seg2">${[["CABA","Desde CABA"],["Sur","Desde Fábrica"]].map(x => `<button class="${LI.zona === x[0] ? "on" : ""}" onclick="liZona('${x[0]}')">${x[1]}</button>`).join("")}</div>
+      <span class="hint">Precios ${LI.tipo === "Distribuidor" ? "de distribuidor" : "de comercio"} · ${LI.zona === "Sur" ? "desde Fábrica (está en la Patagonia)" : "desde CABA"}</span></div>
+    ${preg}
+    <div class="card"><div class="card-t"><span>Tamaños</span><small>${nT} de ${tams.length}</small></div><div style="display:flex;flex-wrap:wrap;gap:8px">${tams.map((T, i) => btn(!LI.tamOff[T.k], T.tit + (T.tag ? " " + T.tag.toLowerCase() : ""), `liTam(${i})`)).join("")}</div></div>
+    <div class="card"><div class="card-t"><span>Sabores</span><small>${nS} de ${sabs.length}</small></div><div style="display:flex;flex-wrap:wrap;gap:8px">${sabs.map((s, i) => btn(!LI.sabOff[s], s, `liSabT(${i})`)).join("")}</div>
+      <span class="hint">Los que no tienen stock se mandan igual: se elaboran a pedido.</span></div>
+    <div class="card"><span class="lbl">Siempre lo sacás <small>· GIABA lo recuerda</small></span>${LI.sacar.length ? LI.sacar.map((x, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px"><span>🚫 ${esc(liSacarTx(x))}</span><button class="btn gol" style="width:auto;min-height:44px;padding:0 14px" onclick="liMostrar(${i})">Volver a mostrar</button></div>`).join("") : `<span class="hint">Nada todavía. Lo que destildes te lo pregunto: «¿sacarlo siempre o solo esta vez?»</span>`}</div>
+    <div class="card"><span class="lbl">¿Cómo la mando?</span><div class="seg3">${["Mail","WhatsApp","Los dos"].map(x => { const no = (x !== "WhatsApp" && !it.mail) || (x !== "Mail" && !it.whatsapp); return `<button class="${LI.como === x ? "on" : ""}" ${no ? 'disabled style="opacity:.4"' : ""} onclick="LI.como='${x}';liPint()">${x}</button>`; }).join("")}</div>
+      <span class="hint">${LI.como !== "WhatsApp" ? "El mail sale desde info@abalauquen.com.ar con el PDF adjunto. " : ""}${LI.como !== "Mail" ? "Por WhatsApp va el link a la lista." : ""}</span></div>
+    <button class="btn gol" id="liVer" onclick="liVer(this)">👁 Ver el PDF</button>
+    <button class="btn ${nT && nS ? "y" : "off"}" id="liOk" onclick="liMandar(this)">${LI.como === "Mail" ? "Mandar la lista por mail" : LI.como === "WhatsApp" ? "Armar la lista para WhatsApp" : "Mandar la lista"}</button>`; }
+function liTipo(x){ if (LI.tipo === x) return; LI.tipo = x; liPreset(); const l = liLista(); if (l !== LP.lista){ LP.lista = l; LP.data = null; $("liBody").innerHTML = '<div class="load"><div class="spin"></div><span>Armando la lista…</span></div>'; lpCargar(); } else liPint(); }
+function liZona(z){ if (LI.zona === z) return; LI.zona = z; LP.lista = liLista(); LP.data = null; $("liBody").innerHTML = '<div class="load"><div class="spin"></div><span>Armando la lista…</span></div>'; lpCargar(); }
+function liTam(i){ const T = LP.data.tams[i]; if (LI.tamOff[T.k]){ delete LI.tamOff[T.k]; LI.preg = null; } else { LI.tamOff[T.k] = 1; LI.preg = { k: "*|" + T.k, tx: "todos los sabores · " + T.tit }; } liPint(); }
+function liSabT(i){ const s = liSabores()[i]; if (LI.sabOff[s]){ delete LI.sabOff[s]; LI.preg = null; } else { LI.sabOff[s] = 1; LI.preg = { k: s + "|*", tx: s + " · todos los tamaños" }; } liPint(); }
+function liSacarGuardar(){ return run("interesadoGuardar", { accion: "sacar", sacar: LI.sacar }).then(r => { if (!r || r.status !== "ok") t("No se pudo guardar lo que siempre sacás", true); }); }
+function liSacarSiempre(){ if (!LI.preg) return; if (LI.sacar.indexOf(LI.preg.k) === -1) LI.sacar.push(LI.preg.k); LI.preg = null; liSacarGuardar(); t("Listo: la próxima viene sacado"); liPint(); }
+function liMostrar(i){ const x = LI.sacar[i], p = String(x).split("|"); LI.sacar.splice(i, 1); if (p[0] === "*") delete LI.tamOff[p[1]]; else delete LI.sabOff[p[0]]; liSacarGuardar(); liPint(); }
+function liVer(b){ if (b.dataset.busy) return; const tx = b.textContent; b.dataset.busy = "1"; b.textContent = "Armando el PDF…";
+  lpPdf().then(f => { delete b.dataset.busy; b.textContent = tx; lpBajar(f); }).catch(e => { delete b.dataset.busy; b.textContent = tx; t("No se pudo armar el PDF: " + (e && e.message || "sin señal"), true); }); }
+function liMandar(b){ if (b.dataset.busy || b.classList.contains("off")) { if (b.classList.contains("off")) t("Tildá al menos un tamaño y un sabor"); return; }
+  const it = LI.it, porMail = LI.como !== "WhatsApp", wa = LI.como !== "Mail", tx = b.textContent; b.dataset.busy = "1"; b.textContent = "Armando el PDF…";
+  lpPdf().then(file => { b.textContent = porMail ? "Mandando…" : "Subiendo…"; return aB64(file).then(b64 => run("mandarListaInteresado", { mail: it.mail, nombre: it.nombre, lista: LP.lista, b64, archivo: file.name, porMail, wa })); })
+    .then(r => { delete b.dataset.busy; b.textContent = tx;
+      if (!r || r.status !== "ok"){ t((r && r.msg) || "Sin señal: no salió", true); return; }
+      if (porMail && !r.mail && !wa){ t("No salió el mail: " + (r.errMail || "probá de nuevo"), true); return; }
+      LI.hecho = { mail: r.mail ? it.mail : "", errMail: r.errMail || "", url: r.url || "", err: r.err || "", wa };
+      b.dataset.busy = "1"; b.textContent = "Guardando…";
+      run("interesadoGuardar", { id: it.id, accion: "mandada", lista: LP.lista, como: LI.como }).then(x => { delete b.dataset.busy; b.textContent = tx;
+        if (!x || x.status !== "ok") t("La lista salió, pero no pude marcarla como mandada", true); liHecho(); }); })
+    .catch(e => { delete b.dataset.busy; b.textContent = tx; t("No se pudo armar el PDF: " + (e && e.message || "sin señal"), true); }); }
+function liHecho(){ const it = LI.it, H = LI.hecho, n = String(it.nombre || "").split(/\s+/)[0], w = telWa(it.whatsapp);
+  const msg = "¡Hola" + (n ? " " + n : "") + "! Soy " + (D && D.yo ? D.yo : "Lucas") + ", de Abalauquen Dulces Regionales 🍓 Gracias por dejarnos tus datos. " + (H.mail ? "Te mandé la lista de precios por mail y también la tenés acá" : "Te paso la lista de precios") + (H.url ? ": " + H.url : "") + ". Cualquier duda, escribime por acá.";
+  $("liBody").innerHTML = (H.mail ? `<div class="okb">✓ Lista mandada por mail a ${esc(H.mail)}</div>` : "")
+    + (H.errMail ? `<div class="wrb">No salió el mail: ${esc(H.errMail)}</div>` : "")
+    + (H.wa ? (w ? `<a class="btn g" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}" onclick="this.textContent='✓ WhatsApp abierto'">💬 Abrir WhatsApp con ${esc(n || it.lugar)}</a>` : `<div class="wrb">No tiene un WhatsApp válido.</div>`)
+      + (H.url ? `<div class="card"><span class="hint">${esc(msg)}</span></div>` : `<div class="wrb">No se pudo guardar el PDF en Drive (${esc(H.err || "sin señal")}): el WhatsApp sale sin link, adjuntá el PDF a mano.</div>`) : "")
+    + `<div class="hint">Si en 7 días no hay ninguna venta registrada de ${esc(it.lugar)}, te aviso en el Inicio para que le escribas.</div>`
+    + `<button class="btn gol" onclick="liVolver()">Ver todos los interesados</button>`; }
 
 /* ================= MÁRGENES ================= */
 const MG = { campo: "com", valor: null, tipo: "Propios", sabs: [], tams: [], fuera: {}, sel: [] };
@@ -2237,6 +2318,7 @@ function pdPint(){ pintMes(); const r = NUM, L = r.productos.filter(x => x.u > 0
 function arrancar(r){ if (!r) return;
   let cmA = null; try { cmA = JSON.parse(localStorage.getItem("cm_abrir") || "null"); if (cmA === "alertas") localStorage.removeItem("cm_abrir"); } catch (e) {}   // 18/11: desde «Para revisar» del menú
   if (cmA === "alertas" || GIABA_IR === "alertas"){ ir("alertas"); return; }
+  if (GIABA_IR === "lpint"){ liAbrir(); return; }   // 17/12: lista para un interesado (Mayoristas › 🤝 Interesados)
   // 15/12 (mockup martes · botón «Mercado Libre» en Ventas): pub = precios de publicaciones de ML · promo = Mis promociones · promoml = Promos de ML para sumarte arriba
   if (GIABA_IR === "pub" || GIABA_IR === "promo" || GIABA_IR === "promoml"){ PB.canal = "Mercado Libre"; if (GIABA_IR !== "pub") PM.abrirAl = true; if (GIABA_IR === "promoml") PM.compAl = true; ir("pub"); return; }
   const dest = { rev: "rev", fijos: "fijos", cubrimos: "cubrimos", productos: "productos", calc: "calc", cuanto: "cuanto", lpre: "lpre", lpremay: "lpre", cambios: "home" }[GIABA_IR];

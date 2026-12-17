@@ -232,6 +232,16 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 .v3-btn.ol{border-color:var(--accent);color:var(--accent);background:transparent}
 .v3-btn.g{background:var(--good);border-color:var(--good);color:#0e2614}
 .v3-btn.r{border-color:var(--terra-ink);color:var(--terra-ink);background:transparent}
+/* 17/12 · 🤝 Interesados (mockup aprobado 16/12) */
+.int-p{font-size:13px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap;flex:none}
+.int-p.b{background:#17283a;color:#8cc8ff}.int-p.o{background:var(--warn-soft);color:var(--warn)}.int-p.r{background:var(--terra-soft,#2e1c1b);color:var(--terra-ink)}.int-p.g{background:var(--good-soft);color:var(--good)}.int-p.s{background:var(--surface);color:var(--ink-mid)}
+.int-c{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:14px;color:var(--ink);font:inherit;cursor:pointer}
+.int-c .rw{display:flex;justify-content:space-between;align-items:center;gap:10px}.int-c b{font-size:17px}.int-c .q{color:var(--ink-mid);font-size:14px}
+.int-c .vd{align-self:flex-start;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px;border-radius:8px;padding:4px 10px}
+.int-ok{background:var(--good-soft);color:var(--good);border-radius:12px;padding:11px 13px;font-weight:700}
+.int-w{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:11px 13px;font-weight:700}
+.int-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}.int-dl span{color:var(--ink-mid)}.int-dl b{font-weight:600;word-break:break-word}
+.int-badge{background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:13px;font-weight:800;padding:2px 9px;margin-left:6px}
 .v3-btn.sm{min-height:48px;font-size:16px;width:auto;padding:0 14px}
 .v3-btn.off{opacity:.45}
 .v3-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex-shrink:0}
@@ -967,6 +977,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="v3-tabs"><a id="tabMin">Minoristas</a><div class="on">Mayoristas</div></div>
   <div class="v3-row2"><button class="v3-btn y" id="goNueva" type="button">+ Nuevo pedido</button><a class="v3-btn ol" id="goMandarLista">📄 Mandar lista de precios</a></div>
   <div class="v3-row2"><button class="v3-btn" id="goClientes" type="button">👥 Clientes</button><a class="v3-btn" id="goComandas">📋 Comandas</a></div>
+  <button class="v3-btn" id="goInt" type="button">🤝 Interesados<span class="int-badge" id="intBadge" hidden></span></button>
   <div class="v3-stats2" id="hStats"></div>
   <div class="v3-card" id="cobzBox" hidden style="border:2px solid var(--warn)"></div>
   <div class="card bz" id="bzBox" hidden></div>
@@ -1024,6 +1035,37 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="hint" id="cnHint"></div>
   <div class="spacer"></div>
   <button class="btn off" id="cnOk">Guardar y armar pedido</button>
+</div>
+
+<!-- 17/12 · 🤝 INTERESADOS (comercios que dejaron sus datos en web/comercios.html) -->
+<div id="s-int" class="screen" hidden>
+  <div class="topbar"><button class="back" data-home data-lbl="Mayoristas"></button><span class="pill s2" style="margin-left:auto">Comercios interesados</span></div>
+  <h1 class="v3-h1">🤝 Interesados</h1>
+  <div class="v3-segbar n4" id="intTabs"></div>
+  <div class="v3-col" id="intList"><div class="empty">Cargando…</div></div>
+  <button class="v3-btn ol" id="intNuevo" type="button">＋ Cargarlo yo (si me lo pasaron por otro lado)</button>
+  <div class="hint">Cuando le cargás la primera venta en Mayoristas, pasa solo a «Ya es cliente» y deja de avisarte.</div>
+</div>
+<div id="s-intdet" class="screen" hidden>
+  <div class="topbar"><button class="back" id="intDetBack" data-lbl="Interesados"></button><span class="pill s2" style="margin-left:auto" id="intDetPill"></span></div>
+  <h1 class="v3-h1" id="intDetTit"></h1>
+  <div id="intDetBox" class="v3-col"></div>
+</div>
+<div id="s-intnew" class="screen" hidden>
+  <div class="topbar"><button class="back" id="intNewBack" data-lbl="Interesados"></button><span class="pill s2" style="margin-left:auto">Cargar interesado</span></div>
+  <h1 class="v3-h1">Cargar interesado</h1>
+  <span class="label">¿Qué es?</span><div class="grid g3" id="inTipo"></div>
+  <span class="label">Nombre del lugar</span><input class="inp" id="inLugar" placeholder="Ej. Almacén Las Lilas">
+  <span class="label">Con quién hablás</span><input class="inp" id="inNombre" placeholder="Nombre y apellido">
+  <span class="label">WhatsApp</span><input class="inp" id="inWa" inputmode="tel">
+  <span class="label">Mail</span><input class="inp" id="inMail" inputmode="email">
+  <span class="label">Dirección del lugar</span><input class="inp" id="inDir">
+  <span class="label">Localidad y provincia</span><input class="inp" id="inLoc">
+  <span class="label">CUIT (opcional)</span><input class="inp" id="inCuit" inputmode="numeric">
+  <span class="label">Condición frente al IVA</span><div class="grid g3" id="inIva"></div>
+  <span class="label">¿De dónde vino?</span><div class="grid g3" id="inOrigen"></div>
+  <div class="spacer"></div>
+  <button class="btn" id="inOk">Guardar interesado</button>
 </div>
 
 <div id="s-ped" class="screen" hidden>
@@ -1302,7 +1344,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("tabMin").href = GIABA_BASE_URL + (GIABA_BASE_URL.indexOf("?") === -1 ? "?" : "&") + "app=minoristas"; // pestaña Minoristas
   el("goComandas").href = GIABA_BASE_URL + (GIABA_BASE_URL.indexOf("?")===-1?"?":"&") + "app=comandas";
 
-  const SC = ["noauth","home","cli","clinew","ped","prod","env","cob","res","det","cobrar","anular"];
+  const SC = ["noauth","home","cli","clinew","ped","prod","env","cob","res","det","cobrar","anular","int","intdet","intnew"];
   function show(n){ SC.forEach(function(s){ el("s-"+s).hidden = s!==n; }); window.scrollTo(0,0); }
   document.querySelectorAll("[data-home]").forEach(function(b){ b.addEventListener("click", function(){ show("home"); cargarPedidos(); }); });
 
@@ -1844,7 +1886,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   let CN = {};
   el("cliNuevo").addEventListener("click", function(){
     CN = { iva: "Monotributo", tipo: "Comercio", zona: "CABA" };
-    el("cnTitulo").textContent = "Cliente nuevo"; el("cnOk").textContent = CLI_MODO === "editar" ? "Guardar cliente" : "Guardar y armar pedido";
+    el("cnTitulo").textContent = "Cliente nuevo"; el("cnOk").textContent = CLI_MODO === "editar" || CLI_MODO === "int" ? "Guardar cliente" : "Guardar y armar pedido";
     el("cnNombre").value = el("cliBuscar").value.trim(); el("cnCuit").value = ""; el("cnTel").value = ""; el("cnMail").value = ""; el("cnDir").value = ""; el("cnNotaEnt").value = "";
     el("cnLoc").value = ""; el("cnCp").value = ""; el("cnDomF").value = ""; el("cnArcaBox").hidden = true; CN.arca = ""; CN.consultado = ""; CN.prov = ""; CN.provManual = false; CN.jurisConv = "";
     pintarCN(); show("clinew");
@@ -1915,7 +1957,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   el("cnArca").addEventListener("click", buscarCuit);
   el("cnCuit").addEventListener("input", function(){ const c = el("cnCuit").value.replace(/\D/g, ""); if (c.length === 11 && c !== CN.consultado) buscarCuit(); });
-  el("cnBack").addEventListener("click", function(){ pintarSeguir(); show("cli"); });
+  el("cnBack").addEventListener("click", function(){ if (CLI_MODO === "int"){ CLI_MODO = "venta"; intAbrir(INT.det); return; } pintarSeguir(); show("cli"); });
   // 24/11 (Lucas, Samsung: «no me lo toma», con video): si el dedo cae sobre el botón pero el celu no manda el «click», se guarda igual
   // y avisa qué recibió el toque (para encontrar qué lo tapa).
   (function(){
@@ -1942,15 +1984,17 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     run("guardarClienteVM", { id: CN.id || CN.idNuevo, nombre: el("cnNombre").value.trim(), cuit: el("cnCuit").value.trim(), tel: el("cnTel").value.trim(), email: el("cnMail").value.trim(), iva: CN.iva, tipo: CN.tipo, zona: CN.zona,
       direccion: el("cnDir").value.trim(), notaEntrega: el("cnNotaEnt").value.trim(),
       provincia: el("cnProv").value, localidad: el("cnLoc").value.trim(), cp: el("cnCp").value.trim(), domFiscal: el("cnDomF").value.trim(), arca: CN.arca || "", jurisConv: CN.jurisConv || "" }).then(function(r){
-      guardandoCli = false; el("cnOk").textContent = CLI_MODO === "editar" ? "Guardar cambios" : "Guardar y armar pedido";
+      guardandoCli = false; el("cnOk").textContent = CLI_MODO === "editar" ? "Guardar cambios" : CLI_MODO === "int" ? "Guardar cliente" : "Guardar y armar pedido";
       if (!r || r.status !== "ok"){ toast((r && r.msg) || "No se pudo guardar", true); return; }
       CN.idNuevo = null;
+      if (CN.intId && r.cliente) intVincular(CN.intId, r.cliente);   // 17/12: «Pasar a cliente mayorista» desde 🤝 Interesados
       if (r.cliente){ const pv = cmProvTexto([r.cliente.direccion, r.cliente.domFiscal, r.cliente.localidad].join(", ")) || r.cliente.provincia || "", au = cmJuris(pv); r.cliente.cm = { prov: pv, auto: au, juris: CN.jurisConv || au, manual: CN.jurisConv ? "cli" : "" }; }
       // 26/11: si la lista de clientes no había llegado (la base tardó), se trae y se sigue: nunca queda trabado sin avisar
       const seguir = function(){
         if (!DATOS){ toast("Cliente guardado ✓ · no pude traer la lista: volvé a abrir Mayoristas", true); return; }
         const i = DATOS.clientes.findIndex(function(x){ return x.id === r.cliente.id; }); if (i >= 0) DATOS.clientes[i] = r.cliente; else DATOS.clientes.push(r.cliente);
         toast("Cliente guardado ✓");
+        if (CLI_MODO === "int"){ CLI_MODO = "venta"; intCargar().then(function(){ intAbrir(INT.det); }); return; }
         if (CLI_MODO === "editar"){ pintarClientes(); show("cli"); return; }
         elegirCliente(r.cliente);
       };
@@ -3218,6 +3262,103 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     });
   });
 
+
+  // ================= 17/12 · 🤝 INTERESADOS (mockup aprobado 16/12 · claude/pedido-comercios-interesados.md) =================
+  // Los comercios que dejan sus datos en web/comercios.html. Desde acá: ver sus datos y el CUIT en ARCA, armar y mandar la lista
+  // (Costos › Lista de precios en modo interesado), escribirle por WhatsApp y pasarlo a cliente mayorista sin volver a cargar nada.
+  const INT = { lista: null, tab: "Todos", det: null, nuevo: {}, sacar: [] };
+  const INT_PILL = { "Nuevo": ["r", "Sin lista todavía"], "Lista mandada": ["b", "Lista mandada"], "Para seguir": ["o", "Escribile"], "Cliente": ["g", "Ya es cliente ✓"], "Descartado": ["s", "No le interesó"] };
+  function intWa(x){ let n = String(x || "").replace(/\D/g, ""); if (!n) return ""; if (n.indexOf("54") === 0) return n.indexOf("549") === 0 ? n : "549" + n.slice(2); n = n.replace(/^0/, ""); return "549" + n.replace(/^(\d{2,4})15/, "$1"); }
+  function intPill(it){ const p = INT_PILL[it.est] || ["s", it.est]; let tx = p[1];
+    if (it.est === "Lista mandada") tx = "Lista mandada " + (it.dias ? "hace " + it.dias + " día" + (it.dias > 1 ? "s" : "") : "hoy");
+    if (it.est === "Para seguir") tx = it.dias + " días sin venta · escribile";
+    if (it.est === "Cliente" && it.compra) tx = "Ya es cliente ✓ (compró " + it.compra.slice(0, 5) + ")";
+    return '<span class="int-p ' + p[0] + '">' + esc(tx) + '</span>'; }
+  function intBadge(){ const n = (INT.lista || []).filter(function(x){ return x.est === "Nuevo" || x.est === "Para seguir"; }).length; const b = el("intBadge"); b.hidden = !n; b.textContent = n; }
+  function intCargar(){ return run("getInteresados").then(function(r){
+    if (!r || r.status !== "ok"){ if (!INT.lista) el("intList").innerHTML = '<div class="empty">' + esc((r && r.msg) || "Sin señal") + '</div>'; return; }
+    INT.lista = r.lista || []; INT.sacar = r.sacar || []; intBadge();
+    if (INT.det){ const d = INT.lista.find(function(x){ return x.id === INT.det.id; }); if (d) INT.det = d; }
+    if (!el("s-int").hidden) intPintar(); }); }
+  function intPintar(){
+    const L = INT.lista || [], F = { "Todos": function(x){ return x.est !== "Descartado"; }, "Para mandar": function(x){ return x.est === "Nuevo"; }, "Para seguir": function(x){ return x.est === "Para seguir" || x.est === "Lista mandada"; }, "Clientes": function(x){ return x.est === "Cliente"; } };
+    segOpts(el("intTabs"), Object.keys(F), INT.tab, function(v){ INT.tab = v; intPintar(); }, function(v){ const n = L.filter(F[v]).length; return esc(v) + (n ? " · " + n : ""); });
+    const ls = L.filter(F[INT.tab]), desc = L.filter(function(x){ return x.est === "Descartado"; });
+    el("intList").innerHTML = (ls.length ? ls.map(function(x){ return '<button class="int-c" type="button" data-int="' + esc(x.id) + '"><span class="rw"><b>' + esc(x.lugar) + '</b>' + intPill(x) + '</span><span class="q">' + esc(x.tipo + " · " + x.localidad) + ' · vino por ' + esc(x.origen) + ' · ' + esc(x.creadoTxt) + '</span><span class="vd">Ver detalle</span></button>'; }).join("")
+      : '<div class="empty">' + (L.length ? "No hay ninguno acá." : "Todavía no dejó sus datos ningún comercio.") + '</div>')
+      + (INT.tab === "Todos" && desc.length ? '<div class="v3-lbl">No les interesó (' + desc.length + ')</div>' + desc.map(function(x){ return '<button class="int-c" type="button" data-int="' + esc(x.id) + '" style="opacity:.6"><span class="rw"><b>' + esc(x.lugar) + '</b>' + intPill(x) + '</span></button>'; }).join("") : "");
+    Array.prototype.forEach.call(el("intList").querySelectorAll("[data-int]"), function(b){ b.addEventListener("click", function(){ intAbrir(L.find(function(x){ return x.id === b.dataset.int; })); }); }); }
+  function intIr(){ show("int"); intPintar(); intCargar(); }
+  el("goInt").addEventListener("click", intIr);
+  el("intDetBack").addEventListener("click", intIr);
+  // ARCA: la misma consulta que usa el alta de clientes (vía TusFacturas). Se guarda en el interesado para no consultar cada vez.
+  const IVA_ARCA = { "Responsable inscripto": "Resp. Inscripto", "Monotributista": "Monotributo", "Exento": "Exento" };
+  function intArca(it){ const c = String(it.cuit || "").replace(/\D/g, ""); if (c.length !== 11 || it._arcaBusy) return;
+    it._arcaBusy = true; intAbrir(it);
+    run("consultarCuitVM", c).then(function(r){ it._arcaBusy = false;
+      const a = r && r.status === "ok" ? { ok: true, nombre: r.nombre, iva: r.iva, provincia: r.provincia, localidad: r.localidad, domFiscal: r.domFiscal, cp: r.cp, estado: r.estado, avisos: r.avisos || [], arca: r.arca || "" }
+        : { ok: false, msg: (r && r.msg) || "No se pudo consultar" };
+      it.arca = a; if (INT.det && INT.det.id === it.id) intAbrir(it);
+      if (a.ok) run("interesadoGuardar", { id: it.id, accion: "arca", arca: a }); }); }
+  function intAbrir(it){ if (!it) { intIr(); return; } INT.det = it; show("intdet");
+    el("intDetTit").textContent = it.lugar; el("intDetPill").textContent = it.tipo;
+    const a = it.arca, ivaOk = a && a.ok && IVA_ARCA[it.iva] === a.iva;
+    const arca = !String(it.cuit || "").replace(/\D/g, "") ? '<div class="hint">Sin CUIT: pedíselo para poder facturarle.</div>'
+      : it._arcaBusy ? '<div class="hint">Consultando el CUIT en ARCA…</div>'
+      : !a ? '<button class="v3-btn ol" id="intArcaBtn" type="button">Consultar el CUIT en ARCA</button>'
+      : !a.ok ? '<div class="int-w">ARCA: ' + esc(a.msg) + '</div>'
+      : (ivaOk ? '<div class="int-ok">✓ ' + esc(it.iva) + ' coincide con ARCA (' + esc(a.nombre) + ')</div>'
+        : '<div class="int-w">⚠ Puso «' + esc(it.iva) + '» y en ARCA figura «' + esc(a.iva || "sin condición") + '» (' + esc(a.nombre) + '). Confirmalo antes de facturarle.</div>')
+        + (a.avisos || []).map(function(x){ return '<div class="int-w">' + esc(x) + '</div>'; }).join("");
+    const wa = intWa(it.whatsapp), msg = "¡Hola " + String(it.nombre || "").split(/\s+/)[0] + "! Soy " + A.nombre + ", de Abalauquen Dulces Regionales 🍓 ";
+    el("intDetBox").innerHTML = '<div class="v3-card"><div class="rw" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>' + esc(it.tipo) + '</b>' + intPill(it) + '</div>'
+      + '<div class="int-dl"><span>Contacto</span><b>' + esc(it.nombre || "—") + '</b><span>WhatsApp</span><b>' + esc(it.whatsapp || "—") + '</b><span>Mail</span><b>' + esc(it.mail || "—") + '</b>'
+      + '<span>Dirección</span><b>' + esc([it.direccion, it.localidad].filter(Boolean).join(", ") || "—") + '</b><span>CUIT</span><b>' + esc(it.cuit || "—") + '</b><span>IVA</span><b>' + esc(it.iva || "—") + '</b>'
+      + '<span>Vino por</span><b>' + esc(it.origen) + ' · ' + esc(it.creadoTxt) + '</b>' + (it.mandadaTxt ? '<span>Lista</span><b>mandada el ' + esc(it.mandadaTxt) + (it.lista ? ' · ' + esc(it.lista) : '') + (it.como ? ' · por ' + esc(it.como) : '') + '</b>' : '') + '</div></div>'
+      + arca
+      + (it.est === "Para seguir" ? '<div class="int-w">⏰ Hace ' + it.dias + ' días le mandaste la lista y no hay ninguna venta. Escribile.</div>' : '')
+      + (it.est !== "Cliente" ? '<button class="v3-btn y" id="intLista" type="button">' + (it.lista_mandada ? "📄 Mandar la lista otra vez" : "📄 Armar y mandar la lista") + '</button>' : '')
+      + (wa ? '<a class="v3-btn g" target="_blank" rel="noopener" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(msg) + '">💬 Escribirle por WhatsApp</a>' : '')
+      + (it.cliente ? '<div class="int-ok">👤 Ya está en tus clientes mayoristas' + (it.compra ? ' · primera compra el ' + esc(it.compra) : ' · todavía sin compras') + '</div>'
+        : '<button class="v3-btn ol" id="intCli" type="button">👤 Pasar a cliente mayorista</button><div class="hint">Abre la ficha de cliente con todos sus datos ya cargados: revisás y guardás.</div>')
+      + (it.est === "Descartado" ? '<button class="v3-btn ol" id="intVolver" type="button">↩ Volver a mostrarlo</button>'
+        : it.est !== "Cliente" ? '<button class="v3-btn r" id="intDesc" type="button">✕ No le interesó · sacarlo de la lista</button>' : '');
+    const on = function(id, f){ const b = el(id); if (b) b.addEventListener("click", f); };
+    on("intArcaBtn", function(){ intArca(it); });
+    on("intLista", function(){ try { localStorage.setItem("int_lista", JSON.stringify(it)); } catch (e) {} location.href = GIABA_BASE_URL + (GIABA_BASE_URL.indexOf("?") === -1 ? "?" : "&") + "app=costos&s=lpint"; });
+    on("intCli", function(){ intACliente(it); });
+    on("intDesc", function(){ intAccion(it, "descartar", "Sacado de la lista"); });
+    on("intVolver", function(){ intAccion(it, "volver", "Vuelve a la lista"); });
+    if (!a && String(it.cuit || "").replace(/\D/g, "").length === 11) intArca(it); }
+  function intAccion(it, accion, ok){ run("interesadoGuardar", { id: it.id, accion: accion }).then(function(r){
+    if (!r || r.status !== "ok"){ toast((r && r.msg) || "No se pudo", true); return; }
+    toast(ok); const i = INT.lista.findIndex(function(x){ return x.id === it.id; }); if (i >= 0) INT.lista[i] = Object.assign(r.it, { arca: r.it.arca || it.arca }); intBadge(); intIr(); }); }
+  // «Pasar a cliente mayorista»: la ficha de cliente nuevo de siempre, con los datos del formulario y de ARCA ya puestos
+  function intACliente(it){ CLI_MODO = "int"; el("cliBuscar").value = it.lugar; el("cliNuevo").click(); CLI_MODO = "int"; el("cliBuscar").value = "";
+    const a = it.arca && it.arca.ok ? it.arca : null, sur = /chubut|r[ií]o negro|neuqu[eé]n|santa cruz|tierra del fuego|bariloche|bols[oó]n|esquel|trelew|madryn|comodoro|puelo|epuy[eé]n|hoyo/i.test([it.localidad, a && a.provincia].join(" "));
+    CN.intId = it.id; CN.iva = (a && a.iva) || IVA_ARCA[it.iva] || "Monotributo"; CN.tipo = it.tipo === "Distribuidor" ? "Distribuidor" : "Comercio"; CN.zona = sur ? "Sur" : "CABA";
+    el("cnTitulo").textContent = "Cliente nuevo · desde Interesados"; el("cnOk").textContent = "Guardar cliente";
+    el("cnNombre").value = (a && a.nombre) || it.lugar; el("cnCuit").value = it.cuit || ""; el("cnTel").value = it.whatsapp || ""; el("cnMail").value = it.mail || "";
+    el("cnDir").value = [it.direccion, it.localidad].filter(Boolean).join(", "); el("cnNotaEnt").value = it.nombre ? "Contacto: " + it.nombre + (it.lugar && a && a.nombre && a.nombre !== it.lugar ? " · " + it.lugar : "") : "";
+    if (a){ el("cnLoc").value = a.localidad || ""; el("cnCp").value = a.cp || ""; el("cnDomF").value = a.domFiscal || ""; CN.arca = a.arca || ""; CN.consultado = String(it.cuit || "").replace(/\D/g, ""); if (a.provincia){ CN.prov = a.provincia; CN.provManual = true; } }
+    pintarCN(); }
+  function intVincular(id, cli){ run("interesadoGuardar", { id: id, accion: "cliente", cliente: cli.id }); CN.intId = null; }
+  // cargar uno a mano
+  function intNuevoPintar(){ const N = INT.nuevo;
+    opts(el("inTipo"), "o", ["Comercio","Distribuidor","Fabricante"], N.tipo, function(v){ N.tipo = v; intNuevoPintar(); });
+    opts(el("inIva"), "o", ["Responsable inscripto","Monotributista","Exento"], N.iva, function(v){ N.iva = v; intNuevoPintar(); }, function(v){ return esc(v.replace("Responsable inscripto", "Resp. Inscr.")); });
+    opts(el("inOrigen"), "o", ["WhatsApp","Instagram","Feria","Mail","Recomendado","Otro"], N.origen, function(v){ N.origen = v; intNuevoPintar(); }); }
+  el("intNuevo").addEventListener("click", function(){ INT.nuevo = { id: "INT-M" + Date.now() }; ["inLugar","inNombre","inWa","inMail","inDir","inLoc","inCuit"].forEach(function(i){ el(i).value = ""; }); intNuevoPintar(); show("intnew"); });
+  el("intNewBack").addEventListener("click", intIr);
+  el("inOk").addEventListener("click", function(){ const b = el("inOk"); if (b.dataset.busy) return; const N = INT.nuevo;
+    if (!N.tipo){ toast("Elegí qué es: comercio, distribuidor o fabricante", true); return; }
+    if (!el("inLugar").value.trim()){ toast("Falta el nombre del lugar", true); el("inLugar").focus(); return; }
+    b.dataset.busy = "1"; b.textContent = "Guardando…";
+    run("interesadoGuardar", { accion: "manual", id: N.id, tipo: N.tipo, iva: N.iva || "", origen: N.origen || "A mano", lugar: el("inLugar").value, nombre: el("inNombre").value, whatsapp: el("inWa").value,
+      mail: el("inMail").value, direccion: el("inDir").value, localidad: el("inLoc").value, cuit: el("inCuit").value }).then(function(r){ delete b.dataset.busy; b.textContent = "Guardar interesado";
+      if (!r || r.status !== "ok"){ toast((r && r.msg) || "No se pudo guardar", true); return; }
+      toast("Interesado guardado ✓"); INT.lista = [r.it].concat((INT.lista || []).filter(function(x){ return x.id !== r.it.id; })); intBadge(); intAbrir(r.it); }); });
+
   // ---- boot ----
   if (!ADMIN){ show("noauth"); }
   else { show("home"); el("who").textContent = A.nombre;
@@ -3230,7 +3371,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       if (PED_Q === "wa"){ CZ.abierto = PED_IR; CZ.rec = null; pintarCobz(); try { el("cobzBox").scrollIntoView({ block: "start" }); } catch (e) {} return; }
       abrirDetalle(PED_IR);
       if (PED_Q === "cobrar") setTimeout(function(){ try { el("dtCobrar").click(); } catch (e) {} }, 80);
-    }); cargarDatos().then(function(){ if (PEDS && !el("s-home").hidden) pintarAnt(); }); }
+    }); cargarDatos().then(function(){ if (PEDS && !el("s-home").hidden) pintarAnt(); }); 
+    intCargar();
+    // 17/12: 🤝 Interesados desde el Inicio (cm_abrir = "int") o de vuelta de mandar la lista (?int=ID)
+    let INT_IR = ""; try { const ab = JSON.parse(localStorage.getItem("cm_abrir") || "null"); if (ab === "int"){ INT_IR = "*"; localStorage.removeItem("cm_abrir"); } INT_IR = (new URLSearchParams(location.search).get("int") || "").replace(/[^\w-]/g, "") || INT_IR; } catch (e) {}
+    if (INT_IR){ show("int"); intCargar().then(function(){ const d = (INT.lista || []).find(function(x){ return x.id === INT_IR; }); if (d) intAbrir(d); else intPintar(); }); }
+  }
   document.addEventListener("pointerdown", function(e){
     const k = e.target.closest && e.target.closest(".o,.chip,.tile,.btn,.btn2,.li,.v3-btn,.v3-chip,.v3-cat,.v3-cli,.v3-vc,.v3-acts>*,.v3-seg>*,.v3-tams>div");
     if (!k) return; k.classList.add("pressed"); setTimeout(function(){ k.classList.remove("pressed"); }, 160);

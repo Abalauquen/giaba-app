@@ -1128,10 +1128,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   function cardTn(e, donde){
     const r = e.r, late = e.fecha && dif(e.fecha) < 0, adm = !!X;
-    if (e.done) return '<div class="r ok"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b><span class="tag g">retiró ✓</span></div><small>Tienda Nube · ' + (e.k === "fer" ? '🎪 ' + esc(r.feria.nombre) : 'depósito') + (r.items ? ' · ' + esc(r.items) : '') + '</small></div>';
+    if (e.done) return '<div class="r ok"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b><span class="tag g">retiró ✓</span></div><small>' + esc(r.canal || "Tienda Nube") + ' · ' + (e.k === "fer" ? '🎪 ' + esc(r.feria.nombre) : 'depósito') + (r.items ? ' · ' + esc(r.items) : '') + '</small></div>';
     let h = '<div class="r' + (e.k === "fer" ? ' f' : late || r.estado === "Nueva" ? ' w' : '') + '"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b><span class="h">' + esc(e.k === "fer" ? (r.feria.horario || "") : String(r.hora || "").slice(0, 5)) + '</span></div>';
     if (e.k === "fer") h += '<small>🎪 ' + esc(r.feria.nombre) + (r.feria.vend ? ' · lo lleva ' + esc(r.feria.vend) : '') + ' · ' + mailTxt(r) + '</small>';
-    h += '<small>' + (late ? '<span class="cw">tenía turno el ' + esc(e.fecha.slice(0, 5)) + '</span> · ' : '') + 'Tienda Nube' + (r.items ? ' · ' + esc(r.items) : '') + ' · <span class="cg">pagado ✓</span>' + (adm ? ' · ' + estTxt(r.estado) + (e.k === "fer" ? '' : ' · ' + mailTxt(r)) : '') + '</small>';
+    h += '<small>' + (late ? '<span class="cw">tenía turno el ' + esc(e.fecha.slice(0, 5)) + '</span> · ' : '') + esc(r.canal || "Tienda Nube") + (r.items ? ' · ' + esc(r.items) : '') + ' · <span class="cg">pagado ✓</span>' + (adm ? ' · ' + estTxt(r.estado) + (e.k === "fer" ? '' : ' · ' + mailTxt(r)) : '') + '</small>';
     if (!adm) return h + acts(YA("tn", r.id)) + '</div>';
     if (donde === "hoy") h += e.k === "fer" ? acts(mailBtn(r, "✉️ Mail"), YA("fer", r.id)) : acts(WA(r.estado === "Nueva" ? r.waReprog : r.waEscribir, r.estado === "Nueva" ? "💬 Reprogramar" : "💬 Escribirle"), YA("tn", r.id));
     else {

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Abalauquen · Vení a la chacra</title>
+<meta name="theme-color" content="#1b1b1c">
+<link rel="icon" href="../../icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icono-192.png">
+<style>html,body,button,a,input,select,label,[onclick],[data-sku]{touch-action:manipulation}</style>
+<script>self.GIABA_GAS = "https://script.google.com/macros/s/AKfycbyDLSjq1q4g3iqG57B_of9Yj2RcAhXINWkm4sdhn1UhouMl7MeyuJwQNu5sOBpMH4atgQ/exec"; self.GIABA_APP_TAG = "visitas"; self.GIABA_SUPA = {"url":"https://hreocusmmfsdhasbqchw.supabase.co","key":"sb_publishable_BSKM0wDa4mEwvrZuJ1F0oQ_-5Wp8k_b"}; self.GIABA_SINQ = {"getResumenMovimientos":1,"getPedidosFeriaHoy":1,"getProduccionHoy":1,"getPartidas":1,"getNombresConAcceso":1,"getConfig":1,"getConfigProduccion":1,"getTamanosPorSabor":1,"getInsumosParaIncidente":1,"getPartida":1,"getEstadoPuesto":1,"getHistorialPuesto":1,"getAperturasPuesto":1,"getCanastoPuesto":1,"getCanastosFeria":1,"getStockFeria":1,"getCambiosRecientes":1};</script>
+<script src="../../web/gsr-v2.js"></script>
+
+
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abalauquen · Vení a la chacra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Asap+Condensed:wght@800&family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* 01/11: estética v3, igual al mockup aprobado (mockup-chacra-v3.html, pantallas 10–14). Página pública: no lee nada guardado en el celu (así abre igual desde Instagram). */
+:root{--bg:#1b1b1c; --surface:#262627; --s2:rgba(255,255,255,.07); --line:#3a3a3b; --line-2:#545456; --inp:#141414;
+  --ink:#f5efe8; --ink-mid:#d6d0c9; --ink-soft:#a9a49e;
+  --accent:#ffd100; --accent-ink:#1a1305; --accent-soft:#3a2f10;
+  --good:#8fd19e; --good-soft:#1d3324; --warn:#ffb36b; --warn-soft:#3a2a14; --red:#ff8a83; --red-soft:#3a1715; --blue:#8cc8ff; --blue-soft:#17283a; --wa:#25d366;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:16px}
+body{overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+.screen{max-width:1100px;margin:0 auto;padding:16px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.narrow{max-width:760px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back{height:52px;padding:0 18px 0 12px;border-radius:14px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:800;font-size:17px;display:flex;align-items:center;gap:6px}
+.back svg{width:22px;height:22px}
+.who{margin-left:auto;font-weight:800;font-size:15px;color:var(--ink-mid);background:var(--surface);border-radius:999px;padding:8px 14px;white-space:nowrap}
+.step{font-weight:800;font-size:15px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:8px 14px;white-space:nowrap}
+.step.w{color:var(--warn);background:var(--warn-soft)}
+h1{margin:4px 0 0;font-size:26px;line-height:1.15}
+h2{margin:6px 0 0;font-size:21px}
+.sub{color:var(--ink-mid);font-size:16px;margin-top:-8px;line-height:1.4}
+.lbl{font-size:16px;font-weight:800;color:var(--ink-mid)}
+.lbl small{font-size:14px;font-weight:600;color:var(--ink-soft)}
+.hint{font-size:15px;color:var(--ink-soft);line-height:1.4}
+.hint b{color:var(--ink-mid)}
+.btn{min-height:56px;border-radius:16px;border:2px solid var(--line-2);background:var(--surface);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;width:100%;text-align:center;line-height:1.2;text-decoration:none}
+.btn.y{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.off{background:var(--line);border-color:var(--line);color:var(--ink-soft)}
+.btn.ol{border-color:var(--accent);color:var(--accent);background:transparent}
+.btn.g{background:var(--good);border-color:var(--good);color:#0e2614}
+.btn.gol{border-color:var(--good);color:var(--good);background:transparent}
+.btn.r{border-color:var(--red);color:var(--red);background:transparent}
+.btn.rf{background:var(--red);border-color:var(--red);color:#2a0b09}
+.btn.b{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#06301a}
+.btn.w{border-color:var(--warn);color:var(--warn);background:transparent}
+.btn.dash{border-style:dashed;border-color:var(--accent);color:var(--accent);background:transparent}
+.btn.sm{min-height:48px;font-size:16px;width:auto}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.card{background:var(--surface);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-t{font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.card-t small{font-size:15px;color:var(--ink-mid);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line-2);background:var(--surface);font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;text-align:left;line-height:1.2}
+.chip small{font-size:14px;font-weight:700;color:var(--ink-soft)}
+.chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip.on small{color:var(--accent)}
+.chip.dash{border-style:dashed;background:transparent;color:var(--ink-mid)}
+.seg2,.seg3,.seg4{display:grid;gap:8px}
+.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg2 button,.seg3 button,.seg4 button{min-height:56px;border-radius:14px;border:2px solid var(--line-2);background:var(--surface);font-weight:800;font-size:16px;padding:4px 8px;line-height:1.2}
+.seg2 button.on,.seg3 button.on,.seg4 button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.seg2 button small,.seg3 button small,.seg4 button small{display:block;font-size:14px;font-weight:700;opacity:.8}
+.txt{height:56px;border-radius:14px;border:2px solid var(--line-2);background:var(--inp);color:var(--ink);font-size:17px;padding:0 14px;font-family:inherit;width:100%;min-width:0}
+.txt:focus{outline:none;border-color:var(--accent)}
+.txt.err{border-color:var(--red)}
+input[type=date].txt,input[type=time].txt{color-scheme:dark;display:block;-webkit-appearance:none;appearance:none;max-width:100%}
+.fl{display:flex;flex-direction:column;gap:8px;min-width:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:800;padding:14px 20px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;font-size:16px;z-index:99;text-align:center;max-width:90%}
+.sticky{position:sticky;bottom:0;padding:12px 0 8px;background:var(--bg);box-shadow:0 -10px 16px var(--bg);display:flex;flex-direction:column;gap:8px;z-index:5}
+.rr{display:flex;justify-content:space-between;gap:12px;font-size:16px;align-items:baseline}
+.rr span{color:var(--ink-mid);font-weight:700}
+.rr b{text-align:right;white-space:nowrap}
+.grp{font-size:14px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.empty{color:var(--ink-soft);font-size:16px;text-align:center;padding:18px 0;font-weight:700}
+.pos{color:var(--good)!important}
+.neg{color:var(--red)!important}
+.st{font-size:15px;font-weight:800;padding:5px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.st.g{background:var(--good-soft);color:var(--good)}
+.st.b{background:var(--blue-soft);color:var(--blue)}
+.st.x{background:var(--s2);color:var(--ink-soft)}
+.st.w{background:var(--warn-soft);color:var(--warn)}
+.st.r{background:var(--red-soft);color:var(--red)}
+.info{background:var(--blue-soft);border:2px solid var(--blue);color:var(--ink-mid);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;font-weight:600}
+.info b{color:var(--blue)}
+.wrb{background:var(--warn-soft);border:2px solid var(--warn);color:#ffd9b0;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600}
+.wrb b{color:#fff}
+.okb{background:var(--good-soft);border:2px solid var(--good);color:var(--good);border-radius:14px;padding:12px 14px;font-size:16px;font-weight:800;line-height:1.4}
+.nv{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.04em;background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:1px 6px;vertical-align:2px;margin-left:4px;white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:8px}
+.cols{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media (min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.fr{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--line-2);width:100%;text-align:left;min-height:64px}
+.fr.on{border-color:var(--accent);background:var(--accent-soft)}
+.fr .t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fr .t b{font-size:17px}
+.fr .t span{font-size:14px;color:var(--ink-mid);font-weight:600;line-height:1.35}
+.fr.on .t b{color:var(--accent)}
+.fr .go{font-size:22px;font-weight:800;color:var(--ink-soft)}
+.ent{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface);border-left:8px solid var(--line-2);text-align:left;width:100%;border-top:0;border-right:0;border-bottom:0;min-width:0}
+.ent.o{border-left-color:var(--warn)}
+.ent.b{border-left-color:var(--blue)}
+.ent.y{border-left-color:var(--accent)}
+.ent.g{border-left-color:var(--good)}
+.ent.r{border-left-color:var(--red)}
+.ent.x{opacity:.6}
+.ent .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ent .nm{font-size:17px;font-weight:800;min-width:0}
+.ent .d{font-size:15px;color:var(--ink-mid);font-weight:700;line-height:1.35}
+.pressed{transform:scale(.97)}
+.btn,.chip,.fr,.seg2 button,.seg3 button,.seg4 button,.ent{transition:transform .08s ease}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kp .card{gap:4px}
+.kp .t{font-size:15px;color:var(--ink-mid);font-weight:700}
+.kp b{font-size:26px;line-height:1.15}
+.kp .c{font-size:15px;color:var(--ink-mid);font-weight:700}
+.resl{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:900px){.resl{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.res{cursor:pointer}
+.res.open{outline:2px solid var(--accent)}
+.res .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.res .asis button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ctc{font-size:15px;color:var(--ink-mid);font-weight:700;line-height:1.5;word-break:break-word}
+.fer{display:flex;flex-direction:column;gap:10px;background:var(--red-soft);border:2px solid var(--red);border-radius:16px;padding:12px 14px}
+.fer .tx{font-size:16px;font-weight:700;color:var(--ink-mid)}
+.fer .tx b{color:var(--red)}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (min-width:600px){.mgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.mgrid button,.dgrid button{min-height:48px;border-radius:12px;border:2px solid var(--line-2);background:var(--bg);font-weight:800;font-size:15px}
+.mgrid button.on,.dgrid button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dgrid button{font-size:14px;padding:0}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.hrow>span{font-size:16px;font-weight:700}
+.hrow .bs{display:flex;gap:6px}
+.hrow .bs .btn{min-height:48px;font-size:15px;width:auto;padding:0 12px}
+.hrow .bs .btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.prev{font-size:15px;color:var(--ink-mid);line-height:1.45;background:var(--bg);border-radius:12px;padding:12px}
+.dia{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;min-height:56px}
+.dia .t{display:flex;flex-direction:column;gap:2px}
+.dia .t b{font-size:16px}
+.dia .t span{font-size:15px;color:var(--ink-mid);font-weight:600}
+.dia .m{font-size:17px;font-weight:800;white-space:nowrap}
+.dia.on{background:var(--accent-soft)}
+.edit{background:var(--bg);border:2px solid var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;margin:6px 0 10px}
+.pinG{color:var(--good)}
+.pinR{color:var(--red)}
+.pinW{color:var(--warn)}
+.pub{max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px}
+.pub .ey{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.opt{border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--surface);border:2px solid var(--line-2);text-align:left;width:100%}
+.opt.main{border-color:var(--accent)}
+.opt .row{display:flex;align-items:center;gap:12px}
+.opt .ic{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;background:var(--accent-soft)}
+.opt b{font-size:20px;display:block}
+.gratis{display:inline-flex;align-self:flex-start;background:var(--good);color:#0c2a1c;font-weight:800;font-size:15px;letter-spacing:.05em;padding:4px 11px;border-radius:9px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{font-size:14px;color:var(--ink-soft);text-align:center;font-weight:800}
+.cal .d{height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#6d6a66}
+.cal button.d{background:var(--surface);border:2px solid var(--line-2);color:var(--ink)}
+.cal button.d.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stp{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:6px;align-items:center}
+.stp button{height:52px;border-radius:14px;border:2px solid var(--line-2);background:var(--bg);font-size:26px;font-weight:800}
+.stp input{height:52px;border-radius:14px;border:2px solid var(--accent);background:var(--inp);color:var(--ink);font-size:20px;font-weight:800;text-align:center;font-family:inherit;width:100%;min-width:0}
+.chk{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--ink-mid);font-weight:700;min-height:48px;background:none;border:0;text-align:left;padding:0}
+.chk i{width:28px;height:28px;border-radius:8px;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;color:var(--accent-ink);flex-shrink:0}
+.chk.on i{background:var(--accent)}
+.errm{color:var(--red);font-weight:800;font-size:15px;text-align:center;min-height:20px}
+.okic{width:64px;height:64px;border-radius:32px;background:var(--good-soft);color:var(--good);display:flex;align-items:center;justify-content:center;font-size:30px;align-self:center;font-weight:800}
+.map{height:110px;border-radius:12px;background:linear-gradient(135deg,#1f4a3a 0%,#2c5e44 45%,#3a6e8c 100%);position:relative;overflow:hidden}
+.map span{position:absolute;left:10px;bottom:8px;font-size:14px;font-weight:800}
+a.btn{cursor:pointer}
+.back{cursor:pointer}
+.cal button.d{font-family:inherit;padding:0}
+.stp input{-moz-appearance:textfield}
+.chk{cursor:pointer;font-family:inherit}
+/* 17/12 · video de la chacra arriba de todo (mockup aprobado por Lucas 17/12: giaba-app/mail/mockup-visitas-video) */
+.vhero{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:#000;margin:0 auto 4px;width:100%;max-width:760px}
+@media (min-width:900px){.vhero{aspect-ratio:auto;height:340px}}
+.vhero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vhero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(27,27,28,.85) 0%,rgba(27,27,28,0) 55%);pointer-events:none}
+.vhero .snd{position:absolute;right:12px;bottom:12px;z-index:2;height:48px;padding:0 16px;border-radius:999px;border:0;background:#ffd100;color:#1a1305;font:800 16px Manrope,sans-serif;display:flex;align-items:center;gap:8px}
+.vhero .tx{position:absolute;left:14px;bottom:14px;z-index:2;font-weight:800;font-size:15px;color:#f5efe8;max-width:55%}
+</style>
+<style>
+/* MOCKUP 17/12 · estética del Club MermeLover (clara, crema, violeta y amarillo, Puelito) */
+:root{--bg:#F5EFE8; --surface:#FFF8EE; --s2:rgba(64,34,96,.06); --line:#E6D9C9; --line-2:#D8C7B3; --inp:#FFFFFF;
+  --ink:#1D1E1B; --ink-mid:#4A3F36; --ink-soft:#7F7166;
+  --accent:#FFD100; --accent-ink:#1a1305; --accent-soft:#FFF4CC;
+  --good:#2E7D4F; --good-soft:#E3F1E7; --warn:#B45F06; --warn-soft:#FBEBD7; --red:#A8182E; --red-soft:#F8E1E3; --blue:#283443; --blue-soft:#E6EBF2; --wa:#25d366;}
+html,body{font-family:Gabarito,Manrope,system-ui,sans-serif}
+h1{font-family:'Asap Condensed',Gabarito,sans-serif;font-weight:800;text-transform:uppercase;color:#402260;letter-spacing:.01em}
+.pub .ey{color:#A8182E}
+.opt,.card{box-shadow:0 6px 18px rgba(76,15,16,.07)}
+.opt.main{border-color:#402260;border-width:3px}
+.opt .ic{background:#F6DED2}
+.gratis{background:#402260;color:#fff}
+.chip.on,.fr.on .t b,.mgrid button.on,.dgrid button.on,.st{color:#1a1305}
+.chip.on small{color:#4A3F36}
+.btn.ol,.btn.dash{color:#402260;border-color:#402260}
+.wrb{color:#4A3F36}.wrb b{color:#B45F06}
+input[type=date].txt,input[type=time].txt{color-scheme:light}
+.cal .d{color:#B9AC9E}
+.cal button.d{background:#fff}
+.stp button{background:#fff}
+.sticky{background:var(--bg);box-shadow:0 -10px 16px var(--bg)}
+.toast{background:#402260;color:#fff}
+.who{background:#F6DED2;color:#4C0F10}
+.back{background:#fff}
+.map{background:linear-gradient(135deg,#6B8F5A 0%,#9DBB74 45%,#8FB3C9 100%)}
+.map span{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pue{display:block}
+.hi{display:flex;align-items:flex-end;gap:10px}
+.hi .tx2{flex:1;display:flex;flex-direction:column;gap:6px}
+.hi .pue{height:130px;margin-bottom:-6px}
+.bub{position:relative;background:#fff;border:2px solid #402260;border-radius:16px;padding:8px 12px;font-weight:700;font-size:15px;color:#402260;align-self:flex-start}
+.infop{display:flex;align-items:center;gap:10px}
+.infop .pue{height:84px;flex-shrink:0}
+.okp{align-self:center;height:170px}
+.prevbar{background:#402260;color:#fff;text-align:center;font-weight:800;padding:8px;font-size:14px}
+</style>
+</head>
+<body><div class="prevbar">Vista previa del diseño · no reserves acá</div>
+<!-- 09/11/2026 (Lucas): «cuando apretamos cualquier botón tiene que pasar algo». Va incluido en TODAS las pantallas (include('BotonesComun')).
+     1) Al tocar: el botón se hunde y se ilumina al instante (antes de que conteste el servidor).
+     2) Si ese toque llama al servidor: el botón queda «trabajando» (pulso + puntitos) y no se puede volver a tocar hasta que conteste.
+     3) Si tarda más de medio segundo: barrita arriba y cartelito «Cargando…» abajo, para que se note que la app está haciendo algo.
+     No cambia ningún texto ni ninguna función de las pantallas: solo se engancha a google.script.run. -->
+<style>
+button, .btn, .chip, [data-a], .tl, .ent button { -webkit-tap-highlight-color: transparent; }
+button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform: scale(.97); filter: brightness(1.25); transition: transform .06s, filter .06s; }
+.gb-toc { filter: brightness(1.3) !important; box-shadow: 0 0 0 3px rgba(255, 209, 0, .55) !important; }
+.gb-busy { position: relative; cursor: progress !important; animation: gbPulso 1s ease-in-out infinite; }
+.gb-busy::after { content: "…"; position: absolute; right: 10px; top: 50%; transform: translateY(-58%); font-weight: 800; letter-spacing: 1px; animation: gbPts 1s steps(3) infinite; }
+@keyframes gbPulso { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+@keyframes gbPts { 0% { opacity: .3; } 50% { opacity: 1; } 100% { opacity: .3; } }
+#gbBarra { position: fixed; left: 0; top: 0; height: 4px; width: 0; background: #ffd100; z-index: 99999; transition: width .25s ease, opacity .3s; opacity: 0; pointer-events: none; }
+#gbBarra.on { opacity: 1; width: 75%; transition: width 6s cubic-bezier(.1, .7, .2, 1), opacity .2s; }
+#gbCartel { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #2a2a2b; color: #f5efe8; border: 2px solid #ffd100; border-radius: 999px; padding: 6px 14px; font: 700 15px/1.2 Manrope, system-ui, sans-serif; z-index: 99998; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#gbCartel.on { opacity: 1; }
+</style>
+<script>
+(function () {
+  if (window.__gbBotones) return; window.__gbBotones = true;
+  var ULT = null, PEND = 0, TBAR = null;
+  var SEL = 'button, .btn, .chip, [data-a], .tl, [role="button"]';
+  function barra() { var b = document.getElementById('gbBarra'); if (!b) { b = document.createElement('div'); b.id = 'gbBarra'; document.body.appendChild(b); } return b; }
+  function cartel() { var c = document.getElementById('gbCartel'); if (!c) { c = document.createElement('div'); c.id = 'gbCartel'; document.body.appendChild(c); } return c; }
+  // 1) feedback al toque
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest(SEL) : null; if (!t) return;
+    if (t.classList.contains('gb-busy')) {   // ya está trabajando: no dos veces
+      // 24/11 (Lucas, Mayoristas: «no me deja tocar»): nunca callado. Avisa que está trabajando; si pasaron 15 s, lo destraba y deja pasar el toque.
+      var desde = +(t.getAttribute('data-gb-desde') || 0);
+      if (desde && Date.now() - desde > 15000) { t.classList.remove('gb-busy'); t.removeAttribute('aria-busy'); t.removeAttribute('data-gb-desde'); }
+      else { var c0 = cartel(); c0.textContent = 'Está trabajando… esperá un toque'; c0.classList.add('on'); clearTimeout(c0._t); c0._t = setTimeout(function () { if (!PEND) c0.classList.remove('on'); }, 2500); e.stopPropagation(); e.preventDefault(); return; }
+    }
+    ULT = { el: t, t: Date.now() };
+    t.classList.add('gb-toc'); setTimeout(function () { t.classList.remove('gb-toc'); }, 220);
+  }, true);
+  // 09/11 (Lucas): en el inicio (elegir usuario / PIN) no se muestra nada: recién después de iniciar sesión
+  function enLogin() { var ids = ['screen-quien', 'screen-pin', 'screen-login', 's-login', 's-pin']; for (var i = 0; i < ids.length; i++) { var x = document.getElementById(ids[i]); if (x && x.offsetParent !== null && getComputedStyle(x).display !== 'none' && !x.hidden) return true; } return false; }
+  function empezar(el) {
+    PEND++;
+    if (el && document.body.contains(el)) { el.classList.add('gb-busy'); el.setAttribute('aria-busy', 'true'); el.setAttribute('data-gb-desde', String(Date.now())); }
+    if (PEND === 1) { clearTimeout(TBAR); TBAR = setTimeout(function () { if (PEND > 0) { barra().classList.add('on'); var ra = document.getElementById('rcAct'); if (ra && !ra.hidden) return; /* 22/11 (Lucas: dos «cargando» a la vez): si arriba ya dice «↻ actualizando…», no se suma el cartel de abajo */ var c = cartel(); c.textContent = (el && /guard|registr|pag|cerr|confirm|factur|anul|retir|entreg|cobr|abr/i.test(el.textContent || '')) ? 'Guardando…' : 'Cargando…'; c.classList.add('on'); } }, 500); }
+  }
+  function terminar(el) {
+    PEND = Math.max(0, PEND - 1);
+    if (el) { el.classList.remove('gb-busy'); el.removeAttribute('aria-busy'); el.removeAttribute('data-gb-desde'); }
+    if (!PEND) { clearTimeout(TBAR); var b = document.getElementById('gbBarra'); if (b) b.classList.remove('on'); var c = document.getElementById('gbCartel'); if (c) c.classList.remove('on'); }
+  }
+  // 2) engancharse a google.script.run (sin cambiar cómo lo usan las pantallas)
+  var DUP = {};
+  function gbCopia(x) { try { return x === undefined ? x : JSON.parse(JSON.stringify(x)); } catch (e) { return x; } }   // cada pantalla recibe su copia
+  function envolver(run, ok, fail) {
+    return new Proxy(run, { get: function (o, k) {
+      if (k === 'withSuccessHandler') return function (f) { return envolver(o, f, fail); };
+      if (k === 'withFailureHandler') return function (f) { return envolver(o, ok, f); };
+      if (k === 'withUserObject') return function (u) { return envolver(o.withUserObject(u), ok, fail); };
+      var fn = o[k]; if (typeof fn !== 'function') return fn;
+      return function () {
+        // 12/11 (lentitud): la misma lectura (get…, mismos datos) pedida varias veces a la vez se pide UNA sola vez a Google
+        // y la respuesta les llega a todas (solo mientras está en camino: lo que se pide después siempre va a Google). Las que guardan algo nunca se juntan.
+        var args = [].slice.call(arguments), clave = null, okL = ok, failL = fail;
+        if (/^get/.test(String(k))) { try { clave = String(k) + '|' + JSON.stringify(args); } catch (e) { clave = null; } }
+        else DUP = {};   // algo que guarda: lo que se leyó antes ya no sirve (la próxima lectura va a Google de nuevo)
+        if (clave) {
+          var D = DUP[clave];
+          if (D && D.vuela) {
+            D.esperan.push([okL, failL]);
+            return;
+          }
+          D = DUP[clave] = { vuela: true, esperan: [], t: 0, res: null, err: false };
+          var ok0 = okL, fail0 = failL;
+          okL = function (a, b) { D.vuela = false; if (DUP[clave] === D) delete DUP[clave]; var E = D.esperan; D.esperan = []; if (ok0) ok0(a, b); E.forEach(function (x) { try { if (x[0]) x[0](gbCopia(a)); } catch (e) {} }); };
+          failL = function (a, b) { D.vuela = false; D.t = 0; D.err = true; D.res = a; if (DUP[clave] === D) delete DUP[clave]; var E = D.esperan; D.esperan = []; if (fail0) fail0(a, b); E.forEach(function (x) { try { if (x[1]) x[1](a); } catch (e) {} }); };
+        }
+        var el = ULT && Date.now() - ULT.t < 600 ? ULT.el : null, listo = false;
+        if (el) ULT = null;   // un toque marca una sola llamada (la primera)
+        var calla = enLogin();   // en el inicio (usuario / PIN) no se muestra nada
+        var fin = function () { if (listo) return; listo = true; clearTimeout(tope); if (!calla) terminar(el); };
+        var tope = setTimeout(fin, 45000);   // por las dudas: nunca queda trabado
+        if (!calla) empezar(el);
+        var r = o;
+        r = r.withSuccessHandler(function (a, b) { fin(); if (okL) return okL(a, b); });
+        r = r.withFailureHandler(function (a, b) { fin(); if (failL) return failL(a, b); });
+        return r[k].apply(r, arguments);
+      };
+    } });
+  }
+  try {
+    if (window.google && google.script && google.script.run && !google.script.__gbOk) {
+      google.script.__gbOk = true;
+      var p = envolver(google.script.run, null, null);
+      Object.defineProperty(google.script, 'run', { value: p, configurable: true, writable: true });
+    }
+  } catch (e) {}
+})();
+</script>
+
+
+<div id="s-inicio" class="screen">
+  <div class="vhero"><video id="vch" src="../videos/chacra-web.mp4" poster="../videos/chacra-poster.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="tx">Así es la chacra 👇</span><button class="snd" id="vsnd" type="button">🔊 Activar sonido</button></div>
+  <div class="pub">
+    <div class="hi"><div class="tx2"><span class="ey">Abalauquen · Las Golondrinas · Lago Puelo</span><h1 style="font-size:34px">Vení a la chacra</h1><span class="hint">Dulces regionales. Elegí a qué venís y te mostramos los días disponibles.</span></div><img class="pue" src="img/p24.webp" alt="Puelito"></div>
+    <button class="opt main" id="goVisita"><span class="row"><span class="ic">👨‍👩‍👧</span><span style="flex:1"><b>Hacer visita guiada</b><span class="hint" id="horV"></span></span><span class="hint" style="font-size:22px">›</span></span><span class="gratis">¡GRATIS!</span><span class="hint">Unos 40 min: plantaciones, zona de elaboración y degustación de todos los sabores.</span></button>
+    <button class="opt" id="goCompra"><span class="row"><span class="ic" style="background:var(--good-soft)">🛍️</span><span style="flex:1"><b>Ir a comprar</b><span class="hint" id="horC"></span></span><span class="hint" style="font-size:22px">›</span></span></button>
+    <a class="btn b" id="mapsLink" target="_blank" rel="noopener">📍 Cómo llegar</a>
+    <a class="btn wa" id="wspLink" target="_blank" rel="noopener">💬 ¿Dudas? Escribinos · 294 489-7005</a>
+    <div class="hint" style="text-align:center">Horarios sujetos a cambios por clima: si pasa, te avisamos.</div>
+  </div>
+</div>
+
+<div id="s-reserva" class="screen" hidden>
+  <div class="pub">
+    <div class="top"><button class="back" id="resBack">Volver</button><span class="who">Abalauquen</span></div>
+    <div class="seg2"><button id="tV">Visita guiada</button><button id="tC">Ir a comprar</button></div>
+    <div id="titV" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h1>Visita guiada</h1><span class="hint">~40 min · plantaciones, elaboración y degustación</span></div><span class="gratis">GRATIS</span></div>
+    <div id="titC"><h1>Venir a comprar</h1><span class="hint">Avisanos qué día venís así te esperamos con la dulcería abierta.</span></div>
+    <div class="info infop"><img class="pue" src="img/p27.webp" alt=""><span>📅 Se puede reservar <b>hasta 2 meses antes</b>. Si querés venir más adelante, volvé a entrar cuando se habilite la fecha.</span></div>
+    <div class="seg3" id="meses"></div>
+    <div class="cal" id="cal"></div>
+    <span class="lbl" id="horaLbl">¿A qué hora?</span>
+    <div class="chips" id="horas"></div>
+    <div class="row2" id="gente">
+      <div class="fl"><span class="lbl">Mayores</span><div class="stp"><button id="mayM" aria-label="Menos">−</button><input id="may" inputmode="numeric" value="2" aria-label="Mayores"><button id="mayP" aria-label="Más">+</button></div></div>
+      <div class="fl"><span class="lbl">Menores</span><div class="stp"><button id="menM" aria-label="Menos">−</button><input id="men" inputmode="numeric" value="0" aria-label="Menores"><button id="menP" aria-label="Más">+</button></div></div>
+    </div>
+    <label class="fl"><span class="lbl">Nombre de quien nos visita <span style="color:var(--accent)">*</span></span><input class="txt" id="fNom" placeholder="ej: Familia Golondrinas" autocomplete="name"></label>
+    <div class="row2"><label class="fl"><span class="lbl">WhatsApp <span style="color:var(--accent)">*</span></span><input class="txt" id="fTel" placeholder="294 412-3456" inputmode="tel" autocomplete="tel"></label><label class="fl"><span class="lbl">Email <span style="color:var(--accent)">*</span></span><input class="txt" id="fMail" placeholder="tu@email.com" inputmode="email" autocomplete="email"></label></div>
+    <button class="chk on" id="fNov"><i>✓</i>Quiero recibir novedades de Abalauquen por email</button>
+    <div class="errm" id="resErr"></div>
+    <div class="sticky"><button class="btn y" id="resOk">Reservar visita</button></div>
+  </div>
+</div>
+
+<div id="s-ok" class="screen" hidden>
+  <div class="pub">
+    <img class="pue okp" src="img/p28.webp" alt="Puelito">
+    <h1 style="text-align:center">¡Te esperamos!</h1>
+    <div class="card" style="align-items:center;text-align:center;gap:4px;border:2px solid var(--accent)"><b style="font-size:18px" id="okCuando"></b><span class="hint" id="okQue"></span></div>
+    <span class="hint" style="text-align:center">Te mandamos todo esto por email (si no lo ves, revisá Spam o Promociones).</span>
+    <a class="btn wa" id="wspConf" target="_blank" rel="noopener">💬 Recibir la confirmación por WhatsApp</a>
+    <div class="card" style="border:2px solid var(--blue);background:var(--blue-soft)"><span class="lbl" style="color:var(--blue)">📍 Cómo llegar</span>
+      <div class="map"><span>Las Golondrinas · Lago Puelo</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:16px"><span>🚗 Tenemos <b>estacionamiento propio</b>.</span><span>🔔 Al llegar, <b>tocá el timbre</b>.</span></div>
+      <a class="btn y" id="mapsLink2" target="_blank" rel="noopener">Abrir en Google Maps</a>
+    </div>
+    <div class="card" style="border:2px solid var(--warn)"><span class="lbl" style="color:var(--warn)">¿No podés venir?</span><span class="hint">Avisanos así reorganizamos el día. Podés escribirnos o cancelar vos mismo:</span>
+      <div class="row2"><a class="btn wa" id="wspLink2" target="_blank" rel="noopener">WhatsApp</a><button class="btn r" id="okCancel">Cancelar turno</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="s-cancel" class="screen" hidden>
+  <div class="pub">
+    <div class="okic" id="cIc" style="background:var(--warn-soft);color:var(--warn)">!</div>
+    <h1 style="text-align:center" id="cTit">Cancelar tu turno</h1>
+    <div class="card" style="align-items:center;text-align:center;gap:4px" id="cCard"><span class="hint">Cargando…</span></div>
+    <div class="errm" id="cErr"></div>
+    <button class="btn r" id="cOk" hidden>Sí, cancelar mi turno</button>
+    <button class="btn b" id="cVolver">Volver al inicio</button>
+  </div>
+</div>
+
+<script>
+  var GIABA_BASE_URL = "https://abalauquen.github.io/giaba-app/web/";
+  var CANCELAR = (function(){try{return (new URLSearchParams(location.search).get("cancelar")||"").replace(/[^\w-]/g,"");}catch(e){return "";}})(), TOKEN = (function(){try{return (new URLSearchParams(location.search).get("t")||"").replace(/[^\w-]/g,"");}catch(e){return "";}})();
+</script>
+<script>
+(function(){
+  "use strict";
+  const el = (id) => document.getElementById(id);
+  // v3: flecha + texto en «Volver» y cada toque se marca
+  el("resBack").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' + el("resBack").innerHTML;
+  document.addEventListener("pointerdown", function(e){ const k = e.target.closest && e.target.closest(".btn,.chip,.opt,.seg2 button,.seg3 button,.cal button,.stp button"); if (!k) return; k.classList.add("pressed"); setTimeout(function(){ k.classList.remove("pressed"); }, 160); }, { passive: true });
+
+  const WSP = "542944897005", MAPS = "https://maps.app.goo.gl/1iuMgq2gwnkn5ubW7";
+  ["mapsLink","mapsLink2"].forEach(function(i){ el(i).href = MAPS; });
+  el("wspLink").href = "https://wa.me/" + WSP + "?text=" + encodeURIComponent("Hola! Tengo una consulta sobre la visita a la chacra.");
+  const SC = ["inicio","reserva","ok","cancel"];
+  function show(n){ SC.forEach(function(s){ el("s-"+s).hidden = s !== n; }); window.scrollTo(0,0); }
+  function gs(){ return typeof google !== "undefined" && google.script && google.script.run; }
+  const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  function pf(s){ const p = s.split("/"); return new Date(+p[2], +p[1]-1, +p[0]); }
+  function fTxt(fecha, hora){ const d = pf(fecha); return DIAS[d.getDay()].replace(/^./, function(c){ return c.toUpperCase(); }) + " " + d.getDate() + " de " + MESES[d.getMonth()] + (hora && hora !== "A definir" ? " · " + hora : ""); }
+
+  let D = null;
+  const R = { tipo: "visita", mes: -1, fecha: "", hora: "", may: 2, men: 0, nov: true };
+  function cargar(cb){
+    if (!gs()) return;
+    google.script.run.withSuccessHandler(function(r){ if (r && r.status === "ok"){ D = r; pintarInicio(); if (cb) cb(); } })
+      .withFailureHandler(function(){ el("resErr").textContent = "Sin conexión. Probá de nuevo en un rato."; }).getChacraPublico();
+  }
+  function pintarInicio(){
+    el("horV").textContent = D.horario.visita; el("horC").textContent = D.horario.compra;
+  }
+  el("goVisita").addEventListener("click", function(){ abrir("visita"); });
+  el("goCompra").addEventListener("click", function(){ abrir("compra"); });
+  el("resBack").addEventListener("click", function(){ show("inicio"); });
+  el("tV").addEventListener("click", function(){ R.tipo = "visita"; R.fecha = ""; R.hora = ""; R.mes = -1; pintarRes(); });
+  el("tC").addEventListener("click", function(){ R.tipo = "compra"; R.fecha = ""; R.hora = ""; R.mes = -1; pintarRes(); });
+  function abrir(t){ R.tipo = t; R.fecha = ""; R.hora = ""; R.mes = -1; el("resErr").textContent = ""; show("reserva"); if (!D) { el("cal").innerHTML = '<div class="empty" style="grid-column:1/-1">Cargando días…</div>'; cargar(pintarRes); } else pintarRes(); }
+
+  function mesesDisp(){
+    const ms = []; const lista = D ? D.disp[R.tipo] : [];
+    const hoy = D ? pf(D.hoy) : new Date();
+    for (let i = 0; i < 3; i++){ const m = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1); if (i < 2 || lista.some(function(x){ const d = pf(x.fecha); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); })) ms.push(m); }
+    return ms;
+  }
+  function pintarRes(){
+    const vis = R.tipo === "visita";
+    el("tV").className = vis ? "on" : ""; el("tC").className = vis ? "" : "on";
+    el("titV").hidden = !vis; el("titC").hidden = vis; el("gente").hidden = !vis;
+    el("resOk").textContent = vis ? "Reservar visita" : "Avisar que venimos";
+    if (!D) return;
+    const ms = mesesDisp(), lista = D.disp[R.tipo];
+    // 01/11 (v3): abre en el primer mes que tiene días libres
+    if (R.mes < 0){ R.mes = ms.findIndex(function(m){ return lista.some(function(x){ const d = pf(x.fecha); return d.getMonth() === m.getMonth() && d.getFullYear() === m.getFullYear(); }); }); if (R.mes < 0) R.mes = 0; }
+    if (R.mes >= ms.length) R.mes = 0;
+    el("meses").className = ms.length === 3 ? "seg3" : "seg2";
+    el("meses").innerHTML = ms.map(function(m, i){ return '<button class="'+(i === R.mes ? "on" : "")+'" data-i="'+i+'">'+MESES[m.getMonth()].replace(/^./, function(c){ return c.toUpperCase(); })+'</button>'; }).join("");
+    Array.prototype.forEach.call(el("meses").children, function(b){ b.addEventListener("click", function(){ R.mes = +b.dataset.i; pintarRes(); }); });
+    const m = ms[R.mes], map = {};
+    D.disp[R.tipo].forEach(function(x){ map[x.fecha] = x; });
+    const first = new Date(m.getFullYear(), m.getMonth(), 1), dow = (first.getDay() + 6) % 7, nd = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    let h = ["L","M","M","J","V","S","D"].map(function(x){ return '<span class="h">'+x+'</span>'; }).join("");
+    for (let i = 0; i < dow; i++) h += '<span></span>';
+    for (let d = 1; d <= nd; d++){
+      const k = ("0"+d).slice(-2) + "/" + ("0"+(m.getMonth()+1)).slice(-2) + "/" + m.getFullYear();
+      h += map[k] ? '<button class="d'+(R.fecha === k ? " sel" : "")+'" data-f="'+k+'">'+d+'</button>' : '<span class="d">'+d+'</span>';
+    }
+    el("cal").innerHTML = h;
+    Array.prototype.forEach.call(el("cal").querySelectorAll("[data-f]"), function(c){ if (c.dataset.f) c.addEventListener("click", function(){ R.fecha = c.dataset.f; R.hora = ""; pintarRes(); }); });
+    const dia = map[R.fecha];
+    el("horaLbl").textContent = dia ? "¿A qué hora? · " + fTxt(R.fecha) : (D.disp[R.tipo].length ? "Elegí un día disponible" : "No hay días disponibles por ahora. Escribinos por WhatsApp.");
+    const hs = dia ? dia.turnos.concat(vis ? [] : ["A definir"]) : [];
+    el("horas").innerHTML = hs.map(function(t){ return '<button class="chip'+(R.hora === t ? " on" : "")+'" data-h="'+t+'">'+(t === "A definir" ? "Todavía no sé" : t)+'</button>'; }).join("");
+    Array.prototype.forEach.call(el("horas").children, function(c){ c.addEventListener("click", function(){ R.hora = c.dataset.h; pintarRes(); }); });
+    el("may").value = R.may; el("men").value = R.men;
+    el("fNov").classList.toggle("on", R.nov); el("fNov").querySelector("i").textContent = R.nov ? "✓" : "";
+  }
+  ["may","men"].forEach(function(k){ const q = el(k); q.addEventListener("focus", function(){ q.select(); }); q.addEventListener("change", function(){ const n = parseInt(String(q.value).replace(/\D/g, ""), 10) || 0; R[k] = Math.max(k === "may" ? 1 : 0, Math.min(60, n)); pintarRes(); }); });
+  el("mayM").addEventListener("click", function(){ R.may = Math.max(1, R.may - 1); pintarRes(); });
+  el("mayP").addEventListener("click", function(){ R.may++; pintarRes(); });
+  el("menM").addEventListener("click", function(){ R.men = Math.max(0, R.men - 1); pintarRes(); });
+  el("menP").addEventListener("click", function(){ R.men++; pintarRes(); });
+  el("fNov").addEventListener("click", function(){ R.nov = !R.nov; pintarRes(); });
+
+  let RES = null, enviando = false;
+  el("resOk").addEventListener("click", function(){
+    if (enviando) return;
+    const nom = el("fNom").value.trim(), tel = el("fTel").value.trim(), mail = el("fMail").value.trim();
+    ["fNom","fTel","fMail"].forEach(function(i){ el(i).classList.remove("err"); });
+    let err = "";
+    if (!R.fecha) err = "Elegí el día";
+    else if (!R.hora) err = "Elegí el horario";
+    else if (!nom){ err = "Falta el nombre"; el("fNom").classList.add("err"); }
+    else if (tel.replace(/\D/g,"").length < 8){ err = "Revisá el WhatsApp"; el("fTel").classList.add("err"); }
+    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ err = "Revisá el email"; el("fMail").classList.add("err"); }
+    el("resErr").textContent = err; if (err || !gs()) return;
+    enviando = true; el("resOk").classList.add("off"); el("resOk").textContent = "Reservando…";
+    google.script.run.withSuccessHandler(function(r){
+      enviando = false; el("resOk").classList.remove("off"); pintarRes();
+      if (r && r.status === "ok"){ RES = r; pintarOk(); show("ok"); }
+      else { el("resErr").textContent = (r && r.msg) || "No se pudo reservar"; if (r && /disponible/.test(r.msg || "")){ R.fecha = ""; cargar(pintarRes); } }
+    }).withFailureHandler(function(){ enviando = false; el("resOk").classList.remove("off"); pintarRes(); el("resErr").textContent = "Sin conexión. Probá de nuevo."; })
+      .reservarChacra({ tipo: R.tipo, fecha: R.fecha, hora: R.hora, may: R.may, men: R.men, nombre: nom, tel: tel, email: mail, novedades: R.nov });
+  });
+  function pintarOk(){
+    el("okCuando").textContent = fTxt(RES.fecha, RES.hora);
+    el("okQue").textContent = (RES.tipo === "visita" ? "Visita guiada · " + RES.nombre + " · " + RES.may + " mayor" + (RES.may === 1 ? "" : "es") + (RES.men ? " + " + RES.men + " menor" + (RES.men === 1 ? "" : "es") : "") : "Compra en la dulcería · " + RES.nombre);
+    el("wspConf").href = "https://wa.me/" + WSP + "?text=" + encodeURIComponent("Hola! Reservé " + (RES.tipo === "visita" ? "una visita guiada" : "para ir a la dulcería") + " el " + fTxt(RES.fecha, RES.hora) + " a nombre de " + RES.nombre + (RES.tipo === "visita" ? " (" + RES.may + " mayores" + (RES.men ? " + " + RES.men + " menores" : "") + ")" : "") + ".");
+    el("wspLink2").href = "https://wa.me/" + WSP + "?text=" + encodeURIComponent("Hola! Soy " + RES.nombre + ", tenía turno el " + fTxt(RES.fecha, RES.hora) + " y no voy a poder ir.");
+  }
+  el("okCancel").addEventListener("click", function(){ if (RES) abrirCancel(RES.id, RES.token); });
+
+  // ---- cancelar (desde el link del email o desde la confirmación) ----
+  let CX = null;
+  function abrirCancel(id, tok){
+    CX = { id: id, t: tok }; show("cancel");
+    el("cTit").textContent = "Cancelar tu turno"; el("cIc").textContent = "!"; el("cOk").hidden = true; el("cErr").textContent = "";
+    el("cCard").innerHTML = '<span class="hint">Cargando…</span>';
+    if (!gs()) return;
+    google.script.run.withSuccessHandler(function(r){
+      if (!r || r.status !== "ok"){ el("cCard").innerHTML = '<span class="hint">No encontramos esa reserva.</span>'; return; }
+      const x = r.r;
+      el("cCard").innerHTML = '<b style="font-size:18px">'+fTxt(x.fecha, x.hora)+'</b><span class="hint">'+(x.tipo === "Visita" ? "Visita guiada" : "Compra")+' · '+x.nombre.replace(/[<>&]/g,"")+'</span>';
+      if (x.estado === "Canceló" || x.estado === "Cancelada por nosotros"){ el("cTit").textContent = "Este turno ya está cancelado"; }
+      else el("cOk").hidden = false;
+    }).getReservaChacra(id, tok);
+  }
+  el("cOk").addEventListener("click", function(){
+    el("cOk").hidden = true;
+    google.script.run.withSuccessHandler(function(r){
+      if (r && r.status === "ok"){ el("cTit").textContent = "Listo, cancelamos tu turno"; el("cIc").textContent = "✓"; el("cErr").textContent = ""; }
+      else { el("cOk").hidden = false; el("cErr").textContent = (r && r.msg) || "No se pudo cancelar"; }
+    }).withFailureHandler(function(){ el("cOk").hidden = false; el("cErr").textContent = "Sin conexión. Probá de nuevo."; }).cancelarReservaChacra(CX.id, CX.t);
+  });
+  el("cVolver").addEventListener("click", function(){ show("inicio"); });
+
+  if (CANCELAR) abrirCancel(CANCELAR, TOKEN); else show("inicio");
+  cargar();
+})();
+</script>
+<script>(function(){var v=document.getElementById("vch"),b=document.getElementById("vsnd");if(!v||!b)return;b.addEventListener("click",function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}b.textContent=v.muted?"🔊 Activar sonido":"🔇 Silenciar";});})();</script>
+</body>
+</html>

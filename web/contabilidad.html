@@ -2197,8 +2197,21 @@ function impPint(){
      ${op?`<div class="jr"><div class="row"><span class="hint">Ventas (neto)</span><b>${fm(x.base)}</b></div><div class="al"><span>Alícuota</span><input inputmode="decimal" placeholder="%" aria-label="Alícuota ${esc(x.juris)}" data-al="${esc(x.juris)}" value="${x.alic===null?"":String(x.alic).replace(".",",")}" onchange="alic(this.dataset.al,this.value)"><span>%</span></div>
        ${x.impuesto!==null?`<div class="row"><span class="hint">Impuesto</span><b>${fm(x.impuesto)}</b></div>`:""}${x.perc?`<div class="row"><span class="hint">Percepciones sufridas</span><b>− ${fm(x.perc)}</b></div>`:""}${x.aFavorAnt?`<div class="row"><span class="hint">A favor de la DDJJ anterior</span><b>− ${fm(x.aFavorAnt)}</b></div>`:""}<div class="row"><span class="lbl">A pagar</span><b class="neg">${x.aPagar===null?"—":fm(x.aPagar)}</b></div></div>`:""}`;}).join(""):'<div class="empty">Todavía no hay facturas de Adriana este mes.</div>'}</div>
    <div class="rr tt"><span>Total IIBB</span><b class="neg">${fm(r.iibbTotal)}</b></div></div>
+   ${impSinProv(r.iibbSinProv)}
    <div class="hint" style="margin-top:12px">Es una estimación con lo facturado en GIABA para ir viendo el mes; lo que se presenta lo define el estudio. La jurisdicción de cada venta es la que ya queda anotada en cada factura (regla de las contadoras).</div>`;
   $("impBody").innerHTML=h;
+}
+// 16/12 (Convenio de noviembre: CABA daba $ 55.930 de más): ventas cuyo cliente no tiene domicilio con provincia → quedan en la jurisdicción
+// anotada (casi siempre CABA) sin aviso. Se listan por cliente para completar el domicilio; al completarlo se recalcula solo.
+let SPOPEN=false;
+function impSinProv(L){
+  if(!L||!L.length)return "";
+  const g={};L.forEach(x=>{const k=(x.cliente||"(sin nombre)")+"|"+x.origen;(g[k]=g[k]||{c:x.cliente||"(sin nombre)",o:x.origen,j:x.juris,n:0,t:0}).n++;g[k].t+=Number(x.neto)||0;});
+  const G=Object.values(g).sort((a,b)=>b.t-a.t),tot=G.reduce((a,x)=>a+x.t,0);
+  return `<div class="card" style="margin-top:12px;border-color:var(--warn)"><div class="card-t" style="color:var(--warn)">⚠ ${L.length} venta${L.length===1?"":"s"} sin provincia del cliente · ${fm(tot)} neto</div>
+   <span class="note">No se sabe de qué provincia es el cliente, así que quedaron en la jurisdicción anotada en la factura (casi siempre CABA). Completá el domicilio del cliente (Mayoristas › Clientes) o la dirección de envío del pedido, y se recalcula solo.</span>
+   <button class="btn2" style="margin-top:8px" onclick="SPOPEN=!SPOPEN;impPint()">${SPOPEN?"Ocultar":"Ver detalle"} (${G.length} cliente${G.length===1?"":"s"})</button>
+   ${SPOPEN?G.map(x=>`<div class="row"><span>${esc(x.c)}<br><small class="hint">${esc(x.o)} · ${x.n} factura${x.n===1?"":"s"} · quedó en ${esc(x.j)}</small></span><b>${fm(x.t)}</b></div>`).join(""):""}</div>`;
 }
 function alic(j,v){const n=parseFloat(String(v).replace(",","."));if(isNaN(n))return;
   run("guardarAlicuotaIIBB",j,Math.max(0,n)).then(x=>{if(x&&x.status==="ok"){t("Alícuota guardada");JOPEN=j;olvidar(/^getImpuestosMes/);impPint();}else t("No se pudo",true);});}

@@ -16,7 +16,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Abalauquen · Vení a la chacra</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Asap+Condensed:wght@800&family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* 01/11: estética v3, igual al mockup aprobado (mockup-chacra-v3.html, pantallas 10–14). Página pública: no lee nada guardado en el celu (así abre igual desde Instagram). */
 :root{--bg:#1b1b1c; --surface:#262627; --s2:rgba(255,255,255,.07); --line:#3a3a3b; --line-2:#545456; --inp:#141414;
@@ -197,6 +197,42 @@ a.btn{cursor:pointer}
 .vhero .snd{position:absolute;right:12px;bottom:12px;z-index:2;height:48px;padding:0 16px;border-radius:999px;border:0;background:#ffd100;color:#1a1305;font:800 16px Manrope,sans-serif;display:flex;align-items:center;gap:8px}
 .vhero .tx{position:absolute;left:14px;bottom:14px;z-index:2;font-weight:800;font-size:15px;color:#f5efe8;max-width:55%}
 </style>
+<style>
+/* 17/12 · estética del Club MermeLover (clara, crema, violeta y amarillo, Puelito) */
+:root{--bg:#F5EFE8; --surface:#FFF8EE; --s2:rgba(64,34,96,.06); --line:#E6D9C9; --line-2:#D8C7B3; --inp:#FFFFFF;
+  --ink:#1D1E1B; --ink-mid:#4A3F36; --ink-soft:#7F7166;
+  --accent:#FFD100; --accent-ink:#1a1305; --accent-soft:#FFF4CC;
+  --good:#2E7D4F; --good-soft:#E3F1E7; --warn:#B45F06; --warn-soft:#FBEBD7; --red:#A8182E; --red-soft:#F8E1E3; --blue:#283443; --blue-soft:#E6EBF2; --wa:#25d366;}
+html,body{font-family:Gabarito,Manrope,system-ui,sans-serif}
+h1{font-family:'Asap Condensed',Gabarito,sans-serif;font-weight:800;text-transform:uppercase;color:#402260;letter-spacing:.01em}
+.pub .ey{color:#A8182E}
+.opt,.card{box-shadow:0 6px 18px rgba(76,15,16,.07)}
+.opt.main{border-color:#402260;border-width:3px}
+.opt .ic{background:#F6DED2}
+.gratis{background:#402260;color:#fff}
+.chip.on,.fr.on .t b,.mgrid button.on,.dgrid button.on,.st{color:#1a1305}
+.chip.on small{color:#4A3F36}
+.btn.ol,.btn.dash{color:#402260;border-color:#402260}
+.wrb{color:#4A3F36}.wrb b{color:#B45F06}
+input[type=date].txt,input[type=time].txt{color-scheme:light}
+.cal .d{color:#B9AC9E}
+.cal button.d{background:#fff}
+.stp button{background:#fff}
+.sticky{background:var(--bg);box-shadow:0 -10px 16px var(--bg)}
+.toast{background:#402260;color:#fff}
+.who{background:#F6DED2;color:#4C0F10}
+.back{background:#fff}
+.map{background:linear-gradient(135deg,#6B8F5A 0%,#9DBB74 45%,#8FB3C9 100%)}
+.map span{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pue{display:block}
+.hi{display:flex;align-items:flex-end;gap:10px}
+.hi .tx2{flex:1;display:flex;flex-direction:column;gap:6px}
+.hi .pue{height:130px;margin-bottom:-6px}
+.bub{position:relative;background:#fff;border:2px solid #402260;border-radius:16px;padding:8px 12px;font-weight:700;font-size:15px;color:#402260;align-self:flex-start}
+.infop{display:flex;align-items:center;gap:10px}
+.infop .pue{height:84px;flex-shrink:0}
+.okp{align-self:center;height:170px}
+</style>
 </head>
 <body>
 <!-- 09/11/2026 (Lucas): «cuando apretamos cualquier botón tiene que pasar algo». Va incluido en TODAS las pantallas (include('BotonesComun')).
@@ -301,7 +337,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 <div id="s-inicio" class="screen">
   <div class="vhero"><video id="vch" src="../mail/videos/chacra-web.mp4" poster="../mail/videos/chacra-poster.jpg" autoplay muted loop playsinline preload="metadata"></video><span class="tx">Así es la chacra 👇</span><button class="snd" id="vsnd" type="button">🔊 Activar sonido</button></div>
   <div class="pub">
-    <div style="display:flex;flex-direction:column;gap:6px"><span class="ey">Abalauquen · Las Golondrinas · Lago Puelo</span><h1 style="font-size:28px">Vení a la chacra</h1><span class="hint">Dulces regionales. Elegí a qué venís y te mostramos los días disponibles.</span></div>
+    <div class="hi"><div class="tx2"><span class="ey">Abalauquen · Las Golondrinas · Lago Puelo</span><h1 style="font-size:34px">Vení a la chacra</h1><span class="hint">Dulces regionales. Elegí a qué venís y te mostramos los días disponibles.</span></div><img class="pue" src="../img/puelito/p24.webp" alt="Puelito"></div>
     <button class="opt main" id="goVisita"><span class="row"><span class="ic">👨‍👩‍👧</span><span style="flex:1"><b>Hacer visita guiada</b><span class="hint" id="horV"></span></span><span class="hint" style="font-size:22px">›</span></span><span class="gratis">¡GRATIS!</span><span class="hint">Unos 40 min: plantaciones, zona de elaboración y degustación de todos los sabores.</span></button>
     <button class="opt" id="goCompra"><span class="row"><span class="ic" style="background:var(--good-soft)">🛍️</span><span style="flex:1"><b>Ir a comprar</b><span class="hint" id="horC"></span></span><span class="hint" style="font-size:22px">›</span></span></button>
     <a class="btn b" id="mapsLink" target="_blank" rel="noopener">📍 Cómo llegar</a>
@@ -316,7 +352,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     <div class="seg2"><button id="tV">Visita guiada</button><button id="tC">Ir a comprar</button></div>
     <div id="titV" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h1>Visita guiada</h1><span class="hint">~40 min · plantaciones, elaboración y degustación</span></div><span class="gratis">GRATIS</span></div>
     <div id="titC"><h1>Venir a comprar</h1><span class="hint">Avisanos qué día venís así te esperamos con la dulcería abierta.</span></div>
-    <div class="info">📅 Se puede reservar <b>hasta 2 meses antes</b>. Si querés venir más adelante, volvé a entrar cuando se habilite la fecha.</div>
+    <div class="info infop"><img class="pue" src="../img/puelito/p27.webp" alt=""><span>📅 Se puede reservar <b>hasta 2 meses antes</b>. Si querés venir más adelante, volvé a entrar cuando se habilite la fecha.</span></div>
     <div class="seg3" id="meses"></div>
     <div class="cal" id="cal"></div>
     <span class="lbl" id="horaLbl">¿A qué hora?</span>
@@ -335,12 +371,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 
 <div id="s-ok" class="screen" hidden>
   <div class="pub">
-    <div class="okic">✓</div>
+    <img class="pue okp" src="../img/puelito/p28.webp" alt="Puelito">
     <h1 style="text-align:center">¡Te esperamos!</h1>
     <div class="card" style="align-items:center;text-align:center;gap:4px;border:2px solid var(--accent)"><b style="font-size:18px" id="okCuando"></b><span class="hint" id="okQue"></span></div>
     <span class="hint" style="text-align:center">Te mandamos todo esto por email (si no lo ves, revisá Spam o Promociones).</span>
     <a class="btn wa" id="wspConf" target="_blank" rel="noopener">💬 Recibir la confirmación por WhatsApp</a>
-    <div class="card" style="border:2px solid var(--blue);background:#132a38"><span class="lbl" style="color:var(--blue)">📍 Cómo llegar</span>
+    <div class="card" style="border:2px solid var(--blue);background:var(--blue-soft)"><span class="lbl" style="color:var(--blue)">📍 Cómo llegar</span>
       <div class="map"><span>Las Golondrinas · Lago Puelo</span></div>
       <div style="display:flex;flex-direction:column;gap:6px;font-size:16px"><span>🚗 Tenemos <b>estacionamiento propio</b>.</span><span>🔔 Al llegar, <b>tocá el timbre</b>.</span></div>
       <a class="btn y" id="mapsLink2" target="_blank" rel="noopener">Abrir en Google Maps</a>

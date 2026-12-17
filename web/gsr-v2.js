@@ -89,6 +89,39 @@
       });
     });
   }
+  // ---- lecturas sin señal (16/12, Lucas: «todo lo que se pueda hacer para que la app no necesite internet, sobre todo Ferias») ----
+  // Cada lectura que sale bien queda guardada en el celu (la última de cada pantalla). Si después no hay señal, se muestra esa copia
+  // con un cartelito que dice de qué hora es, en vez de «no se pudo leer». Lo grande (más de 150 KB) no se guarda; quedan las 80 más nuevas.
+  var RC = "ap_rc:", RC_IX = "ap_rc_ix", RC_MAX = 80, RC_KB = 150;
+  function rcClave(n, a) { var q = quien(); return RC + (q ? String(q.nombre).toLowerCase() : "") + ":" + n + ":" + JSON.stringify(a).slice(0, 400); }
+  function rcGuardar(n, a, r) {
+    try {
+      var txt = JSON.stringify({ t: Date.now(), r: r }); if (txt.length > RC_KB * 1024) return;
+      var k = rcClave(n, a), ix = lsG(RC_IX, []); if (!Array.isArray(ix)) ix = [];
+      ix = ix.filter(function (x) { return x !== k; }); ix.push(k);
+      while (ix.length > RC_MAX) { try { localStorage.removeItem(ix.shift()); } catch (e) {} }
+      try { localStorage.setItem(k, txt); }
+      catch (e) { while (ix.length > 1) { try { localStorage.removeItem(ix.shift()); } catch (e2) {} try { localStorage.setItem(k, txt); break; } catch (e3) {} } }
+      lsS(RC_IX, ix);
+    } catch (e) {}
+  }
+  // solo copias de HOY (lo de ayer puede engañar: el stock llevado, la caja, los pedidos del día); salvo lo que casi no cambia
+  var RC_DIAS = { getProductosLocal: 1, getConfig: 1, getMisFerias: 1, getNotasFerias: 1 };
+  function rcLeer(n, a) { var c = lsG(rcClave(n, a), null); if (!c || !c.t) return null;
+    if (!RC_DIAS[n] && new Date(c.t).toDateString() !== new Date().toDateString()) return null; return c; }
+  function rcAviso(t) {
+    try {
+      var el = document.getElementById("apCopiaAviso");
+      if (!t) { if (el) el.remove(); return; }
+      if (!el) {
+        el = document.createElement("div"); el.id = "apCopiaAviso";
+        el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:99999;background:#3a3214;color:#FFD100;border:1px solid #6b5a14;border-radius:999px;padding:8px 16px;font:700 14px Manrope,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:92vw;text-align:center";
+        (document.body || document.documentElement).appendChild(el);
+      }
+      var d = new Date(t), hoy = new Date(), hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+      el.textContent = "📵 Sin señal · mostrando lo guardado " + (d.toDateString() === hoy.toDateString() ? "a las " + hh : "el " + d.getDate() + "/" + (d.getMonth() + 1) + " " + hh);
+    } catch (e) {}
+  }
   function llamar(n, a, ok, fail) {
     var mal = function (msg) { var e = new Error(msg); if (fail) fail(e); else if (window.console) console.error(e); };
     if (NADA[n]) return setTimeout(function () { if (ok) ok({ status: "ok" }); }, 0);
@@ -99,8 +132,10 @@
       ok(n === "validarAcceso" ? j.acc : { status: "ok", nombre: j.nombre, token: j.token, vence: j.vence, url: j.url, key: j.key });
     });
     if (PUBLICAS[n]) return post({ publica: true, fn: n, args: a }, 45000, function (j) { if (j && j.status === "ok") ok(j.r); else mal((j && j.msg) || "No se pudo. Probá de nuevo."); });
-    if (LEE.test(n)) return leer(n, a, function (j) {
-      if (j && j.status === "ok") return ok(j.r);
+    if (LEE.test(n) && navigator.onLine === false && n !== "validarAcceso") { var c0 = rcLeer(n, a); if (c0) { rcAviso(c0.t); return setTimeout(function () { ok(c0.r); }, 0); } }   // el celu ya sabe que no hay señal: no espera
+    if (LEE.test(n)) return leer(n, a, function (j, red) {
+      if (j && j.status === "ok") { rcGuardar(n, a, j.r); rcAviso(null); return ok(j.r); }
+      if (red || (j && j.status === "token" && !navigator.onLine)) { var c = rcLeer(n, a); if (c) { rcAviso(c.t); return ok(c.r); } }
       if (j && j.status === "token") return ok({ status: "denegado", msg: "Entrá de nuevo con tu PIN" });
       mal((j && j.msg) || "No se pudo leer de la base. Probá de nuevo en un ratito.");
     });

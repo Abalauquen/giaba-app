@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Abalauquen · Lista para comercios</title>
+<meta name="theme-color" content="#1b1b1c">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icono-192.png">
+<style>html,body,button,a,input,select,label,[onclick],[data-sku]{touch-action:manipulation}</style>
+<script>self.GIABA_GAS = "https://script.google.com/macros/s/AKfycbyDLSjq1q4g3iqG57B_of9Yj2RcAhXINWkm4sdhn1UhouMl7MeyuJwQNu5sOBpMH4atgQ/exec"; self.GIABA_APP_TAG = "comercios"; self.GIABA_SUPA = {"url":"https://hreocusmmfsdhasbqchw.supabase.co","key":"sb_publishable_BSKM0wDa4mEwvrZuJ1F0oQ_-5Wp8k_b"}; self.GIABA_SINQ = {"getResumenMovimientos":1,"getPedidosFeriaHoy":1,"getProduccionHoy":1,"getPartidas":1,"getNombresConAcceso":1,"getConfig":1,"getConfigProduccion":1,"getTamanosPorSabor":1,"getInsumosParaIncidente":1,"getPartida":1,"getEstadoPuesto":1,"getHistorialPuesto":1,"getAperturasPuesto":1,"getCanastoPuesto":1,"getCanastosFeria":1,"getStockFeria":1,"getCambiosRecientes":1};</script>
+<script src="gsr-v2.js"></script>
+
+
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abalauquen · Lista para comercios</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/asap-condensed@5.0.13/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gabarito@5.0.8/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gabarito@5.0.8/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gabarito@5.0.8/800.css">
+<style>
+/* 16/12 · Comercios interesados (mockup aprobado 16/12, claude/mockup-comercios-interesados.html, pantalla 1): página pública con la estética
+   de la tienda (crema y amarillo, Asap Condensed + Gabarito) y el logo real arriba. Todo obligatorio, nada preseleccionado. */
+:root{--crema:#FBF3E6;--ink:#1D1E1B;--bordo:#A8182E;--y:#FFD100;--linea:#d9c9ad;--mid:#6b6457;--rojo-s:#fde4e1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--crema);color:var(--ink);font-family:Gabarito,system-ui,sans-serif;font-size:16px}
+[hidden]{display:none!important}
+.w{max-width:520px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left)) 40px;display:flex;flex-direction:column;gap:10px}
+.logo{width:150px;display:block;margin:6px auto 22px}
+.t{font-family:'Asap Condensed',system-ui,sans-serif;font-weight:800;font-size:32px;text-transform:uppercase;line-height:.95;margin:0}
+.t span{color:var(--bordo)}
+.p{font-size:16px;color:#3d3a33;line-height:1.4;margin:4px 0 8px}
+.sec{font:800 13px Gabarito,system-ui,sans-serif;letter-spacing:.12em;color:var(--bordo);margin-top:12px}
+label{font-weight:700;font-size:15px;margin-top:6px}
+input{border:2px solid var(--linea);background:#fff;border-radius:10px;padding:13px;font:500 17px Gabarito,system-ui,sans-serif;color:var(--ink);width:100%}
+input:focus{outline:none;border-color:var(--ink)}
+input.err{border-color:var(--bordo);background:#fff7f6}
+.op{display:flex;gap:8px;flex-wrap:wrap}
+.op button{border:2px solid var(--linea);background:#fff;border-radius:999px;padding:11px 16px;font:700 16px Gabarito,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.op button.on{background:var(--ink);color:var(--y);border-color:var(--ink)}
+.op.err button{border-color:var(--bordo)}
+.ay{font-size:14px;color:var(--mid);min-height:18px}
+.eb{background:var(--rojo-s);color:var(--bordo);border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;line-height:1.35}
+.btn{background:var(--y);color:var(--ink);border:0;border-radius:12px;padding:17px;font:800 18px Gabarito,system-ui,sans-serif;text-transform:uppercase;width:100%;cursor:pointer;margin-top:10px}
+.btn.off{opacity:.5}
+.ok{background:#fff;border-radius:14px;padding:22px;text-align:center}
+.ok .e{font-size:44px}
+.pie{font-size:13px;color:var(--mid);text-align:center;margin-top:18px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="w" id="form">
+  <img class="logo" src="https://abalauquen.github.io/giaba-app/logo-ink.png" alt="Abalauquen Dulces Regionales">
+  <h1 class="t">¿Querés vender <span>nuestros dulces</span>?</h1>
+  <p class="p">Dejanos tus datos y te mandamos la lista de precios mayorista. Son dos minutos.</p>
+  <div class="sec">TUS DATOS</div>
+  <label for="nombre">Nombre y apellido</label><input id="nombre" autocomplete="name">
+  <label for="whatsapp">WhatsApp</label><input id="whatsapp" inputmode="tel" autocomplete="tel" placeholder="Ej. 11 5310-0000">
+  <label for="mail">Mail</label><input id="mail" inputmode="email" autocomplete="email" autocapitalize="off">
+  <div class="sec">TU COMERCIO</div>
+  <label>Soy…</label>
+  <div class="op" id="tipo"><button type="button">Comercio</button><button type="button">Distribuidor</button><button type="button">Fabricante</button></div>
+  <div class="ay" id="tipoAy">Elegí una opción.</div>
+  <label for="lugar">Nombre del lugar</label><input id="lugar">
+  <label for="direccion">Dirección del lugar</label><input id="direccion" autocomplete="street-address">
+  <label for="localidad">Localidad y provincia</label><input id="localidad" placeholder="Ej. Villa Urquiza, CABA">
+  <label for="cuit">CUIT</label><input id="cuit" inputmode="numeric" placeholder="11 números">
+  <label>Condición frente al IVA</label>
+  <div class="op" id="iva"><button type="button">Responsable inscripto</button><button type="button">Monotributista</button><button type="button">Exento</button></div>
+  <div class="eb" id="err" hidden></div>
+  <button class="btn off" id="enviar" type="button">Quiero la lista</button>
+  <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut</div>
+</div>
+<div class="w" id="gracias" hidden>
+  <img class="logo" src="https://abalauquen.github.io/giaba-app/logo-ink.png" alt="Abalauquen Dulces Regionales">
+  <div class="ok"><div class="e">🍓</div><h1 class="t" style="font-size:28px">¡Gracias, <span id="gNom"></span>!</h1>
+    <p class="p">Recibimos tus datos. En breve te escribimos por WhatsApp con la lista de precios para tu comercio.</p></div>
+  <div class="pie">De parte de toda la familia Abalauquen</div>
+</div>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const AYUDA = { Comercio: "Vendés al público: almacén, dietética, vinoteca…", Distribuidor: "Le vendés a otros comercios.", Fabricante: "Pastelería, alfajores, bombones: usás el dulce para elaborar." };
+  const CAMPOS = ["nombre", "whatsapp", "mail", "lugar", "direccion", "localidad", "cuit"];
+  const S = { tipo: "", iva: "", mandando: false };
+  function opciones(id, k){ $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    S[k] = b.textContent; $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $(id).classList.remove("err");
+    if (k === "tipo") $("tipoAy").textContent = AYUDA[S.tipo]; estado(); })); }
+  opciones("tipo", "tipo"); opciones("iva", "iva");
+  const dig = v => String(v || "").replace(/\D/g, "");
+  function malos(){
+    const m = [];
+    CAMPOS.forEach(k => { if (!$(k).value.trim()) m.push(k); });
+    if ($("mail").value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("mail").value.trim())) m.push("mail");
+    if ($("cuit").value.trim() && dig($("cuit").value).length !== 11) m.push("cuit");
+    if ($("whatsapp").value.trim() && dig($("whatsapp").value).length < 8) m.push("whatsapp");
+    return Array.from(new Set(m));
+  }
+  function estado(){ $("enviar").classList.toggle("off", !!(malos().length || !S.tipo || !S.iva)); }
+  CAMPOS.forEach(k => $(k).addEventListener("input", () => { $(k).classList.remove("err"); estado(); }));
+  $("enviar").addEventListener("click", () => {
+    if (S.mandando) return;
+    const m = malos(), f = [];
+    if (!S.tipo){ f.push("qué sos (comercio, distribuidor o fabricante)"); $("tipo").classList.add("err"); }
+    if (!S.iva){ f.push("tu condición frente al IVA"); $("iva").classList.add("err"); }
+    const vac = CAMPOS.filter(k => !$(k).value.trim()).length, malEsc = m.length - vac;
+    if (vac) f.push(vac === 1 ? "1 dato vacío" : vac + " datos vacíos");
+    const rev = malEsc > 0 ? m.filter(k => $(k).value.trim()).map(k => k === "mail" ? "el mail" : k === "cuit" ? "el CUIT (son 11 números)" : "el WhatsApp") : [];
+    CAMPOS.forEach(k => $(k).classList.toggle("err", m.indexOf(k) !== -1));
+    if (f.length || rev.length){ $("err").textContent = [f.length ? "Para seguir, completá: " + f.join(", ") + "." : "", rev.length ? "Revisá " + rev.join(" y ") + "." : ""].filter(Boolean).join(" "); $("err").hidden = false; return; }
+    $("err").hidden = true; S.mandando = true; $("enviar").textContent = "Mandando…"; $("enviar").classList.add("off");
+    const p = { tipo: S.tipo, iva: S.iva, origen: (new URLSearchParams(location.search).get("de") || "Formulario").slice(0, 30) };
+    CAMPOS.forEach(k => p[k] = $(k).value.trim());
+    const fin = msg => { S.mandando = false; $("enviar").textContent = "Quiero la lista"; estado(); $("err").textContent = msg; $("err").hidden = false; };
+    google.script.run.withSuccessHandler(r => {
+      if (!r || r.status !== "ok") return fin((r && r.msg) || "No se pudo mandar. Probá de nuevo en un ratito.");
+      $("gNom").textContent = r.nombre || p.nombre.split(" ")[0]; $("form").hidden = true; $("gracias").hidden = false; window.scrollTo(0, 0);
+    }).withFailureHandler(() => fin("No se pudo mandar (¿sin señal?). Probá de nuevo en un ratito.")).interesadoNuevo(p);
+  });
+})();
+</script>
+</body>
+</html>

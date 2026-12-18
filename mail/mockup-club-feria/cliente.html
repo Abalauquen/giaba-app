@@ -64,6 +64,7 @@ p{margin:0}
     <img id="fImg" src="img/p24.webp" alt="Puelito">
     <div class="t" id="fT">¡Sumaste!</div>
     <div class="big" id="fBig">+25 <small>puntos</small></div>
+    <div class="pend" id="fBono" hidden style="background:#E3F1E7;color:#1f5a37"></div>
     <div class="s" id="fS">Ahora tenés <b>175 puntos</b></div>
     <div class="pend" id="fPend" hidden>Se confirman cuando entre el pago (en un ratito).</div>
     <div class="pz" id="fPz" hidden>🎁 Retiraste tu premio: <b>1 Frambuesa 454 g</b></div>
@@ -81,7 +82,7 @@ p{margin:0}
   function carnet(){
     el("vCarnet").hidden = false; el("vFest").hidden = true; el("wait").hidden = true;
     el("ptsC").textContent = PTS + " puntos · nivel Brote";
-    el("pzTxt").innerHTML = "Mostralo en el puesto para sumar puntos." + (ESC === "premio" ? "<br><b>Tenés para retirar hoy: 1 Frambuesa 454 g 🎁</b>" : ESC === "desc" ? "<br><b>Tenés un descuento de $ 2.500 para usar 🎟️</b>" : "");
+    el("pzTxt").innerHTML = "Mostralo en el puesto para sumar puntos.<br>💵 Pagando en efectivo o transferencia sumás <b>50 % más</b>." + (ESC === "premio" ? "<br><b>Tenés para retirar hoy: 1 Frambuesa 454 g 🎁</b>" : ESC === "desc" ? "<br><b>Tenés un descuento de $ 2.500 para usar 🎟️</b>" : "");
   }
   window.addEventListener("message", function(e){
     var m = e.data || {};
@@ -89,12 +90,15 @@ p{margin:0}
     if (m.t === "reset") carnet();
     if (m.t === "escaneado"){ carnet(); el("wait").hidden = false; }
     if (m.t === "cobrado"){
-      var suma = Math.floor((m.monto || 0) / 1000), pend = m.medio !== "Efectivo";
+      var base = Math.floor((m.monto || 0) / 1000), bono = (m.medio === "Efectivo" || m.medio === "Transferencia") ? Math.floor(base * 0.5) : 0;
+      var suma = base + bono, pend = m.medio !== "Efectivo";
       PTS += suma;
       el("vCarnet").hidden = true; el("vFest").hidden = false;
       el("fImg").src = m.premio ? "img/p28.webp" : "img/p24.webp";
       el("fT").textContent = m.premio ? "¡Disfrutalo, Lucía!" : "¡Gracias por tu compra!";
       el("fBig").innerHTML = suma ? "+" + suma + " <small>puntos</small>" : "🎁";
+      el("fBono").hidden = !bono;
+      el("fBono").innerHTML = "💵 Incluye <b>+" + bono + " extra</b> por pagar " + (m.medio === "Efectivo" ? "en efectivo" : "con transferencia");
       el("fS").innerHTML = suma ? "Ahora tenés <b>" + PTS + " puntos</b>" : "Seguís con <b>" + PTS + " puntos</b>";
       el("fPend").hidden = !pend || !suma;
       el("fPz").hidden = !m.premio;

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Ferias · cobro (mockup)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1348,13 +1349,14 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     var ok = (a && pay) || soloPz;
     el("acceptBtn").classList.toggle("ready", !!ok);
     el("acceptBtn").style.opacity = ok ? 1 : .45;
-    el("acceptBtn").textContent = soloPz ? "✓ Entregué el premio" : "Aceptar";
+    var conPz = socio && ESC === "premio" && a;
+    el("acceptBtn").textContent = soloPz ? "✓ Entregué el premio · no compra nada" : conPz ? "Aceptar · cobrar y entregar premio" : "Aceptar";
     el("socBtn").classList.toggle("on", !!socio);
     el("socBtn").innerHTML = socio ? '<svg viewBox="0 0 24 24" fill="#2a1c00"><path d="M3 3h7v7H3zm2 2v3h3V5zM14 3h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z"/></svg><span>Club · Lucía ✓</span>' : '<svg viewBox="0 0 24 24" fill="#2a1c00"><path d="M3 3h7v7H3zm2 2v3h3V5zM14 3h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z"/></svg><span>Club</span><span class="st">★</span>';
     el("socLine").hidden = !socio;
     if (socio){
       el("socTxt").innerHTML = "★ Lucía M. · socia del Club ✓" + (ESC === "premio"
-        ? '<br><span class="pz">Entregale: 1 Frambuesa 454 g · premio, no se cobra</span>'
+        ? '<br><span class="pz">Entregale: 1 Frambuesa 454 g · premio, no se cobra</span><small>Si además compra algo, cargá el monto y cobrá como siempre.</small>'
         : ESC === "desc" ? '<br><span class="pz">Descuento de $ 2.500 · ya está restado</span>'
         : "<small>Los puntos se suman solos al aceptar</small>");
     }

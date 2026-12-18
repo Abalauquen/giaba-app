@@ -1252,6 +1252,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 .amount .ds s{color:var(--ink-soft)}
 .soc-line{display:flex;align-items:center;gap:10px;background:var(--good-soft);border:2px solid var(--good);border-radius:14px;padding:10px 10px 10px 14px}
 .soc-t{flex:1;font:800 15px 'Manrope',sans-serif;color:var(--ink);line-height:1.3}
+.soc-t .pp{display:inline-block;margin-left:8px;background:#e6b84a;color:#2a1c00;border-radius:999px;padding:2px 10px;font:800 14px 'Manrope',sans-serif}
+.soc-t .pp i{font-style:normal;font-weight:600;font-size:12px}
 .soc-t small{display:block;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--good);margin-top:2px}
 .soc-t .pz{display:inline-block;margin-top:6px;background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:6px 10px;font:800 14px 'Manrope',sans-serif}
 .soc-x{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line-2);background:transparent;color:var(--ink-mid);font-size:16px;cursor:pointer}
@@ -1342,6 +1344,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   var fb = document.createElement("div"); fb.className = "pay-btn caja fam"; fb.textContent = "👪 Familia"; fb.addEventListener("click", function(){ toast("Familia (como hoy)"); }); el("payGrid").appendChild(fb);
   el("socBtn").addEventListener("click", function(){ if (socio) return; abrirCam(false); });
 
+  function ptsDe(monto, medio){ var b = Math.floor(monto / 1000); return b + ((medio === "Efectivo" || medio === "Transferencia") ? Math.floor(b * 0.5) : 0); }
   function pinta(){
     var a = parseInt(amount, 10) || 0;
     var dsc = (socio && ESC === "desc" && a) ? Math.min(2500, a) : 0;
@@ -1357,10 +1360,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("socBtn").innerHTML = socio ? '<span class="st">★</span><span>Club · Lucía ✓</span>' : '<span class="st">★</span><span>Club MermeLover</span><span class="st">★</span>';
     el("socLine").hidden = !socio;
     if (socio){
-      el("socTxt").innerHTML = "★ Lucía M. · socia del Club ✓" + (ESC === "premio"
+      var cobN = a - ((ESC === "desc" && a) ? Math.min(2500, a) : 0), pn = ptsDe(cobN, pay), ex = (pay === "Efectivo" || pay === "Transferencia");
+      var ptsTxt = cobN ? '<span class="pp">+' + pn + ' pts' + (ex && pay ? ' <i>(incluye +50 % por ' + pay.toLowerCase() + ')</i>' : (!pay ? ' <i>(+50 % si paga en efectivo o transferencia)</i>' : '')) + '</span>' : '';
+      el("socTxt").innerHTML = "★ Lucía M. · socia del Club ✓" + ptsTxt + (ESC === "premio"
         ? '<br><span class="pz">Entregale: 1 Frambuesa 454 g · premio, no se cobra</span><small>Si además compra algo, cargá el monto y cobrá como siempre: suma puntos por lo que paga.</small>'
         : ESC === "desc" ? '<br><span class="pz">Descuento de $ 2.500 · ya está restado</span><small>Suma puntos igual, por lo que paga.</small>'
         : "<small>Los puntos se suman solos al aceptar</small>");
+      toParent({ t: "previa", pts: pn });
     }
   }
   function abrirCam(tarde){
@@ -1370,7 +1376,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       el("camSub").textContent = "✓ Lucía M."; el("camSub").className = "cam-sub ok";
       setTimeout(function(){
         el("cam").hidden = true;
-        if (tarde){ cerrarLate(); el("undoInfo").innerHTML = el("undoInfo").innerHTML.replace(" ›", "") + ' · <span class="sp">★ Lucía</span> ›'; toast("★ Sumado a Lucía M."); toParent({ t: "cobrado", monto: ultimo.monto, medio: ultimo.medio, premio: false }); }
+        if (tarde){ cerrarLate(); el("undoInfo").innerHTML = el("undoInfo").innerHTML.replace(" ›", "") + ' · <span class="sp">★ Lucía +' + ptsDe(ultimo.monto, ultimo.medio) + ' pts</span> ›'; toast("★ +" + ptsDe(ultimo.monto, ultimo.medio) + " pts a Lucía M."); toParent({ t: "cobrado", monto: ultimo.monto, medio: ultimo.medio, premio: false }); }
         else { socio = true; pinta(); toParent({ t: "escaneado" }); }
       }, 650);
     }, 1300);
@@ -1390,7 +1396,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     ultimo = { monto: cob, medio: pay };
     var tot = 184000 + cob; el("totalAmount").textContent = fm(tot);
     el("undoRow").hidden = false;
-    el("undoInfo").innerHTML = "Último: <b>" + fm(cob) + "</b> · " + pay + (socio ? ' · <span class="sp">★ Lucía' + (dsc ? " · −" + fm(dsc) : "") + '</span>' : "") + " ›";
+    el("undoInfo").innerHTML = "Último: <b>" + fm(cob) + "</b> · " + pay + (socio ? ' · <span class="sp">★ Lucía +' + ptsDe(cob, pay) + ' pts' + (dsc ? " · −" + fm(dsc) : "") + '</span>' : "") + " ›";
     if (socio){ toParent({ t: "cobrado", monto: cob, medio: pay, premio: ESC === "premio", desc: dsc }); toast(ESC === "premio" ? "✓ Guardado · entregá el premio" : "✓ Guardado"); cerrarLate(); }
     else { toast("✓ Guardado"); abrirLate(); }
     amount = "0"; pay = null; socio = null;

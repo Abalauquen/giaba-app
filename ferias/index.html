@@ -927,7 +927,7 @@ body.v3f .graf2>[hidden]{display:none!important}
 .lp-n{position:absolute;top:4px;right:4px;min-width:24px;height:24px;border-radius:12px;background:#A8182E;color:#fff;font-weight:700;font-size:13.5px;display:grid;place-items:center;padding:0 6px}
 .lp-menos{margin:6px 0 2px;width:calc(100% - 8px);padding:6px 0;border-radius:9px;background:#fff;border:1.5px solid #283443;color:#283443;font-weight:800;font-size:13px;box-shadow:0 2px 0 #283443}
 
-/* 18/12 (Lucas): buscar por mail o N.º de socia si no tiene el celu */
+/* 18/12 (Lucas): buscar por mail o N.º de socio si no tiene el celu */
 .cam-alt{width:100%;max-width:340px;display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .cam-alt-t{color:#fff;font-size:15px;font-weight:700;text-align:center}
 .cam-alt-r{display:flex;gap:8px}
@@ -2537,7 +2537,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     <span class="vermas" id="verMas">Ver más</span>
   </div>
   <div class="sync-banner" id="syncBanner" hidden></div>
-  <div class="soc-line" id="socLine" hidden><span class="soc-t" id="socTxt"></span><button type="button" class="soc-x" id="socX" aria-label="Sacar socia">✕</button></div>
+  <div class="soc-line" id="socLine" hidden><span class="soc-t" id="socTxt"></span><button type="button" class="soc-x" id="socX" aria-label="Sacar socio">✕</button></div>
   <div class="amount zero" id="amountDisplay">$ 0</div>
   <div id="rapBox" hidden><button type="button" class="rap-sw" id="rapSw" aria-label="Cobros rápidos: prender o apagar"><span>⚡</span><i></i></button><span class="rap-off" id="rapOff">Cobros rápidos · apagados</span><div class="rap" id="rapGrid"></div></div>
   <div class="lp-sel" id="lpSel" hidden role="button"><span id="lpTxt">🫙 ¿Qué se vendió?</span><b id="lpAcc"></b></div>
@@ -2558,7 +2558,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     <div class="cam-top">Apuntá al QR del carnet</div>
     <div class="cam-box"><video id="camV" playsinline muted style="position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;border-radius:10px"></video><i></i><i></i><i></i><i></i><div class="cam-line"></div></div>
     <div class="cam-sub" id="camSub">Buscando el carnet…</div>
-    <div class="cam-alt"><div class="cam-alt-t">¿No tiene el celu? Buscala por mail o N.º de socia</div><div class="cam-alt-r"><input id="camBus" type="text" autocomplete="off" autocapitalize="off" placeholder="mail o N.º"><button type="button" id="camBusB">Buscar</button></div></div>
+    <div class="cam-alt"><div class="cam-alt-t">¿No tiene el celu? Buscalo por mail o N.º de socio</div><div class="cam-alt-r"><input id="camBus" type="text" autocomplete="off" autocapitalize="off" placeholder="mail o N.º"><button type="button" id="camBusB">Buscar</button></div></div>
     <button type="button" class="cam-x" id="camX">✕ Cancelar</button>
   </div>
   <div class="late" id="late" hidden><button type="button" class="late-b" id="lateB">★ Sumar al Club <small id="lateS">60 s</small></button><i id="lateBar"></i></div>
@@ -5846,7 +5846,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("socLine").hidden = !SOC;
     if (!SOC) return;
     const pr = socPremios(), d = socDesc(), pts = ptsDe(aCobrar(), selectedPay);
-    let h = '★ ' + esc(SOC.nombre) + ' · socia del Club ✓' + (pts ? '<span class="pp">+' + pts + '</span>' : '');
+    let h = '★ ' + esc(SOC.nombre) + ' · socio del Club ✓' + (pts ? '<span class="pp">+' + pts + '</span>' : '');
     if (d) h += '<small>Descuento de ' + formatMoney(Number(d.pesos) || 0) + ' · ya está restado · suma puntos igual, por lo que paga</small>';
     if (pr.length) h += '<span class="pz">Entregale: ' + esc(pr.map(function(c){ return (c.items || []).map(function(i){ return i.cant + ' ' + i.nombre; }).join(', '); }).join(' · ')) + ' · premio, no se cobra</span>';
     if (SOC.offline) h += '<small>Sin señal: se suma solo cuando vuelva</small>';
@@ -5854,7 +5854,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   function socLeido(txt){
     const carnet = String(txt || "").replace(/^ABQC-/, "");
-    SOC = { carnet: carnet, nombre: "Socia del Club", corto: "socia", listo: [], offline: true }; updateAmount();
+    SOC = { carnet: carnet, nombre: "Socio del Club", corto: "socio", listo: [], offline: true }; updateAmount();
     const a = auth(); if (!gs() || !a) return;
     google.script.run.withSuccessHandler(function(r){
       if (!SOC || SOC.carnet !== carnet) return;
@@ -6080,7 +6080,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       el("altoBack").hidden = false; return;
     }
     ALTO_OK = false;
-    if (SOC && socDesc() && !(aCobrar() > 0)){ showToast("El descuento es más que la compra: sumá algo más o sacá a la socia", true); return; }
+    if (SOC && socDesc() && !(aCobrar() > 0)){ showToast("El descuento es más que la compra: sumá algo más o sacá al socio", true); return; }
     const pay = { monto: SOC ? aCobrar() : parseInt(amount,10), medioPago: selectedPay, tipo: "Cobro" };
     const socEra = SOC;
     if (SOC) pay.club = { carnet: SOC.carnet, canjes: socUsados() };

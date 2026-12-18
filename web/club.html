@@ -182,7 +182,7 @@ function vAlta(){
     '<div class="priv" style="background:#F7EEE7;color:#4C0F10;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45">🔒 <b>Tus datos están seguros.</b> Los usamos solo para tu cuenta del Club y para avisarte de tus puntos y premios. No los vendemos ni los compartimos con nadie, y podés pedir que los borremos cuando quieras escribiendo a info@abalauquen.com.ar. <a href="https://abalauquen.com.ar/politica-de-privacidad/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Política de privacidad</a></div>' +
     '<div class="mal" id="err" hidden></div>' +
     '<button class="btn by" id="mandar">Quiero mi carnet</button>' +
-    '<button class="btn bo" id="yaSoy">Ya soy socia/o · Entrar</button>';
+    '<button class="btn bo" id="yaSoy">Ya soy socio · Entrar</button>';
   // 18/12 (Lucas): el botón se pone amarillo recién cuando está TODO lo obligatorio bien cargado (no alcanza con tildar las casillas)
   const completo = () => { const m = (f.mail || "").trim().toLowerCase(), wa = String(f.wa || "").replace(/\D/g, "");
     return /\S+\s+\S+/.test((f.nombre || "").trim()) && wa.length >= 10 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) && m === (f.mail2 || "").trim().toLowerCase() && S.pin.length === 4 && !!f.mayor && !!f.bases; };
@@ -220,7 +220,7 @@ function vEntrar(){
     '<div class="mini" style="text-align:center">¿Te olvidaste el PIN? Escribinos por WhatsApp al <b>+54 9 2944 89-7005</b> y te ayudamos.</div>' +
     '<div class="mini" style="text-align:center">5 intentos mal seguidos → esperá 15 minutos</div>' +
     '<div class="estafa">🛡️ <b>Ojo con las estafas:</b> nunca te vamos a pedir tu PIN, códigos ni datos de tu tarjeta por WhatsApp, teléfono ni mail.</div>' +
-    '<button class="btn bo" id="alta">Todavía no soy socia/o · Sumarme</button>';
+    '<button class="btn bo" id="alta">Todavía no soy socio · Sumarme</button>';
   $("#rec").addEventListener("click", () => { rec = !rec; $("#rec").classList.toggle("on", rec); });
   $("#alta").addEventListener("click", () => ir("alta"));
   $("#entrar").addEventListener("click", async () => {
@@ -246,8 +246,8 @@ async function vInicio(){
   const nx = proximoPremio(pts), pct = nx ? Math.min(100, Math.round(pts / nx.pts * 100)) : 100;
   const listos = (y.canjes || []).filter(c => c.tipo !== "bienvenida" || c.estado === "listo");
   let h = LOGO + '<div class="top"><div class="row" style="gap:10px"><div class="cara" aria-label="Puelito"></div><div class="hola">Hola, ' + esc(y.socio.nombreCorto) + '</div></div></div>';
-  if (S.bienvenida) { h += '<div class="fest"><img src="../img/puelito/p28.webp" alt=""><div>¡Bienvenida/o al Club!</div><b>+50</b><div class="mini" style="color:#f3dcd0">puntos de regalo · te mandamos tu 10 % OFF al mail</div></div>'; S.bienvenida = false; }
-  h += '<div class="pts"><div class="row"><span class="k">Mis puntos</span><span class="k">Socia/o N.º ' + nro(y.socio.nro) + '</span></div>' +
+  if (S.bienvenida) { h += '<div class="fest"><img src="../img/puelito/p28.webp" alt=""><div>¡Bienvenido al Club!</div><b>+50</b><div class="mini" style="color:#f3dcd0">puntos de regalo · te mandamos tu 10 % OFF al mail</div></div>'; S.bienvenida = false; }
+  h += '<div class="pts"><div class="row"><span class="k">Mis puntos</span><span class="k">Socio N.º ' + nro(y.socio.nro) + '</span></div>' +
     '<div class="v">' + pts + ' <small>pts</small></div><div class="bar"><i style="width:' + pct + '%"></i></div>' +
     '<div class="nx">' + (nx ? 'Te faltan <b>' + (nx.pts - pts) + ' pts</b> para un ' + esc(nx.nombre) + ' 🍓' : 'Ya te alcanza para canjear 🍓') + '</div>' +
     (s.pendientes ? '<div class="nx">⏳ +' + s.pendientes + ' pts se confirman cuando entra el pago</div>' : '') + '</div>';

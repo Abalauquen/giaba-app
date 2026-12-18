@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Mi Club · Abalauquen</title>
+<meta name="theme-color" content="#1b1b1c">
+<link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icono-192.png">
+<style>html,body,button,a,input,select,label,[onclick],[data-sku]{touch-action:manipulation}</style>
+<script>self.GIABA_GAS = "https://script.google.com/macros/s/AKfycbyDLSjq1q4g3iqG57B_of9Yj2RcAhXINWkm4sdhn1UhouMl7MeyuJwQNu5sOBpMH4atgQ/exec"; self.GIABA_APP_TAG = "club"; self.GIABA_SUPA = {"url":"https://hreocusmmfsdhasbqchw.supabase.co","key":"sb_publishable_BSKM0wDa4mEwvrZuJ1F0oQ_-5Wp8k_b"}; self.GIABA_SINQ = {"getResumenMovimientos":1,"getPedidosFeriaHoy":1,"getProduccionHoy":1,"getPartidas":1,"getNombresConAcceso":1,"getConfig":1,"getConfigProduccion":1,"getTamanosPorSabor":1,"getInsumosParaIncidente":1,"getPartida":1,"getEstadoPuesto":1,"getHistorialPuesto":1,"getAperturasPuesto":1,"getCanastoPuesto":1,"getCanastosFeria":1,"getStockFeria":1,"getCambiosRecientes":1};</script>
+<script src="gsr-v2.js"></script>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Club · Abalauquen</title>
+<meta name="theme-color" content="#4C0F10">
+<style>
+/* Mi Club · igual al mockup único del Club (claude/mockup-club-v3.html), pantallas 0, 0b, A, A2, B, C, C2, D y E */
+:root{--ink:#1D1E1B;--cream:#F5EFE8;--paper:#FFF8EE;--pink:#F6DED2;--red:#A8182E;--bord:#4C0F10;--yel:#FFD100;--green:#102125;--brown:#664E3E;--mut:#7F7166;--line:#E6D9C9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+.serif{font-family:Georgia,"Times New Roman",serif}
+.wrap{max-width:440px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 110px;display:flex;flex-direction:column;gap:12px;min-height:100vh}
+.brand{display:flex;justify-content:center;padding:2px 0 4px}.brand img{height:32px}
+.top{display:flex;align-items:center;justify-content:space-between}
+.hola{font-family:Georgia,serif;font-size:22px}
+.cara{width:42px;height:42px;border-radius:50%;background:url(../img/club/puelito-cara.jpg) 50% 30%/165% no-repeat #F7EEE7;border:2px solid var(--yel);flex:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pts{background:var(--bord);color:#fff;border-radius:22px;padding:18px}
+.pts .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.pts .v{font-family:Georgia,serif;font-size:46px;font-weight:700;line-height:1;margin:6px 0}
+.pts .v small{font-size:16px;font-family:Arial;opacity:.8}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--yel)}
+.pts .nx{font-size:13.5px;margin-top:6px;opacity:.95}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;border:0;font-family:inherit;cursor:pointer}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:15px 16px;text-align:center;font:800 16px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.by{background:var(--yel);color:var(--ink)}.bb{background:var(--bord);color:#fff}.bo{background:#fff;border:2px solid var(--bord);color:var(--bord)}
+.btn.off{opacity:.45;pointer-events:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.mini{font-size:12.5px;color:var(--mut)}
+.li{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.li:last-child{border-bottom:0}
+.plus{color:#2f7a4a;font-weight:800}.minus{color:var(--red);font-weight:800}
+.campo{border:2px solid var(--bord);border-radius:12px;padding:8px 12px;background:#fff;display:block}
+.campo .mini{display:block}
+.campo input,.campo select{display:block;width:100%;border:0;outline:0;font:16px inherit;font-family:inherit;padding:4px 0;background:transparent;color:var(--ink)}
+.campo.err{border-color:var(--red);background:#FFF3F3}
+.ok{color:#2E7D32;font-size:12.5px;margin-top:-4px}.mal{color:var(--red);font-size:13px;font-weight:700}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding:4px 0}
+.chk i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--bord);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800;color:#fff;background:#fff}
+.chk.on i{background:var(--bord)}.chk.err i{border-color:var(--red);background:#FFF3F3}
+.pin{display:flex;gap:10px;justify-content:center;position:relative}
+.pin div{width:48px;height:56px;border:2px dashed #C9B8A8;border-radius:12px;display:grid;place-items:center;background:#fff}
+.pin div img{height:36px;opacity:.13;filter:grayscale(1)}
+.pin div.on{border:2px solid var(--bord)}.pin div.on img{opacity:1;filter:none}
+.pin input{position:absolute;inset:0;opacity:0;font-size:16px}
+.tecl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.tecl button{height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:700 20px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.tecl button.b{color:var(--red);font-size:15px}
+.dias{display:flex;gap:8px}.dias .campo{flex:1;text-align:center}.dias .campo.m{flex:2}
+.estafa{background:var(--pink);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--bord)}
+.drip{width:100%;aspect-ratio:340/214;border-radius:20px;position:relative;overflow:hidden;background:#F5EFE8;box-shadow:0 10px 26px rgba(76,15,16,.22)}
+.drip svg.chor{position:absolute;left:0;top:0;width:100%;height:55%}
+.drip .lg{position:absolute;left:18px;top:12px;height:28px}
+.drip .pu{position:absolute;right:16px;top:14px;width:64px;height:64px;border-radius:50%;background:url(../img/club/puelito-cara.jpg) 50% 30%/165% no-repeat #F7EEE7;border:3px solid var(--yel)}
+.drip .cl{position:absolute;left:18px;top:58%;font:800 12px Arial;letter-spacing:.14em;color:var(--bord)}
+.drip .no{position:absolute;left:18px;bottom:16px;font:800 13px Arial;letter-spacing:.1em;color:var(--bord);line-height:1.35}
+.drip .qr{position:absolute;right:14px;bottom:14px;width:96px;height:96px;background:#fff;border-radius:10px;padding:6px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.drip .qr svg,.drip .qr img{width:100%;height:100%;display:block}
+.big{background:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--line)}
+.big .q{width:230px;height:230px}.big .q svg{width:100%;height:100%}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:700 13.5px inherit;font-family:inherit;color:var(--brown);cursor:pointer}
+.tabs button.on{background:var(--bord);border-color:var(--bord);color:#fff}.tabs button.dis{opacity:.45;pointer-events:none}
+.prod{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
+.pc.sel{border:2.5px solid var(--bord);background:#FFF8EE}
+.pc .badge{position:absolute;top:-9px;left:10px;background:var(--bord);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+.jar{height:84px;border-radius:12px;background:var(--cream);display:grid;place-items:center;font-size:30px}
+.jar img{height:66px}
+.pc .n{font-size:13.5px;font-weight:700;line-height:1.2;min-height:33px}
+.pc .p{font-family:Georgia,serif;color:var(--bord);font-weight:700}
+.add{border:0;border-radius:999px;background:var(--yel);text-align:center;font:800 13px inherit;font-family:inherit;padding:9px 6px;cursor:pointer;color:var(--ink)}
+.add.off{background:var(--cream);color:var(--mut);pointer-events:none}.add.in{background:#fff;color:var(--bord);border:2px solid var(--bord);padding:7px 6px}
+.cant{display:flex;align-items:center;justify-content:space-between;gap:6px}.cant button{width:38px;height:36px;border-radius:12px;border:2px solid var(--bord);background:#fff;font:800 18px inherit;color:var(--bord)}
+.cart{background:var(--green);color:var(--cream);border-radius:18px;padding:14px}
+.coupon{border:2px dashed var(--bord);border-radius:16px;padding:14px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:6px}
+.coupon .code{font-family:"Courier New",monospace;font-size:24px;font-weight:800;letter-spacing:.08em;color:var(--bord);user-select:all}
+.opt{display:flex;gap:8px;flex-wrap:wrap}.opt button{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:600 14px inherit;font-family:inherit;background:#fff;color:var(--ink);cursor:pointer}
+.opt button.on{border-color:var(--bord);background:var(--pink);font-weight:800;color:var(--bord)}
+.entrega{border:2px solid var(--line);cursor:pointer}.entrega.on{border-color:var(--bord)}
+.tl{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.tl:last-child{border:0}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;font-size:15px;background:var(--cream)}
+.nav{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.nav .in{max-width:440px;margin:0 auto;display:flex;justify-content:space-around;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 6px;font-size:11.5px;color:var(--mut);text-align:center;pointer-events:auto;box-shadow:0 6px 20px rgba(76,15,16,.10);position:relative}
+.nav button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:2px 6px;min-width:58px}
+.nav button i{display:block;font-style:normal;font-size:19px}
+.nav button.on{color:var(--bord);font-weight:800}
+.nav .qrb{width:62px;height:62px;border-radius:50%;background:var(--bord);display:grid;place-items:center;margin-top:-30px;box-shadow:0 6px 16px rgba(76,15,16,.35);min-width:0;padding:0}
+.aviso{background:#FFF4CC;border:1.5px solid #E0B800;border-radius:14px;padding:12px;font-size:14px}
+.msg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;max-width:90%;z-index:20;text-align:center}
+.cargando{text-align:center;color:var(--mut);padding:40px 0}
+.fest{background:var(--bord);color:#fff;border-radius:22px;padding:18px;text-align:center}
+.fest img{height:110px}.fest b{display:block;font:700 40px Georgia,serif;color:var(--yel)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="cargando">Cargando Mi Club…</div></div>
+<nav class="nav" id="nav" hidden><div class="in">
+  <button data-ir="inicio"><i>🏠</i>Inicio</button>
+  <button data-ir="premios"><i>⭐</i>Premios</button>
+  <button class="qrb" data-ir="carnet" aria-label="Mi carnet"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#FFD100" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3M14 20h2M20 14h1"/></svg></button>
+  <button data-ir="movs"><i>🧾</i>Movimientos</button>
+  <a href="https://abalauquen.com.ar" style="text-decoration:none;color:inherit"><button><i>🛍️</i>Tienda</button></a>
+</div></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s), APP = $("#app");
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const LOGO = '<div class="brand"><img src="../img/club/logo.webp" alt="Abalauquen"></div>';
+const CHOR = '<svg class="chor" viewBox="0 0 340 120" preserveAspectRatio="none"><path fill="#A8182E" d="M0 0H340V46C330 46 326 58 326 72C326 86 312 88 310 72C308 52 300 48 292 50C284 52 282 64 282 92C282 112 262 112 262 92C262 64 256 50 246 50C232 50 230 60 222 60C214 60 212 50 200 50C190 50 186 60 186 80C186 96 168 96 168 80C168 56 160 48 148 48C136 48 132 58 124 58C116 58 112 48 100 48C88 48 86 60 86 100C86 118 64 118 64 100C64 62 58 48 46 48C34 48 30 56 22 56C12 56 8 46 0 46Z"/></svg>';
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pesos = n => "$ " + Number(n || 0).toLocaleString("es-AR", {maximumFractionDigits: 0});
+const fecha = iso => { const d = new Date(iso); return isNaN(d) ? "" : String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"); };
+const nro = n => String(n).padStart(4, "0");
+const S = { tok: null, yo: null, pantalla: null, premios: null, descuentos: null, tab: "Dulces", sel: {}, desc: null, entrega: "tienda", form: {}, pin: "" };
+try { S.tok = localStorage.getItem("club_tok") || sessionStorage.getItem("club_tok"); } catch (e) {}
+
+function llamar(fn, p){ return new Promise((ok) => { google.script.run.withSuccessHandler(r => ok(r || {status: "error"})).withFailureHandler(() => ok({status: "error", msg: "No hay conexión. Probá de nuevo en un ratito."}))[fn](p); }); }
+function aviso(t){ const m = document.createElement("div"); m.className = "msg"; m.textContent = t; document.body.appendChild(m); setTimeout(() => m.remove(), 3200); }
+function qrSvg(txt){ try { const q = qrcode(0, "M"); q.addData(txt); q.make(); return q.createSvgTag({cellSize: 4, margin: 0, scalable: true}).replace(/fill="#000000"/g, 'fill="#4C0F10"'); } catch (e) { return ""; } }
+function guardarTok(t, recordar){ S.tok = t; try { (recordar ? localStorage : sessionStorage).setItem("club_tok", t); } catch (e) {} }
+function salir(){ try { localStorage.removeItem("club_tok"); sessionStorage.removeItem("club_tok"); } catch (e) {} S.tok = null; S.yo = null; ir("entrar"); }
+
+async function cargar(){
+  const r = await llamar("clubYo", {token: S.tok});
+  if (r.status === "salir") return salir();
+  if (r.status !== "ok") { APP.innerHTML = LOGO + '<div class="card">' + esc(r.msg || "No pudimos abrir Mi Club. Probá de nuevo en un ratito.") + '</div><button class="btn by" onclick="location.reload()">Probar de nuevo</button>'; return false; }
+  S.yo = r; return true;
+}
+function ir(p){
+  S.pantalla = p; window.scrollTo(0, 0);
+  $("#nav").hidden = !S.yo || ["alta","entrar"].indexOf(p) !== -1;
+  document.querySelectorAll("#nav [data-ir]").forEach(b => b.classList.toggle("on", b.dataset.ir === p));
+  ({alta: vAlta, entrar: vEntrar, inicio: vInicio, carnet: vCarnet, premios: vPremios, entrega: vEntrega, listo: vListo, movs: vMovs, reclamo: vReclamo, cumple: vCumple})[p]();
+}
+document.querySelectorAll("#nav [data-ir]").forEach(b => b.addEventListener("click", () => ir(b.dataset.ir)));
+
+/* ---------- 0 · Sumarse ---------- */
+function frascos(n){ let h = ""; for (let i = 0; i < 4; i++) h += '<div class="' + (i < n ? "on" : "") + '"><img src="../img/club/frasco.webp" alt=""></div>'; return h; }
+function tecladoPin(cb){
+  let h = '<div class="tecl">'; [1,2,3,4,5,6,7,8,9].forEach(n => h += '<button type="button" data-k="' + n + '">' + n + '</button>');
+  h += '<button type="button" class="b" data-k="x">Borrar</button><button type="button" data-k="0">0</button><span></span></div>';
+  setTimeout(() => document.querySelectorAll(".tecl button").forEach(b => b.addEventListener("click", () => { const k = b.dataset.k; if (k === "x") S.pin = S.pin.slice(0, -1); else if (S.pin.length < 4) S.pin += k; $("#pinv").innerHTML = frascos(S.pin.length); cb && cb(); })), 0);
+  return h;
+}
+function vAlta(){
+  const f = S.form; S.pin = "";
+  const dias = '<option value="">—</option>' + Array.from({length: 31}, (_, i) => '<option' + (String(i + 1) === f.dia ? " selected" : "") + '>' + (i + 1) + '</option>').join("");
+  const meses = '<option value="">—</option>' + MESES.map((m, i) => '<option value="' + (i + 1) + '"' + (String(i + 1) === f.mes ? " selected" : "") + '>' + m[0].toUpperCase() + m.slice(1) + '</option>').join("");
+  APP.innerHTML = LOGO +
+    '<b class="serif" style="font-size:24px">Sumate al Club 🍓</b>' +
+    '<div style="font-size:14px">Al sumarte: <b>10 % OFF</b> en tu primera compra y <b>50 puntos</b> de regalo.</div>' +
+    '<label class="campo" id="c-nombre"><span class="mini">Nombre y apellido</span><input id="nombre" autocomplete="name" value="' + esc(f.nombre || "") + '"></label>' +
+    '<label class="campo" id="c-wa"><span class="mini">WhatsApp (con característica)</span><input id="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="11 5555-1234" value="' + esc(f.wa || "") + '"></label>' +
+    '<label class="campo" id="c-mail"><span class="mini">Mail</span><input id="mail" type="email" autocomplete="email" value="' + esc(f.mail || "") + '"></label>' +
+    '<label class="campo" id="c-mail2"><span class="mini">Repetí tu mail (por las dudas)</span><input id="mail2" type="email" autocomplete="off" value="' + esc(f.mail2 || "") + '"></label>' +
+    '<div id="mailok" class="ok" hidden>✓ Los dos mails coinciden</div>' +
+    '<div class="card" id="c-cumple"><div class="mini">Tu cumple (opcional) · tenemos un regalo pensado para vos 🎁</div>' +
+    '<div class="dias" style="margin-top:8px"><label class="campo"><span class="mini">Día</span><select id="dia">' + dias + '</select></label><label class="campo m"><span class="mini">Mes</span><select id="mes">' + meses + '</select></label></div>' +
+    '<div class="mini" style="margin-top:6px">No te pedimos el año 😉 · Revisalo bien: después no se puede cambiar.</div></div>' +
+    '<div style="font-size:14px" id="c-pin"><b>Elegí un PIN de 4 números</b> · cada número llena un frasquito</div>' +
+    '<div class="pin" id="pinv">' + frascos(0) + '</div>' + tecladoPin() +
+    '<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">' +
+    '<div class="chk' + (f.mayor ? " on" : "") + '" id="c-mayor" data-chk="mayor"><i>✓</i><span>Tengo 18 años o más</span></div>' +
+    '<div class="chk' + (f.bases ? " on" : "") + '" id="c-bases" data-chk="bases"><i>✓</i><span>Acepto las <a href="../mail/club/bases.html" target="_blank" style="color:var(--bord)">bases y condiciones</a></span></div>' +
+    '<div class="chk' + (f.novedades ? " on" : "") + '" data-chk="novedades"><i>✓</i><span>Quiero recibir novedades y promos (te das de baja cuando quieras)</span></div></div>' +
+    '<div class="mal" id="err" hidden></div>' +
+    '<button class="btn by" id="mandar">Quiero mi carnet</button>' +
+    '<button class="btn bo" id="yaSoy">Ya soy socia/o · Entrar</button>';
+  ["nombre","wa","mail","mail2","dia","mes"].forEach(k => $("#" + k).addEventListener("input", () => { f[k] = $("#" + k).value; const m = (f.mail || "").trim().toLowerCase(); $("#mailok").hidden = !(m && m === (f.mail2 || "").trim().toLowerCase()); }));
+  document.querySelectorAll("[data-chk]").forEach(c => c.addEventListener("click", e => { if (e.target.tagName === "A") return; const k = c.dataset.chk; f[k] = !f[k]; c.classList.toggle("on", f[k]); }));
+  $("#yaSoy").addEventListener("click", () => ir("entrar"));
+  $("#mandar").addEventListener("click", async () => {
+    const p = { nombre: f.nombre || "", wa: f.wa || "", mail: f.mail || "", mail2: f.mail2 || "", dia: f.dia || "", mes: f.mes || "", pin: S.pin, mayor: !!f.mayor, bases: !!f.bases, novedades: !!f.novedades, origen: (new URLSearchParams(location.search).get("de") || "web").slice(0, 30) };
+    document.querySelectorAll(".err").forEach(x => x.classList.remove("err"));
+    if ((p.dia || p.mes) && !(p.dia && p.mes)) { $("#c-cumple").classList.add("err"); $("#err").textContent = "Completá día y mes de tu cumple (o dejá los dos vacíos)."; $("#err").hidden = false; return; }
+    const b = $("#mandar"); b.classList.add("off"); b.textContent = "Creando tu carnet…";
+    const r = await llamar("clubAlta", p);
+    b.classList.remove("off"); b.textContent = "Quiero mi carnet";
+    if (r.status === "existe") { aviso(r.msg); return ir("entrar"); }
+    if (r.status !== "ok") { const c = r.campo === "cumple" ? "c-cumple" : "c-" + r.campo; if ($("#" + c)) $("#" + c).classList.add("err"); $("#err").textContent = r.msg || "No se pudo. Probá de nuevo."; $("#err").hidden = false; return; }
+    guardarTok(r.token, true); S.form = {};
+    if (await cargar()) { S.bienvenida = true; ir("inicio"); }
+  });
+}
+
+/* ---------- 0b · Entrar ---------- */
+function vEntrar(){
+  S.pin = ""; let rec = true;
+  APP.innerHTML = LOGO + '<b class="serif" style="font-size:24px">Entrá a Mi Club</b>' +
+    '<label class="campo"><span class="mini">WhatsApp o mail</span><input id="u" autocomplete="username" value="' + esc(S.form.u || "") + '"></label>' +
+    '<div style="font-size:14px"><b>Tu PIN</b> · vas llenando los frasquitos</div><div class="pin" id="pinv">' + frascos(0) + '</div>' + tecladoPin() +
+    '<div class="chk on" id="rec"><i>✓</i><span>Recordarme en este celu</span></div>' +
+    '<div class="mal" id="err" hidden></div><button class="btn bb" id="entrar">Entrar</button>' +
+    '<div class="mini" style="text-align:center">¿Te olvidaste el PIN? Escribinos por WhatsApp al <b>+54 9 2944 89-7005</b> y te ayudamos.</div>' +
+    '<div class="mini" style="text-align:center">5 intentos mal seguidos → esperá 15 minutos</div>' +
+    '<div class="estafa">🛡️ <b>Ojo con las estafas:</b> nunca te vamos a pedir tu PIN, códigos ni datos de tu tarjeta por WhatsApp, teléfono ni mail.</div>' +
+    '<button class="btn bo" id="alta">Todavía no soy socia/o · Sumarme</button>';
+  $("#rec").addEventListener("click", () => { rec = !rec; $("#rec").classList.toggle("on", rec); });
+  $("#alta").addEventListener("click", () => ir("alta"));
+  $("#entrar").addEventListener("click", async () => {
+    S.form.u = $("#u").value.trim();
+    if (!S.form.u || S.pin.length !== 4) { $("#err").textContent = "Poné tu WhatsApp o mail y los 4 números de tu PIN."; $("#err").hidden = false; return; }
+    $("#entrar").classList.add("off");
+    const r = await llamar("clubEntrar", {usuario: S.form.u, pin: S.pin});
+    $("#entrar").classList.remove("off");
+    if (r.status !== "ok") { $("#err").textContent = r.msg || "No se pudo entrar."; $("#err").hidden = false; S.pin = ""; $("#pinv").innerHTML = frascos(0); return; }
+    guardarTok(r.token, rec); if (await cargar()) ir("inicio");
+  });
+}
+
+/* ---------- A · Inicio ---------- */
+function proximoPremio(pts){
+  const l = (S.premios || []).filter(x => x.grupo === "Dulces").sort((a, b) => a.pts - b.pts);
+  const p = l.find(x => x.pts > pts) || null; return p;
+}
+async function asegurarPremios(){ if (S.premios) return; const r = await llamar("clubPremios", {}); if (r.status === "ok") { S.premios = r.premios; S.descuentos = r.descuentos; } else { S.premios = []; S.descuentos = []; } }
+async function vInicio(){
+  const y = S.yo, s = y.saldo, pts = s.pts || 0;
+  await asegurarPremios();
+  const nx = proximoPremio(pts), pct = nx ? Math.min(100, Math.round(pts / nx.pts * 100)) : 100;
+  const listos = (y.canjes || []).filter(c => c.tipo !== "bienvenida" || c.estado === "listo");
+  let h = LOGO + '<div class="top"><div class="row" style="gap:10px"><div class="cara" aria-label="Puelito"></div><div class="hola">Hola, ' + esc(y.socio.nombreCorto) + '</div></div></div>';
+  if (S.bienvenida) { h += '<div class="fest"><img src="../img/puelito/p28.webp" alt=""><div>¡Bienvenida/o al Club!</div><b>+50</b><div class="mini" style="color:#f3dcd0">puntos de regalo · te mandamos tu 10 % OFF al mail</div></div>'; S.bienvenida = false; }
+  h += '<div class="pts"><div class="row"><span class="k">Mis puntos</span><span class="k">Socia/o N.º ' + nro(y.socio.nro) + '</span></div>' +
+    '<div class="v">' + pts + ' <small>pts</small></div><div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="nx">' + (nx ? 'Te faltan <b>' + (nx.pts - pts) + ' pts</b> para un ' + esc(nx.nombre) + ' 🍓' : 'Ya te alcanza para canjear 🍓') + '</div>' +
+    (s.pendientes ? '<div class="nx">⏳ +' + s.pendientes + ' pts se confirman cuando entra el pago</div>' : '') + '</div>';
+  h += '<div class="row" style="flex-wrap:wrap;justify-content:flex-start">' + (s.vence ? '<span class="chip" style="background:var(--pink);color:var(--bord)">⏳ Tus puntos vencen el ' + fecha(s.vence + "T12:00") + ' si no comprás</span>' : '') +
+    '<button class="chip" id="cumpleB" style="background:var(--cream);color:var(--brown)">🎂 ' + (y.socio.cumple ? y.socio.cumple.dia + ' de ' + MESES[y.socio.cumple.mes - 1] : 'Regalo en tu cumple ›') + '</button></div>';
+  h += '<div class="card"><div class="row"><b>Premios y cupones para usar</b><span class="mini">' + listos.length + '</span></div>';
+  if (!listos.length) h += '<div class="mini">Todavía no canjeaste nada. Cuando canjees, tu cupón o tu premio para retirar aparece acá.</div>';
+  listos.forEach(c => { h += '<div class="li"><span>' + (c.tipo === "bienvenida" ? "🎁 10 % OFF de bienvenida" : c.tipo === "descuento" ? "🏷️ " + pesos(c.pesos) + " OFF" : "🎟️ " + (c.items || []).map(i => i.cant + " × " + esc(i.nombre)).join(", ")) +
+    '<br><span class="mini">' + (c.estado === "crear" ? "preparándolo… te llega al mail" : '<b style="font-family:Courier New,monospace;color:var(--bord)">' + esc(c.cupon) + '</b> · vale hasta el ' + fecha(c.vence + "T12:00")) + '</span></span></div>'; });
+  h += '</div><button class="btn by" data-go="premios">⭐ Ver premios</button><button class="btn bo" data-go="carnet">🪪 Mostrar mi carnet</button>' +
+    '<div class="mini" style="text-align:center;margin-top:6px"><a href="#" id="salir" style="color:var(--mut)">Salir de Mi Club en este celu</a></div>';
+  APP.innerHTML = h;
+  APP.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => ir(b.dataset.go)));
+  $("#cumpleB").addEventListener("click", () => ir("cumple"));
+  $("#salir").addEventListener("click", e => { e.preventDefault(); salir(); });
+}
+
+/* ---------- A2 · Cumple ---------- */
+function vCumple(){
+  const c = S.yo.socio.cumple;
+  if (c) { APP.innerHTML = LOGO + '<b class="serif" style="font-size:22px">🎂 Tu regalo de cumple</b><div class="card"><div class="row"><b>🎂 ' + c.dia + ' de ' + MESES[c.mes - 1] + '</b><span class="mini">🔒 no se puede cambiar</span></div><div class="mini">Tenemos un regalo pensado para vos 🎁</div></div><button class="btn bo" id="v">Volver</button>'; $("#v").onclick = () => ir("inicio"); return; }
+  const dias = '<option value="">—</option>' + Array.from({length: 31}, (_, i) => '<option>' + (i + 1) + '</option>').join("");
+  const meses = '<option value="">—</option>' + MESES.map((m, i) => '<option value="' + (i + 1) + '">' + m[0].toUpperCase() + m.slice(1) + '</option>').join("");
+  APP.innerHTML = LOGO + '<b class="serif" style="font-size:22px">🎂 Tu regalo de cumple</b><div style="font-size:14px">Contanos cuándo es tu cumple: tenemos un regalo pensado para vos 🎁</div>' +
+    '<div class="card"><b>¿Cuándo es tu cumple?</b><div class="dias" style="margin-top:10px"><label class="campo"><span class="mini">Día</span><select id="dia">' + dias + '</select></label><label class="campo m"><span class="mini">Mes</span><select id="mes">' + meses + '</select></label></div><div class="mini" style="margin-top:8px">Solo día y mes. No te pedimos el año, tranqui 😉</div></div>' +
+    '<div class="aviso">⚠️ <b>Revisalo bien:</b> una vez guardada, la fecha <b>no se puede cambiar</b>.</div>' +
+    '<div class="card" id="conf" hidden style="border:2px solid var(--bord)"><b id="confT"></b><div class="mini" style="margin:4px 0 10px">Después no se puede cambiar.</div><div class="row"><button class="btn bo" id="corr" style="padding:11px">Corregir</button><button class="btn bb" id="si" style="padding:11px">Sí, guardar</button></div></div>' +
+    '<button class="btn by" id="g">Guardar mi cumple</button><button class="btn bo" id="v">Volver</button>';
+  $("#v").onclick = () => ir("inicio");
+  $("#g").onclick = () => { const d = $("#dia").value, m = $("#mes").value; if (!d || !m) return aviso("Elegí día y mes"); $("#confT").textContent = "¿Tu cumple es el " + d + " de " + MESES[m - 1] + "?"; $("#conf").hidden = false; $("#g").hidden = true; };
+  $("#corr").onclick = () => { $("#conf").hidden = true; $("#g").hidden = false; };
+  $("#si").onclick = async () => { const r = await llamar("clubCumple", {token: S.tok, dia: $("#dia").value, mes: $("#mes").value}); if (r.status !== "ok") return aviso(r.msg || "No se pudo guardar"); await cargar(); aviso("¡Listo! Guardamos tu cumple 🎂"); ir("inicio"); };
+}
+
+/* ---------- B · Carnet ---------- */
+function vCarnet(){
+  const y = S.yo, q = qrSvg("ABQC-" + y.socio.carnet);
+  APP.innerHTML = LOGO + '<div class="row"><b class="serif" style="font-size:20px">Mi carnet</b><span class="mini">mostralo en la feria o el Local</span></div>' +
+    '<div class="drip">' + CHOR + '<img class="lg" src="../img/club/logo-mail.webp" alt="Abalauquen"><div class="pu"></div><div class="cl">CLUB DE SOCIOS</div><div class="no">' + esc(y.socio.nombre.toUpperCase()) + '<br>N.º ' + nro(y.socio.nro) + '</div><div class="qr">' + q + '</div></div>' +
+    '<div class="big"><div class="q">' + q + '</div><div class="mini">Mostrale este código a la vendedora para sumar tus puntos</div></div>' +
+    '<div class="card"><b>Cómo sumo puntos</b><div class="li"><span>Cada $ 1.000 que pagás</span><span class="plus">+1 pt</span></div><div class="li"><span>💵 Pagando en efectivo o transferencia</span><span class="plus">+50 % más</span></div><div class="li"><span>Al sumarte</span><span class="plus">+50 pts y 10 % OFF</span></div><div class="li"><span>Vale en</span><span>Web · Ferias · Local · WhatsApp</span></div></div>';
+}
+
+/* ---------- C / C2 · Premios ---------- */
+function totSel(){ let t = 0; Object.keys(S.sel).forEach(k => { const p = S.premios.find(x => x.sku === k); if (p) t += p.pts * S.sel[k]; }); return t; }
+async function vPremios(){
+  await asegurarPremios();
+  const pts = S.yo.saldo.pts || 0, tabs = ["Dulces", "Minis", "De la chacra", "🏷️ Descuentos"];
+  const usado = S.tab === "🏷️ Descuentos" ? (S.desc ? S.desc.pts : 0) : totSel(), queda = pts - usado;
+  let h = LOGO + '<div class="row"><b class="serif" style="font-size:20px">Premios</b><span class="chip" style="background:var(--bord);color:#fff">' + pts + ' pts</span></div>' +
+    '<div class="tabs">' + tabs.map(t => '<button class="' + (t === S.tab ? "on" : "") + '" data-tab="' + t + '">' + t + '</button>').join("") + '<button class="dis">Merch · pronto</button></div>';
+  if (S.tab === "🏷️ Descuentos") {
+    h += '<div class="mini">Cambiá tus puntos por un descuento en pesos para tu próxima compra (en la tienda, en la feria o en el Local).</div><div class="prod">';
+    (S.descuentos || []).forEach(d => { const sel = S.desc && S.desc.pesos === d.pesos, falta = d.pts - (pts - (S.desc && !sel ? S.desc.pts : 0));
+      h += '<div class="pc' + (sel ? " sel" : "") + '">' + (sel ? '<span class="badge">✓ Elegido</span>' : '') + '<div class="jar">🏷️</div><div class="n">' + pesos(d.pesos) + ' OFF</div><div class="p">' + d.pts + ' pts</div>' +
+        (sel ? '<button class="add in" data-d="' + d.pesos + '">− Quitar</button>' : d.pts > pts ? '<button class="add off">Te faltan ' + (d.pts - pts) + '</button>' : '<button class="add" data-d="' + d.pesos + '">+ Elegir</button>') + '</div>'; });
+    h += '</div>';
+    if (S.desc) h += '<div class="cart"><div class="row"><b>' + pesos(S.desc.pesos) + ' OFF</b><b class="serif" style="color:var(--yel);font-size:20px">' + S.desc.pts + ' pts</b></div><div class="mini" style="color:#cfd8d6">Un descuento por compra · no se suma con otro cupón</div><div class="row" style="margin-top:6px;font-size:13px"><span>Te quedan</span><b>' + (pts - S.desc.pts) + ' pts</b></div></div><button class="btn by" id="canjear">Canjear ' + S.desc.pts + ' pts →</button>';
+  } else {
+    const l = (S.premios || []).filter(p => p.grupo === S.tab);
+    h += '<div class="mini">Solo aparece lo que hay en stock en la tienda.</div><div class="prod">';
+    if (!l.length) h += '<div class="mini" style="grid-column:1/-1">Ahora no hay premios en esta parte. ¡Volvé pronto!</div>';
+    l.forEach(p => { const c = S.sel[p.sku] || 0;
+      h += '<div class="pc' + (c ? " sel" : "") + '">' + (c ? '<span class="badge">✓ En tu canje</span>' : '') + '<div class="jar"><img src="../img/club/frasco.webp" alt=""></div><div class="n">' + esc(p.nombre) + '</div><div class="p">' + p.pts + ' pts</div>' +
+        (c ? '<div class="cant"><button data-m="' + p.sku + '">−</button><b>' + c + '</b><button data-p="' + p.sku + '"' + (p.pts > queda ? ' disabled style="opacity:.35"' : '') + '>+</button></div>'
+           : p.pts > queda ? '<button class="add off">Te faltan ' + (p.pts - queda) + '</button>' : '<button class="add" data-p="' + p.sku + '">+ Agregar</button>') + '</div>'; });
+    h += '</div>';
+    const ks = Object.keys(S.sel), n = ks.reduce((a, k) => a + S.sel[k], 0);
+    if (n) h += '<div class="cart"><div class="row"><b>Mi canje · ' + n + ' premio' + (n > 1 ? "s" : "") + '</b><b class="serif" style="color:var(--yel);font-size:20px">' + usado + ' pts</b></div><div class="mini" style="color:#cfd8d6">' + ks.map(k => S.sel[k] + " × " + esc(S.premios.find(x => x.sku === k).nombre)).join(" · ") + '</div><div class="row" style="margin-top:6px;font-size:13px"><span>Te quedan</span><b>' + queda + ' pts</b></div></div><button class="btn by" id="seguir">Canjear ' + usado + ' pts →</button>';
+  }
+  APP.innerHTML = h;
+  APP.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; vPremios(); });
+  APP.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { if (S.desc) S.desc = null; S.sel[b.dataset.p] = (S.sel[b.dataset.p] || 0) + 1; vPremios(); });
+  APP.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const k = b.dataset.m; S.sel[k]--; if (!S.sel[k]) delete S.sel[k]; vPremios(); });
+  APP.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const d = S.descuentos.find(x => String(x.pesos) === b.dataset.d); S.desc = S.desc && S.desc.pesos === d.pesos ? null : d; S.sel = {}; vPremios(); });
+  if ($("#seguir")) $("#seguir").onclick = () => ir("entrega");
+  if ($("#canjear")) $("#canjear").onclick = () => canjear({tipo: "descuento", pesos: S.desc.pesos});
+}
+async function canjear(p){
+  const b = $("#canjear") || $("#confirmar"); if (b) { b.classList.add("off"); b.textContent = "Canjeando…"; }
+  const r = await llamar("clubCanjear", Object.assign({token: S.tok}, p));
+  if (r.status !== "ok") { aviso(r.msg || "No se pudo canjear"); return ir(p.tipo === "descuento" ? "premios" : "entrega"); }
+  S.ult = {tipo: p.tipo, cupon: r.cupon, pts: r.pts, pesos: p.pesos, entrega: p.entrega}; S.sel = {}; S.desc = null;
+  await cargar(); ir("listo");
+}
+
+/* ---------- D · ¿Cómo te lo llevás? ---------- */
+function vEntrega(){
+  const opc = [["tienda", "📦 Sumalo a mi próxima compra", "Comprá normal en la tienda con tu mismo mail. <b>Nosotros sumamos tus premios a tu paquete</b>: sin pasos extra.", "el más fácil"],
+               ["feria", "🍯 Lo retiro en una feria o en el Local", "Mostrás tu carnet en el puesto y te lo dan ahí mismo.", ""],
+               ["envio", "🚚 Mandámelo a casa", "Te escribimos por WhatsApp para coordinar el envío. <b>Envío gratis en canjes de 400 pts o más</b>; si es menos, te pasamos el costo antes de mandarlo.", ""]];
+  APP.innerHTML = LOGO + '<b class="serif" style="font-size:20px">¿Cómo te lo llevás?</b>' +
+    opc.map(o => '<div class="card entrega' + (S.entrega === o[0] ? " on" : "") + '" data-e="' + o[0] + '"><div class="row"><b>' + o[1] + '</b>' + (o[3] ? '<span class="chip" style="background:#E3F3E8;color:#2f7a4a;padding:3px 9px">' + o[3] + '</span>' : '') + '</div><div class="mini" style="margin-top:4px">' + o[2] + '</div></div>').join("") +
+    '<button class="btn by" id="confirmar">Confirmar canje</button><button class="btn bo" id="v">Volver</button>';
+  APP.querySelectorAll("[data-e]").forEach(c => c.onclick = () => { S.entrega = c.dataset.e; vEntrega(); });
+  $("#v").onclick = () => ir("premios");
+  $("#confirmar").onclick = () => canjear({tipo: "productos", entrega: S.entrega, items: Object.keys(S.sel).map(k => ({sku: k, cant: S.sel[k]}))});
+}
+function vListo(){
+  const u = S.ult || {};
+  const txt = u.tipo === "descuento" ? "Usalo en la tienda (en «Cupón de descuento») o mostralo en la feria o en el Local. Es de un solo uso y vale 30 días; si no lo usás, los puntos vuelven."
+    : u.entrega === "feria" ? "Mostrá tu carnet en el puesto y te lo dan. Vale 30 días; si no lo retirás, los puntos vuelven."
+    : u.entrega === "envio" ? "Te escribimos por WhatsApp para coordinar el envío. Vale 30 días; si no lo usás, los puntos vuelven."
+    : "Tu código de canje · vale 30 días y se puede usar junto con otras promos. Si comprás con otro mail, ponelo en las notas del pedido. Si no lo usás, los puntos vuelven.";
+  APP.innerHTML = LOGO + '<div class="fest"><img src="../img/puelito/p28.webp" alt=""><div>¡Listo! 🎁</div><div class="mini" style="color:#f3dcd0">Usaste ' + u.pts + ' puntos · te quedan ' + (S.yo.saldo.pts || 0) + '</div></div>' +
+    '<div class="coupon"><div class="mini">' + (u.tipo === "descuento" ? "Tu descuento de " + pesos(u.pesos) : "Tu código de canje") + '</div><div class="code">' + esc(u.cupon) + '</div><div class="mini">' + txt + '</div><div class="mini">Te lo mandamos también al mail.</div></div>' +
+    '<button class="btn by" id="v">Volver al inicio</button>';
+  $("#v").onclick = () => ir("inicio");
+}
+
+/* ---------- E · Movimientos ---------- */
+function vMovs(){
+  const y = S.yo; let f = S.fm || "Todo";
+  const ic = {bienvenida: ["🎁", "var(--yel)"], compra: ["🛒", "var(--cream)"], extra: ["💵", "var(--cream)"], reclamo: ["🧾", "var(--cream)"], canje: ["🎟️", "var(--pink)"], devuelto: ["↩️", "var(--cream)"], vence: ["⏳", "#eee"], ajuste: ["✏️", "#eee"], mision: ["🎯", "var(--cream)"], cumple: ["🎂", "var(--yel)"]};
+  const l = (y.movs || []).filter(m => f === "Todo" || (f === "Compras" ? ["compra", "extra", "reclamo"].indexOf(m.tipo) !== -1 : ["canje", "devuelto"].indexOf(m.tipo) !== -1));
+  APP.innerHTML = LOGO + '<div class="row"><b class="serif" style="font-size:20px">Movimientos</b><span class="chip" style="background:var(--bord);color:#fff">' + (y.saldo.pts || 0) + ' pts</span></div>' +
+    '<div class="tabs">' + ["Todo", "Compras", "Canjes"].map(t => '<button class="' + (t === f ? "on" : "") + '" data-f="' + t + '">' + t + '</button>').join("") + '</div>' +
+    '<div class="card" style="padding:4px 14px">' + (l.length ? l.map(m => { const i = ic[m.tipo] || ["•", "#eee"];
+      return '<div class="tl"><div class="dot" style="background:' + i[1] + '">' + i[0] + '</div><div style="flex:1"><b>' + esc(m.detalle || m.tipo) + '</b><div class="mini">' + fecha(m.cuando) + (m.canal ? " · " + esc(m.canal) : "") + (m.estado === "pendiente" ? " · se confirma cuando entra el pago" : "") + '</div></div><span class="' + (m.pts < 0 ? "minus" : "plus") + '">' + (m.pts > 0 ? "+" : "") + m.pts + '</span></div>'; }).join("") : '<div class="mini" style="padding:12px 0">Todavía no hay movimientos.</div>') + '</div>' +
+    '<button class="btn bo" id="rec">🧾 ¿Una compra no te sumó? Reclamala</button><div class="mini">Si no mostraste el carnet o compraste con otro mail: tenés <b>7 días</b> para reclamarla. Nos llega a nosotros, la revisamos y te suma.</div>';
+  APP.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.fm = b.dataset.f; vMovs(); });
+  $("#rec").onclick = () => ir("reclamo");
+}
+function vReclamo(){
+  const hoy = new Date(), dias = Array.from({length: 8}, (_, i) => { const d = new Date(hoy); d.setDate(d.getDate() - i); return d; });
+  let fsel = null, canal = null;
+  const pinta = () => {
+    APP.innerHTML = LOGO + '<b class="serif" style="font-size:20px">🧾 Reclamar una compra</b>' +
+      '<div class="card"><b>¿Dónde compraste?</b><div class="opt" style="margin-top:8px">' + ["Feria", "Local", "Tienda online", "WhatsApp"].map(c => '<button class="' + (c === canal ? "on" : "") + '" data-c="' + c + '">' + c + '</button>').join("") + '</div></div>' +
+      '<div class="card"><b>¿Qué día?</b><div class="opt" style="margin-top:8px">' + dias.map(d => { const k = d.toISOString().slice(0, 10); return '<button class="' + (k === fsel ? "on" : "") + '" data-d="' + k + '">' + (d.toDateString() === hoy.toDateString() ? "Hoy" : ["dom","lun","mar","mié","jue","vie","sáb"][d.getDay()] + " " + fecha(d)) + '</button>'; }).join("") + '</div></div>' +
+      '<label class="campo"><span class="mini">¿Cuánto pagaste?</span><input id="monto" type="number" inputmode="numeric" placeholder="$"></label>' +
+      '<label class="campo"><span class="mini">Algo que nos ayude a encontrarla (opcional)</span><input id="det" maxlength="200" placeholder="ej.: pagué con QR, 3 frascos de 454 g"></label>' +
+      '<div class="mal" id="err" hidden></div><button class="btn by" id="mand">Mandar reclamo</button><button class="btn bo" id="v">Volver</button>';
+    APP.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { canal = b.dataset.c; keep(); });
+    APP.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { fsel = b.dataset.d; keep(); });
+    $("#v").onclick = () => ir("movs");
+    $("#mand").onclick = async () => {
+      const m = $("#monto").value; if (!canal || !fsel || !(Number(m) > 0)) { $("#err").textContent = "Elegí dónde, qué día y cuánto pagaste."; $("#err").hidden = false; return; }
+      const r = await llamar("clubReclamar", {token: S.tok, canal: canal, fecha: fsel, monto: m, detalle: $("#det").value});
+      if (r.status !== "ok") { $("#err").textContent = r.msg || "No se pudo mandar"; $("#err").hidden = false; return; }
+      aviso("¡Listo! Lo revisamos y te avisamos 🍓"); ir("movs");
+    };
+  };
+  const keep = () => { const m = $("#monto").value, d = $("#det").value; pinta(); $("#monto").value = m; $("#det").value = d; };
+  pinta();
+}
+
+(async function(){
+  if (!S.tok) return ir(new URLSearchParams(location.search).get("entrar") ? "entrar" : "alta");
+  if (await cargar()) ir("inicio");
+})();
+})();
+</script>
+</body>
+</html>

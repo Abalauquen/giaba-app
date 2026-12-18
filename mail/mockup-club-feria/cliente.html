@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Club · MermeLover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@700;800&family=Gabarito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5EFE8;--card:#FFF8EE;--ink:#1D1E1B;--soft:#7F7166;--bord:#4C0F10;--rojo:#A8182E;--am:#FFD100;--lila:#402260;--line:#E6D9C9;--ok:#2E7D4F}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Gabarito,system-ui,sans-serif;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
+.top img{height:26px}
+.top span{font:800 13px 'Asap Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--lila)}
+.v{flex:1;display:flex;flex-direction:column;gap:14px;padding:8px 18px 22px;overflow:auto}
+[hidden]{display:none!important}
+h1{font:800 26px/1.05 'Asap Condensed',sans-serif;text-transform:uppercase;color:var(--lila);margin:0}
+p{margin:0}
+.carnet{position:relative;border-radius:22px;background:var(--bord);color:#fff;padding:18px 18px 16px;overflow:hidden;box-shadow:0 10px 24px rgba(76,15,16,.25)}
+.carnet:before{content:"";position:absolute;left:0;right:0;top:0;height:26px;background:var(--rojo);border-radius:0 0 40% 30%/0 0 100% 100%}
+.carnet .lg{position:relative;height:24px;filter:brightness(0) invert(1);margin-top:6px}
+.carnet .cl{font:800 12px 'Asap Condensed',sans-serif;letter-spacing:.12em;color:var(--am);margin-top:10px}
+.carnet .no{font:800 20px 'Asap Condensed',sans-serif;margin-top:2px}
+.carnet .pt{font:600 14px Gabarito,sans-serif;opacity:.9}
+.qrw{background:#fff;border-radius:16px;padding:14px;display:flex;justify-content:center;margin-top:12px}
+.qrw svg{width:180px;height:180px}
+.hint{font-size:15px;color:var(--soft);text-align:center;line-height:1.4}
+.wait{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;gap:12px;align-items:center}
+.wait .dot{width:14px;height:14px;border-radius:50%;background:var(--am);flex:none;animation:p 1s ease-in-out infinite alternate}
+@keyframes p{from{opacity:.3}to{opacity:1}}
+.wait b{font:800 17px 'Asap Condensed',sans-serif;text-transform:uppercase;color:var(--lila)}
+.wait small{display:block;font-size:14px;color:var(--soft);margin-top:2px}
+.fest{background:var(--card);border-radius:24px;padding:18px 18px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 10px 30px rgba(64,34,96,.12);animation:in .45s ease}
+@keyframes in{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.fest img{height:150px}
+.fest .big{font:800 54px/1 'Asap Condensed',sans-serif;color:var(--lila)}
+.fest .big small{font-size:22px}
+.fest .t{font:800 22px 'Asap Condensed',sans-serif;text-transform:uppercase;color:var(--bord)}
+.fest .s{font-size:16px;color:var(--ink)}
+.pend{background:#FFF4CC;border-radius:12px;padding:9px 12px;font-size:14px;color:#6b5400}
+.bar{width:100%;height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--am);border-radius:99px;transition:width 1s ease}
+.nx{font-size:15px;color:var(--soft)}
+.nx b{color:var(--ink)}
+.btn{height:54px;border-radius:999px;border:0;background:var(--am);color:var(--ink);font:800 17px Gabarito,sans-serif;width:100%;cursor:pointer;margin-top:6px}
+.pz{background:#fff;border:2px dashed var(--am);border-radius:14px;padding:10px 12px;font:700 16px Gabarito,sans-serif}
+</style></head>
+<body>
+<div class="top"><img src="../../logo-ink.png" alt="Abalauquen"><span>Mi Club</span></div>
+
+<div class="v" id="vCarnet">
+  <h1>Hola, Lucía</h1>
+  <div class="carnet">
+    <img class="lg" src="../../logo-ink.png" alt="">
+    <div class="cl">CLUB MERMELOVER</div>
+    <div class="no">LUCÍA MARTÍNEZ · N.º 0142</div>
+    <div class="pt" id="ptsC">150 puntos · nivel Brote</div>
+    <div class="qrw"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#4C0F10" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><path fill="#fff" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/><path fill="#4C0F10" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM8 1h1v2H8zM10 0h2v1h-2zM9 3h3v1H9zM8 5h1v3H8zM11 6h2v2h-2zM13 8h2v1h-2zM8 9h3v1H8zM16 8h3v1h-3zM9 11h1v3H9zM12 10h3v2h-3zM17 10h2v3h-2zM8 15h2v1H8zM11 13h2v3h-2zM14 14h2v2h-2zM16 16h3v1h-3zM9 17h3v2H9zM13 18h2v3h-2zM17 18h4v1h-4zM19 13h2v2h-2zM0 9h2v2H0zM3 8h3v1H3zM4 10h2v3H4z"/></svg></div>
+  </div>
+  <p class="hint" id="pzTxt">Mostralo en el puesto para sumar puntos.</p>
+  <div class="wait" id="wait" hidden><span class="dot"></span><span><b>¡Ya te escanearon!</b><small>Plaza Pagano · tus puntos aparecen cuando te cobren</small></span></div>
+</div>
+
+<div class="v" id="vFest" hidden>
+  <div class="fest">
+    <img id="fImg" src="img/p24.webp" alt="Puelito">
+    <div class="t" id="fT">¡Sumaste!</div>
+    <div class="big" id="fBig">+25 <small>puntos</small></div>
+    <div class="s" id="fS">Ahora tenés <b>175 puntos</b></div>
+    <div class="pend" id="fPend" hidden>Se confirman cuando entre el pago (en un ratito).</div>
+    <div class="pz" id="fPz" hidden>🎁 Retiraste tu premio: <b>1 Frambuesa 454 g</b></div>
+    <div class="bar"><i id="fBar" style="width:0"></i></div>
+    <div class="nx" id="fNx"></div>
+    <button class="btn" id="volver" type="button">Volver a mi carnet</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var el = function(i){ return document.getElementById(i); };
+  var PTS = 150, META = 200, ESC = "sin";
+  function carnet(){
+    el("vCarnet").hidden = false; el("vFest").hidden = true; el("wait").hidden = true;
+    el("ptsC").textContent = PTS + " puntos · nivel Brote";
+    el("pzTxt").innerHTML = ESC === "premio" ? "Mostralo en el puesto para sumar puntos.<br><b>Tenés para retirar hoy: 1 Frambuesa 454 g 🎁</b>" : "Mostralo en el puesto para sumar puntos.";
+  }
+  window.addEventListener("message", function(e){
+    var m = e.data || {};
+    if (m.t === "escenario"){ ESC = m.v; PTS = 150; carnet(); }
+    if (m.t === "reset") carnet();
+    if (m.t === "escaneado"){ carnet(); el("wait").hidden = false; }
+    if (m.t === "cobrado"){
+      var suma = Math.floor((m.monto || 0) / 1000), pend = m.medio !== "Efectivo";
+      PTS += suma;
+      el("vCarnet").hidden = true; el("vFest").hidden = false;
+      el("fImg").src = m.premio ? "img/p28.webp" : "img/p24.webp";
+      el("fT").textContent = m.premio ? "¡Disfrutalo, Lucía!" : "¡Gracias por tu compra!";
+      el("fBig").innerHTML = suma ? "+" + suma + " <small>puntos</small>" : "🎁";
+      el("fS").innerHTML = suma ? "Ahora tenés <b>" + PTS + " puntos</b>" : "Seguís con <b>" + PTS + " puntos</b>";
+      el("fPend").hidden = !pend || !suma;
+      el("fPz").hidden = !m.premio;
+      var f = Math.min(100, PTS / META * 100);
+      el("fBar").style.width = "0"; setTimeout(function(){ el("fBar").style.width = f + "%"; }, 80);
+      el("fNx").innerHTML = PTS >= META ? "🎉 <b>¡Ya te alcanza para 1 Frambuesa 454 g!</b> Canjealo desde Mi Club." : "Te faltan <b>" + (META - PTS) + " puntos</b> para 1 Frambuesa 454 g de regalo";
+    }
+  });
+  el("volver").addEventListener("click", carnet);
+  carnet();
+})();
+</script>
+</body></html>

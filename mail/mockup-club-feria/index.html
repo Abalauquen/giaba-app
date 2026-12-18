@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup · Club MermeLover en la feria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Asap+Condensed:wght@800&family=Gabarito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5EFE8;color:#1D1E1B;font-family:Gabarito,system-ui,sans-serif}
+.bar{background:#402260;color:#fff;text-align:center;padding:8px;font-weight:600;font-size:14px}
+.w{max-width:1040px;margin:0 auto;padding:18px 16px 40px}
+h1{font:800 30px 'Asap Condensed',sans-serif;text-transform:uppercase;color:#402260;margin:4px 0 6px}
+.lead{font-size:16px;line-height:1.5;max-width:780px;margin:0 0 14px}
+.esc{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+.esc button{height:50px;padding:0 18px;border-radius:999px;border:2px solid #402260;background:#fff;color:#402260;font:800 15px Gabarito,sans-serif;cursor:pointer}
+.esc button.on{background:#402260;color:#fff}
+.ph{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px;align-items:center}
+.cap{font:800 15px 'Asap Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4C0F10}
+iframe{width:375px;max-width:92vw;height:780px;border:10px solid #1D1E1B;border-radius:42px;background:#1b1b1c;box-shadow:0 14px 34px rgba(0,0,0,.2)}
+iframe#cli{background:#F5EFE8}
+.pasos{background:#FFF8EE;border:1.5px solid #E6D9C9;border-radius:16px;padding:14px 18px;margin-top:22px;font-size:15.5px;line-height:1.55}
+.pasos b{color:#4C0F10}
+.pasos ol{margin:6px 0 0;padding-left:22px}
+</style></head>
+<body>
+<div class="bar">Vista previa del diseño · Club MermeLover en la feria · 17/12</div>
+<div class="w">
+<h1>🍓 La socia en el puesto</h1>
+<p class="lead">A la izquierda, la pantalla de cobro <b>real</b> de la app de ferias, con un solo botón nuevo: <b>🍓 Socia</b>, al lado de 👪 Familia. A la derecha, el celu de la clienta con su carnet. Probalo tocando como si estuvieras en la feria.</p>
+<div class="esc" id="esc">
+  <button type="button" class="on" data-v="sin">Clienta que solo suma puntos</button>
+  <button type="button" data-v="premio">Clienta que retira un premio</button>
+</div>
+<div class="ph">
+  <div class="col"><span class="cap">Celu de la vendedora</span><iframe id="ven" src="vendedora.html" title="Vendedora"></iframe></div>
+  <div class="col"><span class="cap">Celu de la clienta</span><iframe id="cli" src="cliente.html" title="Clienta"></iframe></div>
+</div>
+<div class="pasos">
+<b>Cómo probarlo</b>
+<ol>
+<li>Poné un monto y elegí cómo paga (el orden no importa).</li>
+<li>Tocá <b>🍓 Socia</b>: se abre la cámara, lee el carnet y vuelve sola. Arriba queda una sola línea verde. Nada más.</li>
+<li>Tocá <b>Aceptar</b>. El festejo con los puntos le aparece a la clienta en <b>su</b> celu, no a la vendedora.</li>
+<li>Probá también cobrar <b>sin</b> tocar 🍓: abajo aparece «🍓 Sumar a socia» durante 60 segundos, por si la clienta se acuerda tarde.</li>
+<li>Si paga con QR, transferencia o tarjeta, a la clienta le dice que los puntos se confirman cuando entra la plata.</li>
+</ol>
+</div>
+</div>
+<script>
+var ven = document.getElementById("ven"), cli = document.getElementById("cli");
+window.addEventListener("message", function(e){
+  if (e.source === ven.contentWindow) cli.contentWindow.postMessage(e.data, "*");
+});
+document.querySelectorAll("#esc button").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll("#esc button").forEach(function(x){ x.classList.toggle("on", x === b); });
+    var m = { t: "escenario", v: b.dataset.v };
+    ven.contentWindow.postMessage(m, "*"); cli.contentWindow.postMessage(m, "*");
+  });
+});
+</script>
+</body></html>

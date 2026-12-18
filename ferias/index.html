@@ -926,6 +926,43 @@ body.v3f .graf2>[hidden]{display:none!important}
 .lp-p small{font-size:12px;color:#2b2320;font-weight:700}
 .lp-n{position:absolute;top:4px;right:4px;min-width:24px;height:24px;border-radius:12px;background:#A8182E;color:#fff;font-weight:700;font-size:13.5px;display:grid;place-items:center;padding:0 6px}
 .lp-menos{margin:6px 0 2px;width:calc(100% - 8px);padding:6px 0;border-radius:9px;background:#fff;border:1.5px solid #283443;color:#283443;font-weight:800;font-size:13px;box-shadow:0 2px 0 #283443}
+/* 18/12 · Club MermeLover en la feria (mockup v6 de Marketing, aprobado por Lucas 17/12 23:50) */
+.soc-w{display:flex;justify-content:center}
+.pay-btn.soc{grid-column:auto !important;min-width:210px !important;height:48px !important;border-radius:999px !important;padding:0 22px !important;gap:9px !important;border:0 !important;color:#2a1c00 !important;font:800 16px 'Manrope',sans-serif !important;letter-spacing:.02em !important;
+  background:linear-gradient(110deg,#b8860b 0%,#f3d27a 22%,#fff4c2 32%,#e6b84a 45%,#b8860b 60%,#f3d27a 82%,#b8860b 100%) !important;background-size:250% 100% !important;
+  animation:oro 3.2s linear infinite !important;box-shadow:0 0 0 2px #e6b84a inset,0 4px 14px rgba(230,184,74,.35)}
+@keyframes oro{from{background-position:100% 0}to{background-position:-150% 0}}
+.pay-btn.soc svg{width:24px;height:24px;flex:none}
+.pay-btn.soc .st{color:#7a4b00;font-size:15px;animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35) rotate(20deg);opacity:.75}}
+.pay-btn.soc.on{animation:none !important;background:#e6b84a !important;box-shadow:0 0 0 3px #fff4c2 inset !important}
+.amount .ds{display:block;font:600 14px 'IBM Plex Sans',sans-serif;color:var(--good);margin-top:2px;text-align:center}
+.amount .ds s{color:var(--ink-soft)}
+.soc-line{display:flex;align-items:center;gap:10px;background:var(--good-soft);border:2px solid var(--good);border-radius:14px;padding:10px 10px 10px 14px}
+.soc-t{flex:1;font:800 15px 'Manrope',sans-serif;color:var(--ink);line-height:1.3}
+.soc-t .pp{margin-left:8px;color:#f3d27a;font:900 17px 'Manrope',sans-serif;letter-spacing:.01em;text-shadow:0 0 10px rgba(243,210,122,.35)}
+.soc-t small{display:block;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--good);margin-top:2px}
+.soc-t .pz{display:inline-block;margin-top:6px;background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:6px 10px;font:800 14px 'Manrope',sans-serif}
+.soc-x{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line-2);background:transparent;color:var(--ink-mid);font-size:16px;cursor:pointer}
+.late{position:relative;flex-shrink:0;border-radius:14px;overflow:hidden}
+.late-b{width:100%;height:56px;border-radius:14px;border:2px solid #e6b84a;background:#2e2610;color:#f3d27a;font:800 16px 'Manrope',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.late-b small{font:700 12px 'IBM Plex Mono',monospace;color:#e6b84a}
+.late i{position:absolute;left:0;bottom:0;height:4px;background:#e6b84a;width:100%;transition:width 1s linear}
+.undo-info .sp{color:var(--good);font-weight:800}
+.cam{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:50}
+.cam-top{font:800 20px 'Manrope',sans-serif;color:#fff}
+.cam-box{position:relative;width:230px;height:230px}
+.cam-box i{position:absolute;width:46px;height:46px;border:5px solid var(--accent)}
+.cam-box i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.cam-box i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.cam-box i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 14px}
+.cam-box i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.cam-line{position:absolute;left:14px;right:14px;height:3px;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:scan 1.1s ease-in-out infinite alternate}
+@keyframes scan{from{top:18px}to{top:208px}}
+.cam-sub{font:600 15px 'IBM Plex Sans',sans-serif;color:#ddd}
+.cam-sub.ok{color:var(--good);font:800 17px 'Manrope',sans-serif}
+.cam-x{height:56px;padding:0 28px;border-radius:14px;border:2px solid #fff;background:transparent;color:#fff;font:800 17px 'Manrope',sans-serif;cursor:pointer}
+
 </style>
 <style>
 /* 28/10 (Lucas 15:28): Canastos de feria (degustación + insumos + muestras) — igual al mockup aprobado */
@@ -2493,10 +2530,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     <span class="vermas" id="verMas">Ver más</span>
   </div>
   <div class="sync-banner" id="syncBanner" hidden></div>
+  <div class="soc-line" id="socLine" hidden><span class="soc-t" id="socTxt"></span><button type="button" class="soc-x" id="socX" aria-label="Sacar socia">✕</button></div>
   <div class="amount zero" id="amountDisplay">$ 0</div>
   <div id="rapBox" hidden><button type="button" class="rap-sw" id="rapSw" aria-label="Cobros rápidos: prender o apagar"><span>⚡</span><i></i></button><span class="rap-off" id="rapOff">Cobros rápidos · apagados</span><div class="rap" id="rapGrid"></div></div>
   <div class="lp-sel" id="lpSel" hidden role="button"><span id="lpTxt">🫙 ¿Qué se vendió?</span><b id="lpAcc"></b></div>
   <div class="keypad grow" id="keypad"></div>
+  <div class="soc-w" id="socW" hidden><div class="pay-btn soc" id="socBtn" role="button"></div></div>
   <div class="lbl3" id="payLbl">¿Cómo paga?</div>
   <div class="pay-grid" id="payGrid"></div>
   <div class="qr-sub" id="qrSub" hidden><span>¿Con qué pagó? <small>(opcional)</small></span><div class="qr-ch" data-q="Dinero en MP">Dinero MP</div><div class="qr-ch" data-q="Débito">Débito</div><div class="qr-ch" data-q="Crédito">Crédito</div></div>
@@ -2508,6 +2547,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   </div>
   <div class="fam-row" id="famRow"><span class="chip" id="famChip">👪 Familia / amigos</span><span class="fam-t" id="famTxt">Venta con descuento a familia o amigos (no salta como precio mal cobrado)</span></div>
   <div class="accept-btn" id="acceptBtn">Aceptar</div>
+<div class="cam" id="cam" hidden>
+    <div class="cam-top">Apuntá al QR del carnet</div>
+    <div class="cam-box"><video id="camV" playsinline muted style="position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;border-radius:10px"></video><i></i><i></i><i></i><i></i><div class="cam-line"></div></div>
+    <div class="cam-sub" id="camSub">Buscando el carnet…</div>
+    <button type="button" class="cam-x" id="camX">✕ Cancelar</button>
+  </div>
+  <div class="late" id="late" hidden><button type="button" class="late-b" id="lateB">★ Sumar al Club <small id="lateS">60 s</small></button><i id="lateBar"></i></div>
   <div class="undo-row" id="undoRow" hidden>
     <span class="undo-info" id="undoInfo"></span><span id="undoFact"></span>
     <span class="undo-btn" id="undoBtn"></span>
@@ -5774,18 +5820,116 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     Array.prototype.forEach.call(el("qrSub").querySelectorAll(".qr-ch"), function(c){ c.classList.toggle("on", c.dataset.q === QR_T); });
   }
   Array.prototype.forEach.call(el("qrSub").querySelectorAll(".qr-ch"), function(c){ c.addEventListener("click", function(){ QR_T = QR_T === c.dataset.q ? null : c.dataset.q; pintarQr(); }); });
+  // ---- 18/12 · Club MermeLover en la feria y el Local (mockup v6 de Marketing, aprobado por Lucas 17/12 23:50) ----
+  // Todo en la misma pantalla de cobro: «★ Club MermeLover ★» abre la cámara un instante, lee el carnet y vuelve sola.
+  // A la vendedora le queda una sola línea; el festejo con los puntos le aparece a la clienta en su celu. Sin señal: va con el cobro.
+  var SOC = null, LATE = null, CAM = null;   // var (no let): updateAccept puede correr antes de llegar acá
+  function clubOn(){ return !!(CONFIG && CONFIG.clubFeria) || esAdmin(); }
+  function socDesc(){ return SOC ? ((SOC.listo || []).filter(function(c){ return c.tipo === "descuento"; })[0] || null) : null; }
+  function socPremios(){ return SOC ? (SOC.listo || []).filter(function(c){ return c.tipo === "productos"; }) : []; }
+  function socUsados(){ const d = socDesc(); return (d ? [d.id] : []).concat(socPremios().map(function(c){ return c.id; })); }
+  function aCobrar(){ const a = parseInt(amount || "0", 10) || 0, d = socDesc(); return d ? Math.max(0, a - (Number(d.pesos) || 0)) : a; }
+  function ptsDe(monto, medio){ const b = Math.floor((Number(monto) || 0) / 1000); return b + (/efectivo|transfer/i.test(medio || "") ? Math.floor(b * 0.5) : 0); }
+  function pintarSoc(){
+    const w = el("socW"); if (!w) return;
+    w.hidden = !clubOn() || !!PREP;
+    const b = el("socBtn"); b.classList.toggle("on", !!SOC);
+    b.innerHTML = SOC ? '<span class="st">★</span><span>Club · ' + esc(SOC.corto) + ' ✓</span>' : '<span class="st">★</span><span>Club MermeLover</span><span class="st">★</span>';
+    el("socLine").hidden = !SOC;
+    if (!SOC) return;
+    const pr = socPremios(), d = socDesc(), pts = ptsDe(aCobrar(), selectedPay);
+    let h = '★ ' + esc(SOC.nombre) + ' · socia del Club ✓' + (pts ? '<span class="pp">+' + pts + '</span>' : '');
+    if (d) h += '<small>Descuento de ' + formatMoney(Number(d.pesos) || 0) + ' · ya está restado · suma puntos igual, por lo que paga</small>';
+    if (pr.length) h += '<span class="pz">Entregale: ' + esc(pr.map(function(c){ return (c.items || []).map(function(i){ return i.cant + ' ' + i.nombre; }).join(', '); }).join(' · ')) + ' · premio, no se cobra</span>';
+    if (SOC.offline) h += '<small>Sin señal: se suma solo cuando vuelva</small>';
+    el("socTxt").innerHTML = h;
+  }
+  function socLeido(txt){
+    const carnet = String(txt || "").replace(/^ABQC-/, "");
+    SOC = { carnet: carnet, nombre: "Socia del Club", corto: "socia", listo: [], offline: true }; updateAmount();
+    const a = auth(); if (!gs() || !a) return;
+    google.script.run.withSuccessHandler(function(r){
+      if (!SOC || SOC.carnet !== carnet) return;
+      if (!r || r.status !== "ok"){ SOC = null; showToast((r && r.msg) || "Ese carnet no es del Club", true); }
+      else SOC = { carnet: carnet, nombre: r.nombre, corto: String(r.nombre || "").split(" ")[0], listo: r.listo || [], pts: r.pts };
+      updateAmount();
+    }).withFailureHandler(function(){}).clubCarnet(a.nombre, a.pin, { carnet: carnet });
+  }
+  function clubEntregarSolo(){
+    const a = auth(), s = SOC; if (!s) return;
+    if (!gs() || !a || s.offline){ showToast("Para entregar un premio hace falta señal. Probá en un ratito.", true); return; }
+    el("acceptBtn").classList.remove("ready");
+    google.script.run.withSuccessHandler(function(r){
+      if (!r || r.status !== "ok"){ showToast((r && r.msg) || "No se pudo. Probá de nuevo.", true); updateAccept(); return; }
+      showToast("✓ Premio entregado a " + s.corto); resetAmount(); updateAmount();
+    }).withFailureHandler(function(){ showToast("Sin señal. Probá de nuevo en un ratito.", true); updateAccept(); })
+      .clubEntregar(a.nombre, a.pin, { carnet: s.carnet, canjes: socPremios().map(function(c){ return c.id; }), feria: session && session.feria, id: makeId() });
+  }
+  // cámara: lee el QR del carnet (BarcodeDetector o jsQR) y vuelve sola
+  function abrirCam(cb){
+    el("cam").hidden = false; el("camSub").textContent = "Buscando el carnet…"; el("camSub").classList.remove("ok");
+    CAM = { cb: cb, stop: false };
+    if (!("BarcodeDetector" in window) && !window.jsQR && !document.getElementById("jsqrJs")){ const sc = document.createElement("script"); sc.id = "jsqrJs"; sc.src = "https://abalauquen.github.io/giaba-app/ferias/jsqr.js"; document.head.appendChild(sc); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ el("camSub").textContent = "Este celu no deja usar la cámara acá"; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function(st){
+      if (!CAM || CAM.stop){ st.getTracks().forEach(function(t){ t.stop(); }); return; }
+      CAM.st = st; const v = el("camV"); v.srcObject = st; try { v.play(); } catch (e) {} leerQR();
+    }).catch(function(){ el("camSub").textContent = "Dale permiso a la cámara para leer el carnet"; });
+  }
+  function cerrarCam(){ if (CAM){ CAM.stop = true; if (CAM.st) CAM.st.getTracks().forEach(function(t){ t.stop(); }); } CAM = null; el("cam").hidden = true; try { el("camV").srcObject = null; } catch (e) {} }
+  function leerQR(){
+    const v = el("camV"); let det = null; try { if ("BarcodeDetector" in window) det = new window.BarcodeDetector({ formats: ["qr_code"] }); } catch (e) {}
+    const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+    const listo = function(t){ if (!CAM || !/^ABQC-/.test(String(t || ""))) return false; const cb = CAM.cb; el("camSub").textContent = "✓ Carnet leído"; el("camSub").classList.add("ok"); setTimeout(function(){ cerrarCam(); cb(t); }, 350); return true; };
+    (function vuelta(){
+      if (!CAM || CAM.stop) return;
+      if (v.readyState >= 2){
+        if (det){ det.detect(v).then(function(r){ if (!(r && r[0] && listo(r[0].rawValue))) setTimeout(vuelta, 150); }).catch(function(){ setTimeout(vuelta, 250); }); return; }
+        if (window.jsQR && v.videoWidth){ cv.width = v.videoWidth; cv.height = v.videoHeight; cx.drawImage(v, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height), q = window.jsQR(d.data, d.width, d.height); if (q && listo(q.data)) return; }
+      }
+      setTimeout(vuelta, 200);
+    })();
+  }
+  window.__clubLeido = function(t){ if (CAM){ const cb = CAM.cb; cerrarCam(); cb(t); } };   // para las pruebas automáticas
+  el("camX").addEventListener("click", cerrarCam);
+  el("socBtn").addEventListener("click", function(){ if (SOC) return; stopLate(); abrirCam(socLeido); });
+  el("socX").addEventListener("click", function(){ SOC = null; updateAmount(); });
+  // «★ Sumar al Club» durante 60 s después de Aceptar (si se olvidaron de escanear)
+  function startLate(pay){
+    stopLate(); let n = 60; LATE = { pay: pay, t: null };
+    el("late").hidden = false; el("lateS").textContent = n + " s"; el("lateBar").style.width = "100%";
+    LATE.t = setInterval(function(){ n--; if (n <= 0 || parseInt(amount || "0", 10) > 0){ stopLate(); return; } el("lateS").textContent = n + " s"; el("lateBar").style.width = (n / 60 * 100) + "%"; }, 1000);
+  }
+  function stopLate(){ if (LATE && LATE.t) clearInterval(LATE.t); LATE = null; if (el("late")) el("late").hidden = true; }
+  el("lateB").addEventListener("click", function(){
+    const p = LATE && LATE.pay; if (!p) return; stopLate();
+    abrirCam(function(t){
+      const carnet = String(t).replace(/^ABQC-/, ""), q = getQueue(), i = q.findIndex(function(x){ return x.id === p.id; });
+      if (i !== -1){ q[i].club = { carnet: carnet, canjes: [] }; setQueue(q); flushQueue(); showToast("★ Listo: se suma al Club con ese cobro"); return; }   // todavía no subió: viaja con el cobro
+      const a = auth(); if (!gs() || !a){ showToast("Sin señal: que lo reclame desde Mi Club", true); return; }
+      google.script.run.withSuccessHandler(function(r){
+        if (r && r.status === "ok") showToast("★ Listo: +" + ((r.base || 0) + (r.extra || 0)) + " pts al Club");
+        else showToast((r && r.msg) || "No se pudo: que lo reclame desde Mi Club", true);
+      }).withFailureHandler(function(){ showToast("Sin señal: que lo reclame desde Mi Club", true); }).clubSumarCobro(a.nombre, a.pin, { id: p.id, carnet: carnet });
+    });
+  });
   function updateAmount(){
-    const d = el("amountDisplay");
-    d.textContent = formatMoney(parseInt(amount,10));
+    const d = el("amountDisplay"), a = parseInt(amount,10), ds = socDesc();
+    // 18/12 · Club: con descuento, el monto grande es lo que hay que cobrar (el original tachado)
+    if (ds && a > 0) d.innerHTML = formatMoney(aCobrar()) + '<span class="ds"><s>' + formatMoney(a) + '</s> − ' + formatMoney(Math.min(a, Number(ds.pesos) || 0)) + ' descuento del Club</span>';
+    else d.textContent = formatMoney(a);
     d.classList.toggle("zero", amount==="0");
     updateAccept();
   }
   function updateAccept(){
-    const falta = LOCAL && !lpCompleto();
-    el("acceptBtn").classList.toggle("ready", parseInt(amount||"0",10)>0 && !!selectedPay && !falta);
-    el("acceptBtn").textContent = falta ? "Primero cargá qué se vendió" : "✓ Cobrar";
+    const falta = LOCAL && !lpCompleto(), a = parseInt(amount||"0",10), pz = socPremios().length > 0;
+    const soloPz = pz && !(a > 0);   // 18/12 · Club: retira un premio y no compra nada
+    el("acceptBtn").classList.toggle("ready", soloPz || (a>0 && !!selectedPay && !falta));
+    el("acceptBtn").textContent = falta && !soloPz ? "Primero cargá qué se vendió" : soloPz ? "✓ Entregué el premio · no compra nada" : pz ? "✓ Cobrar y entregar premio" : "✓ Cobrar";
+    pintarSoc();
   }
   function resetAmount(){
+    SOC = null;   // 18/12 · Club: la socia escaneada es de este cobro nada más
     amount="0"; selectedPay=null; QR_T = null; if (el("qrSub")) el("qrSub").hidden = true;
     Array.prototype.forEach.call(el("payGrid").children, function(c){ c.classList.remove("active"); });
     FX.a = null; FX.b = false; FX.mail = "";
@@ -5905,6 +6049,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   function reportarError_(e, donde){ try { if (window.console) console.error(e); if (typeof window.__apError === "function") window.__apError(e, donde); } catch (x) {} }
   el("acceptBtn").addEventListener("click", function(){
+    // 18/12 · Club: solo retira un premio (no compra nada)
+    if (SOC && socPremios().length && !(parseInt(amount || "0", 10) > 0)){ clubEntregarSolo(); return; }
     if (!el("acceptBtn").classList.contains("ready")){
       // el botón se ve amarillo siempre (mockup): si falta algo, lo dice
       showToast(!(parseInt(amount || "0", 10) > 0) ? "Poné el monto" : (!selectedPay ? "Elegí cómo pagó" : "Primero cargá qué se vendió"), true); return; }
@@ -5916,7 +6062,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       el("altoBack").hidden = false; return;
     }
     ALTO_OK = false;
-    const pay = { monto: parseInt(amount,10), medioPago: selectedPay, tipo: "Cobro" };
+    if (SOC && socDesc() && !(aCobrar() > 0)){ showToast("El descuento es más que la compra: sumá algo más o sacá a la socia", true); return; }
+    const pay = { monto: SOC ? aCobrar() : parseInt(amount,10), medioPago: selectedPay, tipo: "Cobro" };
+    const socEra = SOC;
+    if (SOC) pay.club = { carnet: SOC.carnet, canjes: socUsados() };
     if (selectedPay === "QR / MP" && QR_T) pay.qrTipo = QR_T;
     if (LOCAL && LP.items.length) pay.items = LP.items.map(function(it){ return { sku: it.sku, nombre: it.nombre, cant: it.cant, ref: it.ref || 0 }; });
     else if (LOCAL && LP.nota.trim()) pay.notaProductos = LP.nota.trim();
@@ -5928,9 +6077,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     pay.facturable = seFactura(selectedPay, FX.a);
     if (LOCAL && pay.facturable && !pay.mailFactura) pay.esperaMail = true;
     const mailYa = FX.mail;
-    registrar(pay, "Guardado · " + formatMoney(parseInt(amount,10)) + (pay.facturable ? " · se factura" : ""));
+    registrar(pay, "Guardado · " + formatMoney(pay.monto) + (pay.facturable ? " · se factura" : "") + (socEra ? " · ★ " + socEra.corto + " +" + ptsDe(pay.monto, pay.medioPago) + " pts" : ""));
     LP.items = []; LP.nota = ""; el("lpNota").value = ""; pintarLpSel();
     resetAmount();
+    if (!socEra && clubOn()) startLate(pay);   // 18/12 · Club: 60 s para «★ Sumar al Club» si se olvidaron de escanear
     if (LOCAL) setTimeout(function(){ abrirEmail(pay.esperaMail ? pay.id : null, mailYa, pay.id); }, 500);
   });
   el("altoSi").addEventListener("click", function(){ el("altoBack").hidden = true; ALTO_OK = true; el("acceptBtn").click(); });

@@ -272,7 +272,26 @@ function vCumple(){
 }
 
 /* ---------- B · Carnet ---------- */
+// 18/12 (mockup v6): con el carnet abierto, cuando la vendedora cobra le aparece el festejo a la clienta en su celu (mira cada 5 s, hasta 10 min)
+let MIRA = null;
+function mirarCompra(){
+  clearInterval(MIRA); const ya = {}; (S.yo.movs || []).forEach(m => ya[m.cuando + m.tipo + m.pts] = 1); let n = 0;
+  MIRA = setInterval(async () => {
+    if (S.pantalla !== "carnet" || ++n > 120) { clearInterval(MIRA); return; }
+    if (document.hidden) return;
+    const r = await llamar("clubYo", {token: S.tok}); if (r.status !== "ok") return;
+    const nuevos = (r.movs || []).filter(m => !ya[m.cuando + m.tipo + m.pts] && (m.tipo === "compra" || m.tipo === "extra"));
+    if (!nuevos.length) return;
+    clearInterval(MIRA); S.yo = r;
+    const tot = nuevos.reduce((a, m) => a + m.pts, 0), ex = nuevos.filter(m => m.tipo === "extra").reduce((a, m) => a + m.pts, 0), pend = nuevos.some(m => m.estado === "pendiente");
+    const f = document.createElement("div"); f.className = "fest";
+    f.innerHTML = '<img src="../img/puelito/p28.webp" alt=""><div>¡Sumaste!</div><b>+' + tot + '</b><div class="mini" style="color:#f3dcd0">puntos' + (ex ? ' · incluye +' + ex + ' extra por pagar en efectivo o transferencia' : '') + '</div>' +
+      '<div class="mini" style="color:#fff;margin-top:6px">Ahora tenés <b style="font-size:16px;display:inline;color:#fff">' + (r.saldo.pts || 0) + '</b> pts' + (pend ? ' · se confirman cuando entre el pago' : '') + '</div>';
+    APP.insertBefore(f, APP.children[1] || null); window.scrollTo(0, 0);
+  }, 5000);
+}
 function vCarnet(){
+  mirarCompra();
   const y = S.yo, q = qrSvg("ABQC-" + y.socio.carnet);
   APP.innerHTML = LOGO + '<div class="row"><b class="serif" style="font-size:20px">Mi carnet</b><span class="mini">mostralo en la feria o el Local</span></div>' +
     '<div class="drip">' + CHOR + '<img class="lg" src="../img/club/logo-mail.webp" alt="Abalauquen"><div class="pu"></div><div class="cl">CLUB DE SOCIOS</div><div class="no">' + esc(y.socio.nombre.toUpperCase()) + '<br>N.º ' + nro(y.socio.nro) + '</div><div class="qr">' + q + '</div></div>' +

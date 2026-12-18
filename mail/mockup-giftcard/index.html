@@ -106,7 +106,7 @@ textarea{height:80px;resize:none}
 </head>
 <body>
 <div class="rev">
-  <b>Mockup · Sweet Card Abalauquen · versión 2</b>
+  <b>Mockup · Sweet Card Abalauquen · versión 3</b>
   <p>Así funcionaría paso a paso. Lo que completes en el paso 2 aparece en el mail del paso 3.</p>
   <div class="sw">
     <button class="on" data-v="v1">1 · Se compra en la tienda</button>
@@ -126,7 +126,8 @@ textarea{height:80px;resize:none}
       <div class="pills" id="montos"><button data-m="10000">$ 10.000</button><button class="on" data-m="20000">$ 20.000</button><button data-m="30000">$ 30.000</button><button data-m="50000">$ 50.000</button><button data-m="80000">$ 80.000</button><button data-m="100000">$ 100.000</button></div>
       <div class="pasosc"><b>Así funciona</b><ol><li>Elegís el monto y pagás como cualquier compra.</li><li>Enseguida te llega un mail para contarnos a quién se la regalás, tu mensaje y qué día le llega.</li><li>Se la mandamos por mail ese día. Si preferís darla en mano, te la mandamos a vos para imprimir.</li></ol></div>
       <div class="info">
-        <div>✉️ <span>Llega por mail: no tiene costo de envío.</span></div>
+        <div>✉️ <span>La Sweet Card llega por mail: no tiene costo de envío.</span></div>
+        <div>🚚 <span>Cuando quien la recibe elige sus dulces, el envío lo paga aparte, como en cualquier compra, o los retira sin costo en una feria.</span></div>
         <div>🍓 <span>Se usa en la tienda online. [Vigencia a definir con la abogada.]</span></div>
       </div>
       <div class="tot"><span>Total</span><b id="tot">$ 20.000,00</b></div>
@@ -154,9 +155,11 @@ textarea{height:80px;resize:none}
       <textarea id="msj" maxlength="200">Para que endulces tus desayunos. ¡Feliz día de los enamorados! ❤️</textarea>
       <div class="cnt" id="cnt"></div>
       <div class="lab">¿Cuándo le llega?</div>
-      <div class="pills" id="cuando"><button>Ahora</button><button class="on">El 14/2</button><button>Otra fecha</button></div>
+      <div class="pills" id="cuando"><button>Lo antes posible</button><button class="on">El 14/2</button><button>Otra fecha</button></div>
+      <div class="info" style="margin-top:8px"><div>🕑 <span>Revisamos cada Sweet Card antes de mandarla: «lo antes posible» es dentro de las 24 h hábiles. Si elegís una fecha, le llega ese día a la mañana.</span></div></div>
       <div class="lab">¿O preferís darla en mano?</div>
       <div class="pills" id="mano"><button class="on">Que le llegue por mail</button><button>Mandámela a mí para imprimir</button></div>
+      <div id="formato" style="display:none"><div class="lab">¿Cómo la querés imprimir?</div><div class="pills" id="fmt"><button class="on">Hoja A4 para doblar al medio</button><button>Tarjetita para recortar</button></div><div class="info" style="margin-top:8px"><div>🖨️ <span>Te llega un PDF. La hoja A4 sale bien en cualquier impresora de casa: se dobla al medio y queda una tarjeta con el mensaje adentro.</span></div></div></div>
       <button class="btn" id="enviar" onclick="ir('v3')">Listo, programar envío</button>
     </div>
   </div>
@@ -178,7 +181,7 @@ textarea{height:80px;resize:none}
         <small>Tu código de regalo</small>
       </div>
       <a class="btn" href="#">Elegir mis dulces</a>
-      <div class="pasos"><b>Cómo usarla</b><ol><li>Tocá «Elegir mis dulces»: entrás a abalauquen.com.ar con el código ya cargado.</li><li>Elegí tus sabores y agregalos al carrito.</li><li>El regalo se descuenta del total. Si tu compra supera el monto, pagás solo la diferencia. [Qué pasa si gastás menos: a definir con la abogada.]</li></ol></div>
+      <div class="pasos"><b>Cómo usarla</b><ol><li>Tocá «Elegir mis dulces»: entrás a abalauquen.com.ar con el código ya cargado.</li><li>Elegí tus sabores y agregalos al carrito.</li><li>El regalo se descuenta del total. Si tu compra supera el monto, pagás solo la diferencia. El envío se paga aparte, como en cualquier compra (o retirás sin costo en una feria). [Qué pasa si gastás menos: a definir con la abogada.]</li></ol></div>
       <div class="seguro"><b>🔒 Es un regalo de verdad, no una estafa</b><ul><li>No te pedimos ningún dato para recibirla: el código ya es tuyo.</li><li>Nunca te vamos a pedir claves, datos de tarjetas ni códigos por mail, teléfono o WhatsApp.</li><li>Te escribimos solo desde info@abalauquen.com.ar y el único link de este mail lleva a abalauquen.com.ar.</li><li>¿Querés confirmarlo? Escribinos por WhatsApp al +54 9 2944 89-7005 con tu código.</li></ul></div>
       <p class="vence">Vale hasta el <b>[fecha a definir]</b>, en abalauquen.com.ar.</p>
       <div class="humano"><b>Si la inteligencia artificial puede equivocarse, nosotros también 🙂</b><br>¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.<br><a class="btn2 wa" href="#">WhatsApp</a><a class="btn2" href="#">Mail</a></div>
@@ -188,9 +191,20 @@ textarea{height:80px;resize:none}
 </section>
 
 <section class="vista" id="v4">
-  <p class="cap"><b>Tarjetita impresa de 9 × 5,5 cm</b> para vender en la feria y el Local. Cada una lleva su código único y su QR, que abre la tienda con el código ya cargado.</p>
+  <p class="cap"><b>Versiones impresas.</b> La hoja A4 doblada es para quien la imprime en casa. La tarjetita de 9 × 5,5 cm es la que imprimimos nosotros para vender en la feria y el Local. Cada una lleva su código único y su QR, que abre la tienda con el código ya cargado.</p>
   <div class="tarjetas">
-    <div class="lbl">Frente</div>
+    <div class="lbl">Para imprimir en casa · hoja A4 doblada al medio (recomendada)</div>
+    <div style="background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);aspect-ratio:210/297;display:flex;flex-direction:column;overflow:hidden;margin-bottom:6px">
+      <div style="flex:1;background:#4C0F10;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(180deg);color:#fff;text-align:center">
+        <img src="img/logo-white.png" style="width:44%" alt=""><div class="h" style="font-size:34px;color:#FFD100;margin-top:10px">SWEET CARD</div><div style="font-size:13px;color:#F6DED2">Un dulce regalo</div><img src="img/puelito-regalo.jpg" style="width:30%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #FFD100;margin-top:10px" alt=""></div>
+      <div style="flex:1;border-top:1px dashed #bbb;padding:14px 18px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:6px">
+        <div class="h" style="font-size:22px;color:#4C0F10">Para <span class="xPara">Lucía</span></div>
+        <div style="font-size:13px;font-style:italic;color:#4C0F10"><span class="xMsj"></span> — <span class="xDe">Martín</span></div>
+        <div style="display:flex;align-items:center;gap:10px;justify-content:center;margin-top:4px"><img src="img/qr.png" style="width:26%" alt=""><div style="text-align:left;font-size:12px;line-height:1.35"><b class="xMonto" style="font-size:18px;color:#A8182E"></b><br><b style="letter-spacing:.06em">SWEET-7K2M-PQ4R</b><br>Escaneá o cargá el código en abalauquen.com.ar</div></div>
+      </div>
+    </div>
+    <p class="cap" style="margin-bottom:18px">Arriba va al revés a propósito: al doblar la hoja al medio queda la tapa derecha y el mensaje adentro.</p>
+    <div class="lbl">Frente · tarjetita 9 × 5,5 cm (feria, Local o para recortar)</div>
     <div class="tj frente"><div class="iz"><img class="logo" src="img/logo-white.png" alt="Abalauquen"><div class="h">Sweet Card</div><div class="sub">Un dulce regalo</div><div class="m">$ 20.000</div></div><img class="pue" src="img/puelito-regalo.jpg" alt=""></div>
     <div class="lbl">Dorso</div>
     <div class="tj dorso"><img src="img/qr.png" alt="QR"><div class="tx">Escaneá el QR o entrá a <b style="display:inline;font-size:12.5px;letter-spacing:0">abalauquen.com.ar</b> y cargá este código en el carrito:<b>SWEET-7K2M-PQ4R</b>Vale por una compra hasta el [fecha a definir].</div></div>
@@ -202,6 +216,7 @@ textarea{height:80px;resize:none}
       <li><b>Seguridad de las impresas:</b> se imprimen con el código <b>desactivado</b>. Recién se activa cuando la vendedora la cobra en la app de feria (escanea el QR y carga el monto). Si se pierde o la roban antes de venderla, no sirve.</li>
       <li><b>Monto libre:</b> en la tienda se ofrecen montos fijos (Tienda Nube no permite que el cliente escriba el precio). En feria y Local sí: la vendedora carga el monto que quiera el cliente, con mínimo $ 10.000. La tarjeta impresa sale sin monto y se escribe a mano o se imprime al momento.</li>
       <li><b>Saldo que sobra:</b> el código de Tienda Nube se usa en una sola compra. A consultar con la abogada si se puede perder o si GIABA tiene que mandar un código nuevo por lo que queda.</li>
+      <li><b>Envío (recomendado):</b> la Sweet Card cubre dulces, no el envío. Quien la usa paga el envío como en cualquier compra o retira sin costo en una feria. Así nunca perdemos plata en un pedido chico.</li>
       <li><b>Puelito:</b> las CMs pasan uno nuevo con el regalo y el ala para arriba.</li>
       <li><b>Vigencia y facturación:</b> abogada y contadoras.</li>
     </ul>
@@ -229,7 +244,7 @@ function sync(){
 function ir(v){document.querySelectorAll('.vista').forEach(s=>s.classList.toggle('on',s.id==v));document.querySelectorAll('.sw button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));window.scrollTo(0,0)}
 document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>ir(b.dataset.v));
 function grupo(id,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb&&cb(b)})}
-grupo('montos',b=>{monto=+b.dataset.m;sync()});grupo('cuando');grupo('mano');
+grupo('montos',b=>{monto=+b.dataset.m;sync()});grupo('cuando');grupo('fmt');grupo('mano',b=>{document.getElementById('formato').style.display=b.textContent.includes('imprimir')?'block':'none'});
 ['para','de','msj','m1','m2'].forEach(id=>document.getElementById(id).oninput=sync);
 sync();
 </script>

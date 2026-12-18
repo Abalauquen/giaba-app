@@ -1238,17 +1238,25 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 </style>
 <style>
 /* MOCKUP 17/12 · Club en la feria (solo lo nuevo; el resto es la app real) */
-.pay-btn.soc{border-style:solid;border-color:var(--good);color:var(--good);background:transparent}
-.pay-btn.soc.on{background:var(--good-soft);border-width:3px}
+.pay-btn.soc{grid-column:span 2 !important;gap:9px !important;border:0 !important;color:#2a1c00 !important;font:800 17px 'Manrope',sans-serif !important;letter-spacing:.02em !important;
+  background:linear-gradient(110deg,#b8860b 0%,#f3d27a 22%,#fff4c2 32%,#e6b84a 45%,#b8860b 60%,#f3d27a 82%,#b8860b 100%) !important;background-size:250% 100% !important;
+  animation:oro 3.2s linear infinite !important;box-shadow:0 0 0 2px #e6b84a inset,0 4px 14px rgba(230,184,74,.35)}
+@keyframes oro{from{background-position:100% 0}to{background-position:-150% 0}}
+.pay-btn.soc svg{width:24px;height:24px;flex:none}
+.pay-btn.soc .st{color:#7a4b00;font-size:15px;animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35) rotate(20deg);opacity:.75}}
+.pay-btn.soc.on{animation:none !important;background:#e6b84a !important;box-shadow:0 0 0 3px #fff4c2 inset !important}
+.amount .ds{display:block;font:600 14px 'IBM Plex Sans',sans-serif;color:var(--good);margin-top:2px;text-align:center}
+.amount .ds s{color:var(--ink-soft)}
 .soc-line{display:flex;align-items:center;gap:10px;background:var(--good-soft);border:2px solid var(--good);border-radius:14px;padding:10px 10px 10px 14px}
 .soc-t{flex:1;font:800 15px 'Manrope',sans-serif;color:var(--ink);line-height:1.3}
 .soc-t small{display:block;font:600 13px 'IBM Plex Sans',sans-serif;color:var(--good);margin-top:2px}
 .soc-t .pz{display:inline-block;margin-top:6px;background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:6px 10px;font:800 14px 'Manrope',sans-serif}
 .soc-x{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line-2);background:transparent;color:var(--ink-mid);font-size:16px;cursor:pointer}
 .late{position:relative;flex-shrink:0;border-radius:14px;overflow:hidden}
-.late-b{width:100%;height:56px;border-radius:14px;border:2px solid var(--good);background:var(--good-soft);color:var(--ink);font:800 16px 'Manrope',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
-.late-b small{font:700 12px 'IBM Plex Mono',monospace;color:var(--good)}
-.late i{position:absolute;left:0;bottom:0;height:4px;background:var(--good);width:100%;transition:width 1s linear}
+.late-b{width:100%;height:56px;border-radius:14px;border:2px solid #e6b84a;background:#2e2610;color:#f3d27a;font:800 16px 'Manrope',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.late-b small{font:700 12px 'IBM Plex Mono',monospace;color:#e6b84a}
+.late i{position:absolute;left:0;bottom:0;height:4px;background:#e6b84a;width:100%;transition:width 1s linear}
 .undo-info .sp{color:var(--good);font-weight:800}
 .cam{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:50}
 .cam-top{font:800 20px 'Manrope',sans-serif;color:#fff}
@@ -1286,7 +1294,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="pay-grid" id="payGrid"></div>
   <div class="accept-btn" id="acceptBtn">Aceptar</div>
   <div class="late" id="late" hidden>
-    <button type="button" class="late-b" id="lateB">🍓 Sumar a socia <small id="lateS">60 s</small></button>
+    <button type="button" class="late-b" id="lateB">★ Sumar al Club <small id="lateS">60 s</small></button>
     <i id="lateBar"></i>
   </div>
   <div class="undo-row" id="undoRow" hidden>
@@ -1329,22 +1337,25 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("payGrid").appendChild(b);
   });
   var fb = document.createElement("div"); fb.className = "pay-btn caja fam"; fb.textContent = "👪 Familia"; fb.addEventListener("click", function(){ toast("Familia (como hoy)"); }); el("payGrid").appendChild(fb);
-  var sb = document.createElement("div"); sb.className = "pay-btn soc"; sb.id = "socBtn"; sb.textContent = "🍓 Socia"; sb.addEventListener("click", function(){ if (socio) return; abrirCam(false); }); el("payGrid").appendChild(sb);
+  var sb = document.createElement("div"); sb.className = "pay-btn soc"; sb.id = "socBtn"; sb.addEventListener("click", function(){ if (socio) return; abrirCam(false); }); el("payGrid").appendChild(sb);
 
   function pinta(){
     var a = parseInt(amount, 10) || 0;
-    el("amountDisplay").textContent = fm(a); el("amountDisplay").classList.toggle("zero", !a);
+    var dsc = (socio && ESC === "desc" && a) ? Math.min(2500, a) : 0;
+    el("amountDisplay").innerHTML = dsc ? fm(a - dsc) + '<span class="ds"><s>' + fm(a) + '</s> − ' + fm(dsc) + ' descuento del Club</span>' : fm(a);
+    el("amountDisplay").classList.toggle("zero", !a);
     var soloPz = socio && ESC === "premio" && !a;
     var ok = (a && pay) || soloPz;
     el("acceptBtn").classList.toggle("ready", !!ok);
     el("acceptBtn").style.opacity = ok ? 1 : .45;
     el("acceptBtn").textContent = soloPz ? "✓ Entregué el premio" : "Aceptar";
     el("socBtn").classList.toggle("on", !!socio);
-    el("socBtn").textContent = socio ? "🍓 Socia ✓" : "🍓 Socia";
+    el("socBtn").innerHTML = socio ? '<svg viewBox="0 0 24 24" fill="#2a1c00"><path d="M3 3h7v7H3zm2 2v3h3V5zM14 3h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z"/></svg><span>Club · Lucía ✓</span>' : '<svg viewBox="0 0 24 24" fill="#2a1c00"><path d="M3 3h7v7H3zm2 2v3h3V5zM14 3h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z"/></svg><span>Club</span><span class="st">★</span>';
     el("socLine").hidden = !socio;
     if (socio){
-      el("socTxt").innerHTML = "🍓 Lucía M. · socia ✓" + (ESC === "premio"
+      el("socTxt").innerHTML = "★ Lucía M. · socia del Club ✓" + (ESC === "premio"
         ? '<br><span class="pz">Entregale: 1 Frambuesa 454 g · premio, no se cobra</span>'
+        : ESC === "desc" ? '<br><span class="pz">Descuento de $ 2.500 · ya está restado</span>'
         : "<small>Los puntos se suman solos al aceptar</small>");
     }
   }
@@ -1355,7 +1366,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       el("camSub").textContent = "✓ Lucía M."; el("camSub").className = "cam-sub ok";
       setTimeout(function(){
         el("cam").hidden = true;
-        if (tarde){ cerrarLate(); el("undoInfo").innerHTML = el("undoInfo").innerHTML.replace(" ›", "") + ' · <span class="sp">🍓 Lucía</span> ›'; toast("🍓 Sumado a Lucía M."); toParent({ t: "cobrado", monto: ultimo.monto, medio: ultimo.medio, premio: false }); }
+        if (tarde){ cerrarLate(); el("undoInfo").innerHTML = el("undoInfo").innerHTML.replace(" ›", "") + ' · <span class="sp">★ Lucía</span> ›'; toast("★ Sumado a Lucía M."); toParent({ t: "cobrado", monto: ultimo.monto, medio: ultimo.medio, premio: false }); }
         else { socio = true; pinta(); toParent({ t: "escaneado" }); }
       }, 650);
     }, 1300);
@@ -1371,11 +1382,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       socio = null; pinta(); return;
     }
     if (!a || !pay) { toast(!a ? "Poné el monto" : "Elegí cómo paga"); return; }
-    ultimo = { monto: a, medio: pay };
-    var tot = 184000 + a; el("totalAmount").textContent = fm(tot);
+    var dsc = (socio && ESC === "desc") ? Math.min(2500, a) : 0, cob = a - dsc;
+    ultimo = { monto: cob, medio: pay };
+    var tot = 184000 + cob; el("totalAmount").textContent = fm(tot);
     el("undoRow").hidden = false;
-    el("undoInfo").innerHTML = "Último: <b>" + fm(a) + "</b> · " + pay + (socio ? ' · <span class="sp">🍓 Lucía</span>' : "") + " ›";
-    if (socio){ toParent({ t: "cobrado", monto: a, medio: pay, premio: ESC === "premio" }); toast(ESC === "premio" ? "✓ Guardado · entregá el premio" : "✓ Guardado"); cerrarLate(); }
+    el("undoInfo").innerHTML = "Último: <b>" + fm(cob) + "</b> · " + pay + (socio ? ' · <span class="sp">★ Lucía' + (dsc ? " · −" + fm(dsc) : "") + '</span>' : "") + " ›";
+    if (socio){ toParent({ t: "cobrado", monto: cob, medio: pay, premio: ESC === "premio", desc: dsc }); toast(ESC === "premio" ? "✓ Guardado · entregá el premio" : "✓ Guardado"); cerrarLate(); }
     else { toast("✓ Guardado"); abrirLate(); }
     amount = "0"; pay = null; socio = null;
     [].forEach.call(el("payGrid").querySelectorAll(".pay-btn"), function(c){ c.classList.remove("active"); });

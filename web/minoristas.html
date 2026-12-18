@@ -2656,10 +2656,17 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (p.canal === "TN"){ if (/env[ií]o nube|andreani/i.test(e)) return "Andreani"; if (/correo|retir|local/i.test(e)) return ""; if (/llega|flex|jm|moto|envío a domicilio|domicilio/i.test(e)) return "JM"; return ""; }
     return "";
   }
-  function lista(){
+  // 18/12 (Lucas: «siguen apareciendo pedidos para imprimir que no son para entregar hoy»): los de ML que se despachan otro día
+  // (ML guarda el día de despacho en «fecha de retiro») no entran en la tanda de hoy; se avisa cuántos son.
+  function otroDia(p){
+    const m = String(p.fechaRetiro || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (p.canal !== "ML" || !m) return false;
+    const h = new Date(); return Number(m[3] + m[2] + m[1]) > h.getFullYear() * 10000 + (h.getMonth() + 1) * 100 + h.getDate();
+  }
+  function todos(){
     if (typeof D === "undefined" || !D || !D.pedidos) return [];
     return D.pedidos.filter(function(p){ return ["A preparar","A coordinar","Armado"].indexOf(p.estado) !== -1 && (p.canal === "ML" || p.canal === "TN") && tipo(p); });
   }
+  function lista(){ return todos().filter(function(p){ return !otroDia(p); }); }
   function itemsTxt(p){ return (p.items || []).map(function(i){ return (Number(i.cant) > 1 ? i.cant + " " : "") + (i.producto || i.sku || ""); }).join(" · "); }
   window.etqHay = function(){ return lista().length; };
   window.etqAbrir = function(ids){
@@ -2675,6 +2682,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     let h = '<h2>🏷️ Etiquetas</h2><div class="hint">Marcá los envíos que salen. Térmica: un PDF de 10×15, una etiqueta por página, en el orden de armado. A4 (respaldo): cada columna es 1 etiqueta de ML o Andreani, o 2 de TN (JM). Las de Andreani (Envío Nube) se bajan de Tienda Nube: primero generalas ahí.</div>';
     if (!L.length) h += '<div class="ok">No hay envíos de ML ni de Tienda Nube (JM) para armar.</div>';
     if (ml.length) h += '<div class="lb">Mercado Libre · Flex y Mercado Envíos</div>' + ml.map(fila).join("");
+    const despues = todos().filter(otroDia);
+    if (despues.length) h += '<div class="hint">📅 ' + despues.length + (despues.length === 1 ? ' pedido de Mercado Libre se despacha otro día' : ' pedidos de Mercado Libre se despachan otro día') + ' (' + despues.map(function(p){ return es(p.cliente || "Sin nombre") + " · " + es(String(p.fechaRetiro).slice(0, 5)); }).join(", ") + '): aparecen acá ese día.</div>';
     if (tn.length) h += '<div class="lb">Tienda Nube · los llevamos nosotros (JM)</div>' + tn.map(fila).join("");
     if (an.length) h += '<div class="lb">Tienda Nube · Envío Nube (Andreani)</div>' + an.map(fila).join("");
     h += '<div class="lb">Formato</div><div class="bt fm"><button type="button" class="' + (E.modo === "termica" ? "y" : "o") + '" data-etqm="termica">🖨️ Térmica 10×15<br><small>una por página</small></button><button type="button" class="' + (E.modo === "a4" ? "y" : "o") + '" data-etqm="a4">📄 A4 común<br><small>respaldo</small></button></div>';

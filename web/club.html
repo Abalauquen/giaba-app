@@ -35,19 +35,20 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 -apple
 .bar{height:9px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--yel)}
 .pts .nx{font-size:13.5px;margin-top:6px;opacity:.95}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;border:0;font-family:inherit;cursor:pointer}
-.btn{display:block;width:100%;border:0;border-radius:999px;padding:15px 16px;text-align:center;font:800 16px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:15px 16px;text-align:center;font-weight:800;font-size:18px;line-height:1.2;font-family:inherit;cursor:pointer;text-decoration:none}
 .by{background:var(--yel);color:var(--ink)}.bb{background:var(--bord);color:#fff}.bo{background:#fff;border:2px solid var(--bord);color:var(--bord)}
 .btn.off{opacity:.45;pointer-events:none}
+.btn.gris{background:#E4DCD3;color:#8A7F76}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
 .mini{font-size:12.5px;color:var(--mut)}
 .li{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.li:last-child{border-bottom:0}
 .plus{color:#2f7a4a;font-weight:800}.minus{color:var(--red);font-weight:800}
 .campo{border:2px solid var(--bord);border-radius:12px;padding:8px 12px;background:#fff;display:block}
 .campo .mini{display:block}
-.campo input,.campo select{display:block;width:100%;border:0;outline:0;font:16px inherit;font-family:inherit;padding:4px 0;background:transparent;color:var(--ink)}
+.campo input,.campo select{display:block;width:100%;border:0;outline:0;font-size:17px;font-family:inherit;padding:4px 0;background:transparent;color:var(--ink)}
 .campo.err{border-color:var(--red);background:#FFF3F3}
 .ok{color:#2E7D32;font-size:12.5px;margin-top:-4px}.mal{color:var(--red);font-size:13px;font-weight:700}
-.chk{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer;padding:4px 0}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer;padding:4px 0}
 .chk i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--bord);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800;color:#fff;background:#fff}
 .chk.on i{background:var(--bord)}.chk.err i{border-color:var(--red);background:#FFF3F3}
 .pin{display:flex;gap:10px;justify-content:center;position:relative}
@@ -56,8 +57,8 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 -apple
 .pin div.on{border:2px solid var(--bord)}.pin div.on img{opacity:1;filter:none}
 .pin input{position:absolute;inset:0;opacity:0;font-size:16px}
 .tecl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
-.tecl button{height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:700 20px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
-.tecl button.b{color:var(--red);font-size:15px}
+.tecl button{height:62px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:28px;font-family:inherit;color:var(--ink);cursor:pointer}
+.tecl button.b{color:var(--red);font-size:17px}
 .dias{display:flex;gap:8px}.dias .campo{flex:1;text-align:center}.dias .campo.m{flex:2}
 .estafa{background:var(--pink);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--bord)}
 .drip{width:100%;aspect-ratio:340/214;border-radius:20px;position:relative;overflow:hidden;background:#F5EFE8;box-shadow:0 10px 26px rgba(76,15,16,.22)}
@@ -71,7 +72,7 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 -apple
 .big{background:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--line)}
 .big .q{width:230px;height:230px}.big .q svg{width:100%;height:100%}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:700 13.5px inherit;font-family:inherit;color:var(--brown);cursor:pointer}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:15px;font-family:inherit;color:var(--brown);cursor:pointer}
 .tabs button.on{background:var(--bord);border-color:var(--bord);color:#fff}.tabs button.dis{opacity:.45;pointer-events:none}
 .prod{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .pc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
@@ -81,13 +82,13 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 -apple
 .jar img{height:66px}
 .pc .n{font-size:13.5px;font-weight:700;line-height:1.2;min-height:33px}
 .pc .p{font-family:Georgia,serif;color:var(--bord);font-weight:700}
-.add{border:0;border-radius:999px;background:var(--yel);text-align:center;font:800 13px inherit;font-family:inherit;padding:9px 6px;cursor:pointer;color:var(--ink)}
+.add{border:0;border-radius:999px;background:var(--yel);text-align:center;min-height:40px;font-weight:800;font-size:15px;font-family:inherit;padding:9px 6px;cursor:pointer;color:var(--ink)}
 .add.off{background:var(--cream);color:var(--mut);pointer-events:none}.add.in{background:#fff;color:var(--bord);border:2px solid var(--bord);padding:7px 6px}
-.cant{display:flex;align-items:center;justify-content:space-between;gap:6px}.cant button{width:38px;height:36px;border-radius:12px;border:2px solid var(--bord);background:#fff;font:800 18px inherit;color:var(--bord)}
+.cant{display:flex;align-items:center;justify-content:space-between;gap:6px}.cant button{width:38px;height:36px;border-radius:12px;border:2px solid var(--bord);background:#fff;font-weight:800;font-size:20px;font-family:inherit;color:var(--bord)}
 .cart{background:var(--green);color:var(--cream);border-radius:18px;padding:14px}
 .coupon{border:2px dashed var(--bord);border-radius:16px;padding:14px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:6px}
 .coupon .code{font-family:"Courier New",monospace;font-size:24px;font-weight:800;letter-spacing:.08em;color:var(--bord);user-select:all}
-.opt{display:flex;gap:8px;flex-wrap:wrap}.opt button{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:600 14px inherit;font-family:inherit;background:#fff;color:var(--ink);cursor:pointer}
+.opt{display:flex;gap:8px;flex-wrap:wrap}.opt button{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:16px;font-family:inherit;background:#fff;color:var(--ink);cursor:pointer}
 .opt button.on{border-color:var(--bord);background:var(--pink);font-weight:800;color:var(--bord)}
 .entrega{border:2px solid var(--line);cursor:pointer}.entrega.on{border-color:var(--bord)}
 .tl{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.tl:last-child{border:0}
@@ -154,7 +155,7 @@ function frascos(n){ let h = ""; for (let i = 0; i < 4; i++) h += '<div class="'
 function tecladoPin(cb){
   let h = '<div class="tecl">'; [1,2,3,4,5,6,7,8,9].forEach(n => h += '<button type="button" data-k="' + n + '">' + n + '</button>');
   h += '<button type="button" class="b" data-k="x">Borrar</button><button type="button" data-k="0">0</button><span></span></div>';
-  setTimeout(() => document.querySelectorAll(".tecl button").forEach(b => b.addEventListener("click", () => { const k = b.dataset.k; if (k === "x") S.pin = S.pin.slice(0, -1); else if (S.pin.length < 4) S.pin += k; $("#pinv").innerHTML = frascos(S.pin.length); cb && cb(); })), 0);
+  setTimeout(() => document.querySelectorAll(".tecl button").forEach(b => b.addEventListener("click", () => { const k = b.dataset.k; if (k === "x") S.pin = S.pin.slice(0, -1); else if (S.pin.length < 4) S.pin += k; $("#pinv").innerHTML = frascos(S.pin.length); cb && cb(); S.alPin && S.alPin(); })), 0);
   return h;
 }
 function vAlta(){
@@ -176,17 +177,27 @@ function vAlta(){
     '<div class="pin" id="pinv">' + frascos(0) + '</div>' + tecladoPin() +
     '<div style="display:flex;flex-direction:column;gap:4px;margin-top:4px">' +
     '<div class="chk' + (f.mayor ? " on" : "") + '" id="c-mayor" data-chk="mayor"><i>✓</i><span>Tengo 18 años o más</span></div>' +
-    '<div class="chk' + (f.bases ? " on" : "") + '" id="c-bases" data-chk="bases"><i>✓</i><span>Acepto las <a href="../mail/club/bases.html" target="_blank" style="color:var(--bord)">bases y condiciones</a></span></div>' +
+    '<div class="chk' + (f.bases ? " on" : "") + '" id="c-bases" data-chk="bases"><i>✓</i><span>Acepto las <a href="club-bases.html" target="_blank" style="color:var(--bord)">bases y condiciones</a></span></div>' +
     '<div class="chk' + (f.novedades ? " on" : "") + '" data-chk="novedades"><i>✓</i><span>Quiero recibir novedades y promos (te das de baja cuando quieras)</span></div></div>' +
+    '<div class="priv" style="background:#F7EEE7;color:#4C0F10;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45">🔒 <b>Tus datos están seguros.</b> Los usamos solo para tu cuenta del Club y para avisarte de tus puntos y premios. No los vendemos ni los compartimos con nadie, y podés pedir que los borremos cuando quieras escribiendo a info@abalauquen.com.ar. <a href="https://abalauquen.com.ar/politica-de-privacidad/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Política de privacidad</a></div>' +
     '<div class="mal" id="err" hidden></div>' +
     '<button class="btn by" id="mandar">Quiero mi carnet</button>' +
     '<button class="btn bo" id="yaSoy">Ya soy socia/o · Entrar</button>';
-  ["nombre","wa","mail","mail2","dia","mes"].forEach(k => $("#" + k).addEventListener("input", () => { f[k] = $("#" + k).value; const m = (f.mail || "").trim().toLowerCase(); $("#mailok").hidden = !(m && m === (f.mail2 || "").trim().toLowerCase()); }));
-  document.querySelectorAll("[data-chk]").forEach(c => c.addEventListener("click", e => { if (e.target.tagName === "A") return; const k = c.dataset.chk; f[k] = !f[k]; c.classList.toggle("on", f[k]); }));
+  // 18/12 (Lucas): el botón se pone amarillo recién cuando está TODO lo obligatorio bien cargado (no alcanza con tildar las casillas)
+  const completo = () => { const m = (f.mail || "").trim().toLowerCase(), wa = String(f.wa || "").replace(/\D/g, "");
+    return /\S+\s+\S+/.test((f.nombre || "").trim()) && wa.length >= 10 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) && m === (f.mail2 || "").trim().toLowerCase() && S.pin.length === 4 && !!f.mayor && !!f.bases; };
+  const pintaBoton = () => $("#mandar").classList.toggle("gris", !completo());
+  ["nombre","wa","mail","mail2","dia","mes"].forEach(k => $("#" + k).addEventListener("input", () => { f[k] = $("#" + k).value; const m = (f.mail || "").trim().toLowerCase(); $("#mailok").hidden = !(m && m === (f.mail2 || "").trim().toLowerCase()); pintaBoton(); }));
+  document.querySelectorAll("[data-chk]").forEach(c => c.addEventListener("click", e => { if (e.target.tagName === "A") return; const k = c.dataset.chk; f[k] = !f[k]; c.classList.toggle("on", f[k]); pintaBoton(); }));
+  S.alPin = pintaBoton; pintaBoton();
   $("#yaSoy").addEventListener("click", () => ir("entrar"));
   $("#mandar").addEventListener("click", async () => {
     const p = { nombre: f.nombre || "", wa: f.wa || "", mail: f.mail || "", mail2: f.mail2 || "", dia: f.dia || "", mes: f.mes || "", pin: S.pin, mayor: !!f.mayor, bases: !!f.bases, novedades: !!f.novedades, origen: (new URLSearchParams(location.search).get("de") || "web").slice(0, 30) };
     document.querySelectorAll(".err").forEach(x => x.classList.remove("err"));
+    if (!completo()) { const falta = []; if (!/\S+\s+\S+/.test(p.nombre.trim())) falta.push("c-nombre"); if (String(p.wa).replace(/\D/g, "").length < 10) falta.push("c-wa");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail.trim())) falta.push("c-mail"); if (p.mail.trim().toLowerCase() !== p.mail2.trim().toLowerCase()) falta.push("c-mail2");
+      if (!p.mayor) falta.push("c-mayor"); if (!p.bases) falta.push("c-bases"); falta.forEach(i => $("#" + i) && $("#" + i).classList.add("err"));
+      $("#err").textContent = S.pin.length !== 4 && !falta.length ? "Elegí tu PIN de 4 números." : "Completá lo que está marcado en rojo" + (S.pin.length !== 4 ? " y elegí tu PIN de 4 números." : "."); $("#err").hidden = false; return; }
     if ((p.dia || p.mes) && !(p.dia && p.mes)) { $("#c-cumple").classList.add("err"); $("#err").textContent = "Completá día y mes de tu cumple (o dejá los dos vacíos)."; $("#err").hidden = false; return; }
     const b = $("#mandar"); b.classList.add("off"); b.textContent = "Creando tu carnet…";
     const r = await llamar("clubAlta", p);
@@ -200,7 +211,7 @@ function vAlta(){
 
 /* ---------- 0b · Entrar ---------- */
 function vEntrar(){
-  S.pin = ""; let rec = true;
+  S.pin = ""; S.alPin = null; let rec = true;
   APP.innerHTML = LOGO + '<b class="serif" style="font-size:24px">Entrá a Mi Club</b>' +
     '<label class="campo"><span class="mini">WhatsApp o mail</span><input id="u" autocomplete="username" value="' + esc(S.form.u || "") + '"></label>' +
     '<div style="font-size:14px"><b>Tu PIN</b> · vas llenando los frasquitos</div><div class="pin" id="pinv">' + frascos(0) + '</div>' + tecladoPin() +

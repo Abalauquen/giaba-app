@@ -926,6 +926,13 @@ body.v3f .graf2>[hidden]{display:none!important}
 .lp-p small{font-size:12px;color:#2b2320;font-weight:700}
 .lp-n{position:absolute;top:4px;right:4px;min-width:24px;height:24px;border-radius:12px;background:#A8182E;color:#fff;font-weight:700;font-size:13.5px;display:grid;place-items:center;padding:0 6px}
 .lp-menos{margin:6px 0 2px;width:calc(100% - 8px);padding:6px 0;border-radius:9px;background:#fff;border:1.5px solid #283443;color:#283443;font-weight:800;font-size:13px;box-shadow:0 2px 0 #283443}
+
+/* 18/12 (Lucas): buscar por mail o N.º de socia si no tiene el celu */
+.cam-alt{width:100%;max-width:340px;display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.cam-alt-t{color:#fff;font-size:15px;font-weight:700;text-align:center}
+.cam-alt-r{display:flex;gap:8px}
+.cam-alt-r input{flex:1;min-width:0;background:#000;color:#fff;border:2px solid #FFD100;border-radius:12px;padding:12px;font-size:18px}
+.cam-alt-r button{background:#FFD100;color:#1a1305;border:0;border-radius:12px;padding:0 18px;font-weight:800;font-size:17px}
 /* 18/12 · Club MermeLover en la feria (mockup v6 de Marketing, aprobado por Lucas 17/12 23:50) */
 .soc-w{display:flex;justify-content:center}
 .pay-btn.soc{grid-column:auto !important;min-width:210px !important;height:48px !important;border-radius:999px !important;padding:0 22px !important;gap:9px !important;border:0 !important;color:#2a1c00 !important;font:800 16px 'Manrope',sans-serif !important;letter-spacing:.02em !important;
@@ -2551,6 +2558,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     <div class="cam-top">Apuntá al QR del carnet</div>
     <div class="cam-box"><video id="camV" playsinline muted style="position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;border-radius:10px"></video><i></i><i></i><i></i><i></i><div class="cam-line"></div></div>
     <div class="cam-sub" id="camSub">Buscando el carnet…</div>
+    <div class="cam-alt"><div class="cam-alt-t">¿No tiene el celu? Buscala por mail o N.º de socia</div><div class="cam-alt-r"><input id="camBus" type="text" autocomplete="off" autocapitalize="off" placeholder="mail o N.º"><button type="button" id="camBusB">Buscar</button></div></div>
     <button type="button" class="cam-x" id="camX">✕ Cancelar</button>
   </div>
   <div class="late" id="late" hidden><button type="button" class="late-b" id="lateB">★ Sumar al Club <small id="lateS">60 s</small></button><i id="lateBar"></i></div>
@@ -5892,6 +5900,16 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   window.__clubLeido = function(t){ if (CAM){ const cb = CAM.cb; cerrarCam(); cb(t); } };   // para las pruebas automáticas
   el("camX").addEventListener("click", cerrarCam);
+  el("camBusB").addEventListener("click", function(){
+    const b = el("camBus").value.trim(), a = auth(); if (!b) return;
+    if (!gs() || !a){ el("camSub").textContent = "Para buscar por mail o N.º hace falta señal"; return; }
+    el("camSub").textContent = "Buscando…";
+    google.script.run.withSuccessHandler(function(r){
+      if (!r || r.status !== "ok"){ el("camSub").textContent = (r && r.msg) || "No encontramos a nadie del Club con ese dato"; return; }
+      cerrarCam(); el("camBus").value = "";
+      SOC = { carnet: r.carnet, nombre: r.nombre, corto: String(r.nombre || "").split(" ")[0], listo: r.listo || [], pts: r.pts }; updateAmount();
+    }).withFailureHandler(function(){ el("camSub").textContent = "Sin señal. Probá de nuevo."; }).clubCarnet(a.nombre, a.pin, { buscar: b });
+  });
   el("socBtn").addEventListener("click", function(){ if (SOC) return; stopLate(); abrirCam(socLeido); });
   el("socX").addEventListener("click", function(){ SOC = null; updateAmount(); });
   // «★ Sumar al Club» durante 60 s después de Aceptar (si se olvidaron de escanear)

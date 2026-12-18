@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mockup · Gift card Abalauquen</title>
+<title>Mockup · Sweet Card Abalauquen</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/asap-condensed@5/800.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gabarito@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gabarito@5/700.css">
@@ -11,79 +11,94 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#E9E2D8;font-family:Gabarito,system-ui,sans-serif;color:#1d1e1b}
 .h{font-family:'Asap Condensed',sans-serif;font-weight:800;line-height:1}
-/* barra de revisión */
 .rev{position:sticky;top:0;z-index:20;background:#141110;color:#F5EFE8;padding:12px 14px}
 .rev b{font-size:15px}
 .rev p{font-size:13px;opacity:.8;margin-top:3px;line-height:1.35}
-.sw{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.sw button{flex:1;min-width:110px;font:700 14px Gabarito,sans-serif;padding:12px 8px;border-radius:12px;border:2px solid #FFD100;background:transparent;color:#FFD100;cursor:pointer}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sw button{font:700 14px Gabarito,sans-serif;padding:11px 6px;border-radius:12px;border:2px solid #FFD100;background:transparent;color:#FFD100;cursor:pointer}
 .sw button.on{background:#FFD100;color:#141110}
 .vista{display:none;padding:20px 12px 40px}
 .vista.on{display:block}
 .marco{max-width:400px;margin:0 auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.12)}
 .cap{max-width:400px;margin:0 auto 10px;font-size:13px;color:#5A5246;line-height:1.4}
 .cap b{color:#141110}
-/* 1 · ficha */
+.url{max-width:400px;margin:0 auto 8px;font:400 12px Gabarito,sans-serif;color:#5A5246;background:#fff;border-radius:99px;padding:7px 14px}
+.url b{color:#141110}
 .foto{position:relative;height:240px;background:#2b1418}
 .foto img{width:100%;height:100%;object-fit:cover;display:block}
 .foto:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#4C0F10 8%,rgba(76,15,16,.55) 40%,rgba(76,15,16,0) 75%)}
 .foto .tx{position:absolute;left:18px;right:18px;bottom:16px;z-index:2;color:#fff}
 .chip{display:inline-block;font:700 11px Gabarito,sans-serif;letter-spacing:.08em;background:#FFD100;color:#141110;padding:5px 10px;border-radius:99px;margin-bottom:8px}
-.foto .h{font-size:36px;text-transform:uppercase}
+.foto .h{font-size:38px;text-transform:uppercase}
 .foto p{font-size:14px;color:#F6DED2;margin-top:6px;line-height:1.3}
 .form{padding:18px 18px 22px}
 .lab{font:700 14px Gabarito,sans-serif;margin:16px 0 8px;color:#4C0F10}
 .lab small{font-weight:400;color:#8a7d74}
-.pills{display:flex;gap:8px}
-.pills button{flex:1;font:700 16px Gabarito,sans-serif;padding:14px 4px;border-radius:14px;border:2px solid #4C0F10;background:#fff;color:#4C0F10;cursor:pointer}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills button{flex:1;min-width:30%;font:700 16px Gabarito,sans-serif;padding:14px 4px;border-radius:14px;border:2px solid #4C0F10;background:#fff;color:#4C0F10;cursor:pointer}
 .pills button.on{background:#4C0F10;color:#fff}
 input,textarea{width:100%;font:400 16px Gabarito,sans-serif;padding:13px 14px;border-radius:12px;border:2px solid #d9cfc5;background:#FBF8F4;color:#1d1e1b}
+input.ok{border-color:#2e8b57}
+input.mal{border-color:#A8182E;background:#FFF3F3}
+.aviso{font-size:13px;margin-top:6px;min-height:18px}
+.aviso.ok{color:#2e8b57}
+.aviso.mal{color:#A8182E}
 textarea{height:80px;resize:none}
 .cnt{font-size:12px;color:#8a7d74;text-align:right;margin-top:4px}
 .info{background:#F5EFE8;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:13px;line-height:1.5;color:#4a4038}
-.info div{display:flex;gap:8px}
+.info div{display:flex;gap:8px;margin-bottom:4px}
+.pasosc{margin-top:16px;font-size:14px;line-height:1.5}
+.pasosc b{color:#4C0F10}
+.pasosc ol{margin:6px 0 0 18px}
 .tot{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
 .tot b{font-size:24px;color:#4C0F10}
 .btn{display:block;width:100%;text-align:center;font:700 16px Gabarito,sans-serif;padding:16px;border-radius:99px;background:#FFD100;color:#141110;border:none;margin-top:12px;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 .btn2{display:inline-block;font:700 14px Gabarito,sans-serif;padding:11px 18px;border-radius:99px;border:2px solid #4C0F10;color:#4C0F10;text-decoration:none;margin:4px}
 .btn2.wa{background:#25D366;border-color:#25D366;color:#fff}
-/* 2 · mail */
-.mail{background:#fff}
+.hola{padding:20px 18px 4px;text-align:center}
+.hola img{width:150px}
+.hola .h{font-size:30px;color:#4C0F10;margin-top:10px}
+.hola p{font-size:15px;line-height:1.4;margin-top:8px;color:#3a322c}
+.pedido{display:inline-block;margin-top:10px;font-size:13px;background:#F5EFE8;border-radius:99px;padding:6px 14px;color:#4C0F10}
 .mail .top{padding:22px 0 8px;text-align:center}
 .mail .top img{width:170px}
 .mail .pue{display:block;width:150px;height:150px;object-fit:cover;object-position:50% 40%;border-radius:50%;margin:6px auto 0;background:#F6EFE7}
 .mail .cuerpo{padding:6px 24px 26px;text-align:center}
-.mail .h1{font-size:34px;color:#4C0F10;margin-top:4px}
+.mail .h1{font-size:34px;color:#4C0F10;margin-top:8px}
 .mail .lead{font-size:16px;line-height:1.45;margin-top:10px;color:#3a322c}
 .mail .lead b{color:#4C0F10}
-.cita{margin:18px 0 4px;background:#F5EFE8;border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.45;color:#4C0F10;font-style:italic;position:relative}
+.cita{margin:18px 0 4px;background:#F5EFE8;border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.45;color:#4C0F10;font-style:italic}
 .cita small{display:block;font-style:normal;font-size:13px;color:#8a7d74;margin-top:8px}
 .giro{margin:20px auto 6px;border:2px dashed #A8182E;border-radius:18px;padding:16px;background:#FFFBEA}
-.giro .monto{font-size:44px;color:#A8182E}
+.giro .sc{font:700 12px Gabarito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A8182E}
+.giro .monto{font-size:44px;color:#A8182E;margin-top:4px}
 .giro .cod{font:700 20px Gabarito,monospace;letter-spacing:.12em;margin-top:8px;color:#141110}
 .giro small{display:block;font-size:12px;color:#8a7d74;margin-top:4px}
 .pasos{text-align:left;margin:20px 0 0;background:#F5EFE8;border-radius:16px;padding:14px 16px}
 .pasos b{display:block;color:#4C0F10;margin-bottom:6px}
 .pasos ol{margin-left:18px;font-size:14px;line-height:1.55}
+.seguro{text-align:left;margin:16px 0 0;border:2px solid #1F4A3A;border-radius:16px;padding:14px 16px;background:#F2F7F4}
+.seguro b{display:block;color:#1F4A3A;margin-bottom:6px}
+.seguro ul{margin-left:18px;font-size:14px;line-height:1.55;color:#24372f}
 .vence{font-size:13px;color:#5A5246;margin-top:14px}
 .humano{margin-top:22px;border-top:1px solid #eee3d8;padding-top:16px;font-size:13px;color:#5A5246;line-height:1.45}
 .humano b{color:#141110}
 .pie{background:#4C0F10;color:#F6DED2;text-align:center;font-size:12px;padding:16px;line-height:1.5}
-/* 3 · tarjeta impresa */
 .tarjetas{max-width:400px;margin:0 auto}
 .tj{width:100%;aspect-ratio:90/55;border-radius:14px;overflow:hidden;position:relative;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .tj.frente{background:#4C0F10;color:#fff;display:flex;align-items:center}
 .tj.frente .iz{flex:1;padding:0 0 0 22px}
 .tj.frente img.logo{width:150px;display:block}
 .tj.frente .h{font-size:34px;color:#FFD100;text-transform:uppercase;margin-top:12px}
-.tj.frente .m{font:700 20px Gabarito,sans-serif;margin-top:4px}
+.tj.frente .sub{font:400 13px Gabarito,sans-serif;color:#F6DED2;margin-top:3px}
+.tj.frente .m{font:700 20px Gabarito,sans-serif;margin-top:6px}
 .tj.frente img.pue{width:34%;aspect-ratio:1;object-fit:cover;object-position:50% 40%;border-radius:50%;margin-right:18px;border:3px solid #FFD100}
 .tj.dorso{background:#F6EFE7;display:flex;align-items:center;gap:14px;padding:0 18px;color:#4C0F10}
 .tj.dorso img{width:34%;border-radius:8px}
 .tj.dorso .tx{font-size:12.5px;line-height:1.4;color:#3a322c}
 .tj.dorso .tx b{display:block;font:700 16px Gabarito,monospace;letter-spacing:.08em;color:#141110;margin:4px 0 6px}
 .lbl{font:700 12px Gabarito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a7d74;margin:0 0 6px 4px}
-/* notas */
 .notas{max-width:400px;margin:22px auto 0;background:#fff;border-top:6px solid #FFD100;border-radius:14px;padding:16px;font-size:14px;line-height:1.5}
 .notas h3{font:700 16px Gabarito,sans-serif;margin-bottom:8px}
 .notas li{margin:0 0 7px 18px}
@@ -91,27 +106,48 @@ textarea{height:80px;resize:none}
 </head>
 <body>
 <div class="rev">
-  <b>Mockup · Gift card Abalauquen (para San Valentín)</b>
-  <p>Tocá cada botón para ver las 3 piezas. Lo que escribas en la ficha aparece en el mail.</p>
+  <b>Mockup · Sweet Card Abalauquen · versión 2</b>
+  <p>Así funcionaría paso a paso. Lo que completes en el paso 2 aparece en el mail del paso 3.</p>
   <div class="sw">
-    <button class="on" data-v="v1">1 · En la tienda</button>
-    <button data-v="v2">2 · El mail que recibe</button>
-    <button data-v="v3">3 · Tarjeta impresa</button>
+    <button class="on" data-v="v1">1 · Se compra en la tienda</button>
+    <button data-v="v2">2 · Completa para quién es</button>
+    <button data-v="v3">3 · El mail que recibe</button>
+    <button data-v="v4">4 · Tarjeta impresa</button>
   </div>
 </div>
 
-<!-- 1 · FICHA EN LA TIENDA -->
 <section class="vista on" id="v1">
-  <p class="cap"><b>Así se compra en abalauquen.com.ar.</b> Es un producto más de la tienda, sin envío.</p>
+  <p class="cap"><b>Paso 1 · En abalauquen.com.ar.</b> Es un producto más y el monto es la variante (como el tamaño de un frasco). No hace falta ninguna app paga.</p>
+  <div class="url">🔒 <b>abalauquen.com.ar</b>/productos/sweet-card</div>
   <div class="marco">
-    <div class="foto"><img src="img/foto.jpg" alt=""><div class="tx"><span class="chip">REGALÁ DULCES</span><div class="h">Gift card<br>Abalauquen</div><p>Quien la recibe elige sus sabores favoritos en nuestra tienda.</p></div></div>
+    <div class="foto"><img src="img/foto.jpg" alt=""><div class="tx"><span class="chip">UN DULCE REGALO</span><div class="h">Sweet Card<br>Abalauquen</div><p>Regalá dulces: quien la recibe elige sus sabores favoritos en nuestra tienda.</p></div></div>
     <div class="form">
       <div class="lab">¿De cuánto?</div>
-      <div class="pills" id="montos"><button data-m="10000">$ 10.000</button><button class="on" data-m="20000">$ 20.000</button><button data-m="50000">$ 50.000</button></div>
+      <div class="pills" id="montos"><button data-m="10000">$ 10.000</button><button class="on" data-m="20000">$ 20.000</button><button data-m="30000">$ 30.000</button><button data-m="50000">$ 50.000</button><button data-m="80000">$ 80.000</button><button data-m="100000">$ 100.000</button></div>
+      <div class="pasosc"><b>Así funciona</b><ol><li>Elegís el monto y pagás como cualquier compra.</li><li>Enseguida te llega un mail para contarnos a quién se la regalás, tu mensaje y qué día le llega.</li><li>Se la mandamos por mail ese día. Si preferís darla en mano, te la mandamos a vos para imprimir.</li></ol></div>
+      <div class="info">
+        <div>✉️ <span>Llega por mail: no tiene costo de envío.</span></div>
+        <div>🍓 <span>Se usa en la tienda online. [Vigencia a definir con la abogada.]</span></div>
+      </div>
+      <div class="tot"><span>Total</span><b id="tot">$ 20.000,00</b></div>
+      <button class="btn" onclick="ir('v2')">Comprar</button>
+    </div>
+  </div>
+</section>
+
+<section class="vista" id="v2">
+  <p class="cap"><b>Paso 2 · Después de pagar.</b> Le llega un mail con el botón «Completar mi Sweet Card», que abre esta página nuestra (la hace GIABA, como el formulario de comercios). Ya sabe qué compra es: no hay que buscar nada.</p>
+  <div class="url">🔒 <b>abalauquen.github.io</b>/giaba-app/web/sweet-card.html</div>
+  <div class="marco">
+    <div class="hola"><img src="img/logo-bord.png" alt="Abalauquen"><div class="h">¡Gracias por tu Sweet Card!</div><p>Contanos a quién se la regalás y nosotros nos encargamos del resto.</p><span class="pedido">Pedido #4821 · <b class="xMonto">$ 20.000,00</b></span></div>
+    <div class="form">
       <div class="lab">¿Para quién es?</div>
       <input id="para" value="Lucía" placeholder="Nombre">
-      <div class="lab">Su mail <small>· ahí le llega la gift card</small></div>
-      <input value="lucia@ejemplo.com" placeholder="mail@ejemplo.com">
+      <div class="lab">Su mail</div>
+      <input id="m1" value="lucia@ejemplo.com" placeholder="mail@ejemplo.com" autocomplete="off">
+      <div class="lab">Repetí su mail <small>· para que no le llegue a otra persona</small></div>
+      <input id="m2" value="lucia@ejemplo.com" placeholder="mail@ejemplo.com" autocomplete="off" onpaste="return false">
+      <div class="aviso" id="av"></div>
       <div class="lab">¿De parte de quién?</div>
       <input id="de" value="Martín" placeholder="Tu nombre">
       <div class="lab">Tu mensaje <small>· opcional</small></div>
@@ -119,56 +155,55 @@ textarea{height:80px;resize:none}
       <div class="cnt" id="cnt"></div>
       <div class="lab">¿Cuándo le llega?</div>
       <div class="pills" id="cuando"><button>Ahora</button><button class="on">El 14/2</button><button>Otra fecha</button></div>
-      <div class="info">
-        <div>✉️ <span>Le llega por mail, sin costo de envío. A vos te mandamos una copia para imprimir si querés darla en mano.</span></div>
-        <div>🍓 <span>La usa en una compra en la tienda online. [Vigencia a definir con la abogada.]</span></div>
-      </div>
-      <div class="tot"><span>Total</span><b id="tot">$ 20.000,00</b></div>
-      <a class="btn" href="#" onclick="ir('v2');return false">Agregar al carrito</a>
+      <div class="lab">¿O preferís darla en mano?</div>
+      <div class="pills" id="mano"><button class="on">Que le llegue por mail</button><button>Mandámela a mí para imprimir</button></div>
+      <button class="btn" id="enviar" onclick="ir('v3')">Listo, programar envío</button>
     </div>
   </div>
 </section>
 
-<!-- 2 · MAIL -->
-<section class="vista" id="v2">
-  <p class="cap"><b>El mail que le llega a quien la recibe</b>, el día elegido. Lo manda GIABA desde info@.</p>
+<section class="vista" id="v3">
+  <p class="cap"><b>Paso 3 · El mail que recibe</b> el día elegido, desde info@abalauquen.com.ar. A quien la compró le llega una copia.</p>
   <div class="marco mail">
     <div class="top"><img src="img/logo-bord.png" alt="Abalauquen Dulces Regionales"></div>
     <img class="pue" src="img/puelito-regalo.jpg" alt="Puelito con un regalo">
     <div class="cuerpo">
-      <div class="h h1">¡<span class="xPara">Lucía</span>, te regalaron dulces!</div>
-      <p class="lead"><b class="xDe">Martín</b> te mandó una gift card de <b class="xMonto">$ 20.000,00</b> para elegir lo que quieras en nuestra tienda.</p>
+      <div class="h h1">¡<span class="xPara">Lucía</span>, te llegó un dulce regalo!</div>
+      <p class="lead"><b class="xDe">Martín</b> te mandó una <b>Sweet Card</b> de <b class="xMonto">$ 20.000,00</b> para elegir los dulces que quieras en nuestra tienda.</p>
       <div class="cita" id="cita"><span class="xMsj">Para que endulces tus desayunos. ¡Feliz día de los enamorados! ❤️</span><small>— <span class="xDe">Martín</span></small></div>
       <div class="giro">
+        <div class="sc">Sweet Card</div>
         <div class="h monto xMonto">$ 20.000,00</div>
-        <div class="cod">GIFT-7K2M-PQ4R</div>
+        <div class="cod">SWEET-7K2M-PQ4R</div>
         <small>Tu código de regalo</small>
       </div>
       <a class="btn" href="#">Elegir mis dulces</a>
-      <div class="pasos"><b>Cómo usarla</b><ol><li>Tocá «Elegir mis dulces»: el código ya se carga solo.</li><li>Elegí tus sabores y agregalos al carrito.</li><li>El regalo se descuenta del total. Si tu compra supera el monto, pagás solo la diferencia.</li></ol></div>
-      <p class="vence">Vale hasta el <b>[fecha a definir]</b>, en una compra en abalauquen.com.ar.</p>
+      <div class="pasos"><b>Cómo usarla</b><ol><li>Tocá «Elegir mis dulces»: entrás a abalauquen.com.ar con el código ya cargado.</li><li>Elegí tus sabores y agregalos al carrito.</li><li>El regalo se descuenta del total. Si tu compra supera el monto, pagás solo la diferencia. [Qué pasa si gastás menos: a definir con la abogada.]</li></ol></div>
+      <div class="seguro"><b>🔒 Es un regalo de verdad, no una estafa</b><ul><li>No te pedimos ningún dato para recibirla: el código ya es tuyo.</li><li>Nunca te vamos a pedir claves, datos de tarjetas ni códigos por mail, teléfono o WhatsApp.</li><li>Te escribimos solo desde info@abalauquen.com.ar y el único link de este mail lleva a abalauquen.com.ar.</li><li>¿Querés confirmarlo? Escribinos por WhatsApp al +54 9 2944 89-7005 con tu código.</li></ul></div>
+      <p class="vence">Vale hasta el <b>[fecha a definir]</b>, en abalauquen.com.ar.</p>
       <div class="humano"><b>Si la inteligencia artificial puede equivocarse, nosotros también 🙂</b><br>¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.<br><a class="btn2 wa" href="#">WhatsApp</a><a class="btn2" href="#">Mail</a></div>
     </div>
     <div class="pie">Abalauquen · Dulces regionales<br>Las Golondrinas, Lago Puelo, Chubut</div>
   </div>
 </section>
 
-<!-- 3 · TARJETA IMPRESA -->
-<section class="vista" id="v3">
-  <p class="cap"><b>Tarjetita impresa de 9 × 5,5 cm</b> para vender en la feria y el Local. Cada una lleva su QR y su código único.</p>
+<section class="vista" id="v4">
+  <p class="cap"><b>Tarjetita impresa de 9 × 5,5 cm</b> para vender en la feria y el Local. Cada una lleva su código único y su QR, que abre la tienda con el código ya cargado.</p>
   <div class="tarjetas">
     <div class="lbl">Frente</div>
-    <div class="tj frente"><div class="iz"><img class="logo" src="img/logo-white.png" alt="Abalauquen"><div class="h">Gift card</div><div class="m">$ 20.000</div></div><img class="pue" src="img/puelito-regalo.jpg" alt=""></div>
+    <div class="tj frente"><div class="iz"><img class="logo" src="img/logo-white.png" alt="Abalauquen"><div class="h">Sweet Card</div><div class="sub">Un dulce regalo</div><div class="m">$ 20.000</div></div><img class="pue" src="img/puelito-regalo.jpg" alt=""></div>
     <div class="lbl">Dorso</div>
-    <div class="tj dorso"><img src="img/qr.png" alt="QR"><div class="tx">Escaneá el QR o entrá a <b style="display:inline;font-size:12.5px;letter-spacing:0">abalauquen.com.ar</b> y cargá este código en el carrito:<b>GIFT-7K2M-PQ4R</b>Vale por una compra hasta el [fecha a definir].</div></div>
+    <div class="tj dorso"><img src="img/qr.png" alt="QR"><div class="tx">Escaneá el QR o entrá a <b style="display:inline;font-size:12.5px;letter-spacing:0">abalauquen.com.ar</b> y cargá este código en el carrito:<b>SWEET-7K2M-PQ4R</b>Vale por una compra hasta el [fecha a definir].</div></div>
   </div>
   <div class="notas">
-    <h3>Para decidir (no se publica)</h3>
+    <h3>Cómo se hace y qué falta decidir (no se publica)</h3>
     <ul>
-      <li><b>Montos:</b> $ 10.000, $ 20.000 y $ 50.000. ¿Sumamos uno más chico ($ 5.000) o «monto libre»?</li>
-      <li><b>Saldo que sobra:</b> el cupón de Tienda Nube se usa en una sola compra. Si alguien gasta menos que el monto, ¿la diferencia se pierde o le generamos un cupón nuevo por el saldo? Recomiendo lo segundo (lo hace GIABA solo).</li>
-      <li><b>Vigencia y facturación:</b> se consultan con la abogada y las contadoras.</li>
-      <li><b>Club:</b> más adelante, el socio podrá canjear puntos por una gift card para regalar.</li>
+      <li><b>QR con el código cargado:</b> ya está probado. El link <code>abalauquen.com.ar/discount/CÓDIGO</code> abre la tienda con el descuento aplicado (lo probamos el 17/12 con el canje del Club).</li>
+      <li><b>Seguridad de las impresas:</b> se imprimen con el código <b>desactivado</b>. Recién se activa cuando la vendedora la cobra en la app de feria (escanea el QR y carga el monto). Si se pierde o la roban antes de venderla, no sirve.</li>
+      <li><b>Monto libre:</b> en la tienda se ofrecen montos fijos (Tienda Nube no permite que el cliente escriba el precio). En feria y Local sí: la vendedora carga el monto que quiera el cliente, con mínimo $ 10.000. La tarjeta impresa sale sin monto y se escribe a mano o se imprime al momento.</li>
+      <li><b>Saldo que sobra:</b> el código de Tienda Nube se usa en una sola compra. A consultar con la abogada si se puede perder o si GIABA tiene que mandar un código nuevo por lo que queda.</li>
+      <li><b>Puelito:</b> las CMs pasan uno nuevo con el regalo y el ala para arriba.</li>
+      <li><b>Vigencia y facturación:</b> abogada y contadoras.</li>
     </ul>
   </div>
 </section>
@@ -186,12 +221,16 @@ function sync(){
   document.getElementById('tot').textContent=fmt(monto);
   document.getElementById('cnt').textContent=m.length+' / 200';
   document.querySelector('.tj.frente .m').textContent='$ '+monto.toLocaleString('es-AR');
+  var a=document.getElementById('m1').value.trim().toLowerCase(), b=document.getElementById('m2').value.trim().toLowerCase(), av=document.getElementById('av'), m2=document.getElementById('m2'), ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)&&a===b;
+  m2.className=b?(ok?'ok':'mal'):''; av.className='aviso '+(b?(ok?'ok':'mal'):'');
+  av.textContent=b?(ok?'✓ Los dos mails coinciden':'✕ Los mails no coinciden: revisalos'):'';
+  document.getElementById('enviar').disabled=!ok;
 }
 function ir(v){document.querySelectorAll('.vista').forEach(s=>s.classList.toggle('on',s.id==v));document.querySelectorAll('.sw button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));window.scrollTo(0,0)}
 document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>ir(b.dataset.v));
-document.querySelectorAll('#montos button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#montos button').forEach(x=>x.classList.remove('on'));b.classList.add('on');monto=+b.dataset.m;sync()});
-document.querySelectorAll('#cuando button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#cuando button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
-['para','de','msj'].forEach(id=>document.getElementById(id).oninput=sync);
+function grupo(id,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb&&cb(b)})}
+grupo('montos',b=>{monto=+b.dataset.m;sync()});grupo('cuando');grupo('mano');
+['para','de','msj','m1','m2'].forEach(id=>document.getElementById(id).oninput=sync);
 sync();
 </script>
 </body>

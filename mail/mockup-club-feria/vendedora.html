@@ -1239,7 +1239,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 </style>
 <style>
 /* MOCKUP 17/12 · Club en la feria (solo lo nuevo; el resto es la app real) */
-.pay-btn.soc{grid-column:span 2 !important;gap:9px !important;border:0 !important;color:#2a1c00 !important;font:800 17px 'Manrope',sans-serif !important;letter-spacing:.02em !important;
+.soc-w{display:flex;justify-content:center}
+.pay-btn.soc{grid-column:auto !important;min-width:210px !important;height:48px !important;border-radius:999px !important;padding:0 22px !important;gap:9px !important;border:0 !important;color:#2a1c00 !important;font:800 16px 'Manrope',sans-serif !important;letter-spacing:.02em !important;
   background:linear-gradient(110deg,#b8860b 0%,#f3d27a 22%,#fff4c2 32%,#e6b84a 45%,#b8860b 60%,#f3d27a 82%,#b8860b 100%) !important;background-size:250% 100% !important;
   animation:oro 3.2s linear infinite !important;box-shadow:0 0 0 2px #e6b84a inset,0 4px 14px rgba(230,184,74,.35)}
 @keyframes oro{from{background-position:100% 0}to{background-position:-150% 0}}
@@ -1291,6 +1292,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   </div>
   <div class="amount zero" id="amountDisplay">$ 0</div>
   <div class="keypad grow" id="keypad"></div>
+  <div class="soc-w"><div class="pay-btn soc" id="socBtn" role="button"></div></div>
   <div class="lbl3">¿Cómo paga?</div>
   <div class="pay-grid" id="payGrid"></div>
   <div class="accept-btn" id="acceptBtn">Aceptar</div>
@@ -1338,7 +1340,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("payGrid").appendChild(b);
   });
   var fb = document.createElement("div"); fb.className = "pay-btn caja fam"; fb.textContent = "👪 Familia"; fb.addEventListener("click", function(){ toast("Familia (como hoy)"); }); el("payGrid").appendChild(fb);
-  var sb = document.createElement("div"); sb.className = "pay-btn soc"; sb.id = "socBtn"; sb.addEventListener("click", function(){ if (socio) return; abrirCam(false); }); el("payGrid").appendChild(sb);
+  el("socBtn").addEventListener("click", function(){ if (socio) return; abrirCam(false); });
 
   function pinta(){
     var a = parseInt(amount, 10) || 0;
@@ -1352,12 +1354,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     var conPz = socio && ESC === "premio" && a;
     el("acceptBtn").textContent = soloPz ? "✓ Entregué el premio · no compra nada" : conPz ? "Aceptar · cobrar y entregar premio" : "Aceptar";
     el("socBtn").classList.toggle("on", !!socio);
-    el("socBtn").innerHTML = socio ? '<svg viewBox="0 0 24 24" fill="#2a1c00"><path d="M3 3h7v7H3zm2 2v3h3V5zM14 3h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z"/></svg><span>Club · Lucía ✓</span>' : '<svg viewBox="0 0 24 24" fill="#2a1c00"><path d="M3 3h7v7H3zm2 2v3h3V5zM14 3h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zM14 14h3v3h-3zM18 14h3v3h-3zM14 18h3v3h-3zM18 18h3v3h-3z"/></svg><span>Club</span><span class="st">★</span>';
+    el("socBtn").innerHTML = socio ? '<span class="st">★</span><span>Club · Lucía ✓</span>' : '<span class="st">★</span><span>Club MermeLover</span><span class="st">★</span>';
     el("socLine").hidden = !socio;
     if (socio){
       el("socTxt").innerHTML = "★ Lucía M. · socia del Club ✓" + (ESC === "premio"
-        ? '<br><span class="pz">Entregale: 1 Frambuesa 454 g · premio, no se cobra</span><small>Si además compra algo, cargá el monto y cobrá como siempre.</small>'
-        : ESC === "desc" ? '<br><span class="pz">Descuento de $ 2.500 · ya está restado</span>'
+        ? '<br><span class="pz">Entregale: 1 Frambuesa 454 g · premio, no se cobra</span><small>Si además compra algo, cargá el monto y cobrá como siempre: suma puntos por lo que paga.</small>'
+        : ESC === "desc" ? '<br><span class="pz">Descuento de $ 2.500 · ya está restado</span><small>Suma puntos igual, por lo que paga.</small>'
         : "<small>Los puntos se suman solos al aceptar</small>");
     }
   }

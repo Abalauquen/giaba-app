@@ -6899,7 +6899,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("cjQuienLbl").textContent = cjEsPago() ? "¿Quién pagó?" : "¿Quién se la llevó?";
     let hint = "";
     if (cjTipo === "Puesto") hint = "El costo del puesto <b>no cambia las ventas</b>: se resta del neto del día" + (cjPay === "Efectivo" ? " y del efectivo del puesto." : ".");
-    else if (cjTipo === "Retiro") hint = LOCAL ? (cjPay === "Efectivo" ? "Sale de la <b>caja del Local</b> y de las cuentas de Abalauquen. Para llevar el efectivo a otra caja (ej. Efectivo Fábrica) usá <b>Caja → Pasar entre cuentas</b>." : "Sale de MP Abalauquen.") : "Lo que sacás <b>se descuenta de tu sueldo</b> como adelanto. No cambia las ventas.";
+    else if (cjTipo === "Retiro") hint = LOCAL ? (cjPay === "Efectivo" ? "Sale de la <b>caja del Local</b> y de las cuentas de Abalauquen. Para llevar el efectivo a otra caja (ej. Efectivo Fábrica) usá <b>Caja → Pasar entre cuentas</b>." : "Sale de MP Abalauquen.") : (/^(Comida|Gasto personal|Adelanto de sueldo)$/.test(cjMotivo || "") ? "Lo que sacás <b>se descuenta de tu sueldo</b> como adelanto. No cambia las ventas."
+        : cjMotivo ? "Es un gasto del puesto: <b>no se descuenta de tu sueldo</b>. Sale del efectivo del puesto; no cambia las ventas."   // 19/12 (Lucas): «Insumos del puesto» u «Otro» los paga Abalauquen
+        : "Comida, gasto personal o adelanto <b>se descuentan de tu sueldo</b>. Insumos del puesto u otro gasto del puesto, no.");
     else if (cjTipo === "Sueldo") hint = "Lo que te pagaron de la caja por tu día o comisión. Sale del efectivo del puesto; no cambia las ventas.";
     else hint = n && cjPay ? "Las ventas cambian en " + formatMoney(sign*n) + " · " + esc(cjPay) + "." : "Para corregir un cobro mal cargado o un vuelto de más.";
     el("cjHint").innerHTML = hint;

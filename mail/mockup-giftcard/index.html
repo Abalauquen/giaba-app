@@ -99,6 +99,15 @@ textarea{height:80px;resize:none}
 .tj.dorso .tx{font-size:12.5px;line-height:1.4;color:#3a322c}
 .tj.dorso .tx b{display:block;font:700 16px Gabarito,monospace;letter-spacing:.08em;color:#141110;margin:4px 0 6px}
 .lbl{font:700 12px Gabarito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a7d74;margin:0 0 6px 4px}
+.tm{width:100%;aspect-ratio:90/55;border-radius:14px;overflow:hidden;position:relative;margin-bottom:6px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.tm .lg{position:absolute;left:16px;top:13px;width:84px}
+.tm .tx{position:absolute;left:16px;bottom:13px}
+.tm .t1{font:800 23px 'Asap Condensed',sans-serif;text-transform:uppercase;line-height:1}
+.tm .t2{font:400 11px Gabarito,sans-serif;margin-top:2px;opacity:.85}
+.tm .t3{font:700 19px Gabarito,sans-serif;margin-top:5px}
+.tm .il{position:absolute;bottom:0;right:0;height:100%;width:58%}
+.tm .il img{position:absolute}
+.tmc{font-size:12px;color:#5A5246;margin:0 0 16px 4px}
 .notas{max-width:400px;margin:22px auto 0;background:#fff;border-top:6px solid #FFD100;border-radius:14px;padding:16px;font-size:14px;line-height:1.5}
 .notas h3{font:700 16px Gabarito,sans-serif;margin-bottom:8px}
 .notas li{margin:0 0 7px 18px}
@@ -106,7 +115,7 @@ textarea{height:80px;resize:none}
 </head>
 <body>
 <div class="rev">
-  <b>Mockup · Sweet Card Abalauquen · versión 3</b>
+  <b>Mockup · Sweet Card Abalauquen · versión 4</b>
   <p>Así funcionaría paso a paso. Lo que completes en el paso 2 aparece en el mail del paso 3.</p>
   <div class="sw">
     <button class="on" data-v="v1">1 · Se compra en la tienda</button>
@@ -140,7 +149,7 @@ textarea{height:80px;resize:none}
   <p class="cap"><b>Paso 2 · Después de pagar.</b> Le llega un mail con el botón «Completar mi Sweet Card», que abre esta página nuestra (la hace GIABA, como el formulario de comercios). Ya sabe qué compra es: no hay que buscar nada.</p>
   <div class="url">🔒 <b>abalauquen.github.io</b>/giaba-app/web/sweet-card.html</div>
   <div class="marco">
-    <div class="hola"><img src="img/logo-bord.png" alt="Abalauquen"><div class="h">¡Gracias por tu Sweet Card!</div><p>Contanos a quién se la regalás y nosotros nos encargamos del resto.</p><span class="pedido">Pedido #4821 · <b class="xMonto">$ 20.000,00</b></span></div>
+    <div class="hola"><img src="img/logo-bord.png" alt="Abalauquen"><div class="h">¡Gracias por tu Sweet Card!</div><p>Contanos a quién se la regalás y nosotros nos encargamos del resto 😉</p><span class="pedido">Pedido #4821 · <b class="xMonto">$ 20.000,00</b></span></div>
     <div class="form">
       <div class="lab">¿Para quién es?</div>
       <input id="para" value="Lucía" placeholder="Nombre">
@@ -204,9 +213,20 @@ textarea{height:80px;resize:none}
       </div>
     </div>
     <p class="cap" style="margin-bottom:18px">Arriba va al revés a propósito: al doblar la hoja al medio queda la tapa derecha y el mensaje adentro.</p>
-    <div class="lbl">Frente · tarjetita 9 × 5,5 cm (feria, Local o para recortar)</div>
-    <div class="tj frente"><div class="iz"><img class="logo" src="img/logo-white.png" alt="Abalauquen"><div class="h">Sweet Card</div><div class="sub">Un dulce regalo</div><div class="m">$ 20.000</div></div><img class="pue" src="img/puelito-regalo.jpg" alt=""></div>
-    <div class="lbl">Dorso</div>
+    <div class="lbl">Tarjetitas impresas · un diseño y un color por monto</div>
+    <div class="tm" style="background:#F6DED2;color:#4C0F10"><img class="lg" src="img/logo-bord.png" alt=""><div class="tx"><div class="t1">Sweet Card</div><div class="t2">Un dulce regalo</div><div class="t3">$ 10.000</div></div><div class="il"><img src="img/il-frutilla1.png" style="height:38%;right:44%;bottom:14%;transform:rotate(-14deg)"><img src="img/il-frutilla2.png" style="height:42%;right:10%;bottom:36%;transform:rotate(10deg)"><img src="img/il-frambuesa.png" style="height:26%;right:16%;bottom:8%"></div></div>
+    <p class="tmc">$ 10.000 · rosado · frutillas y frambuesa</p>
+    <div class="tm" style="background:#F5EFE8;color:#4C0F10"><img class="lg" src="img/logo-bord.png" alt=""><div class="tx"><div class="t1">Sweet Card</div><div class="t2">Un dulce regalo</div><div class="t3">$ 20.000</div></div><div class="il"><img src="img/il-bandurria1.png" style="height:56%;right:46%;bottom:8%"><img src="img/il-bandurria2.png" style="height:72%;right:4%;bottom:8%"></div></div>
+    <p class="tmc">$ 20.000 · crema · bandurrias</p>
+    <div class="tm" style="background:#FFD100;color:#1D1E1B"><img class="lg" src="img/logo-bord.png" style="filter:brightness(0)" alt=""><div class="tx"><div class="t1">Sweet Card</div><div class="t2">Un dulce regalo</div><div class="t3">$ 30.000</div></div><div class="il"><img src="img/il-carpintero1.png" style="height:62%;right:46%;bottom:10%"><img src="img/il-carpintero2.png" style="height:70%;right:8%;bottom:8%"></div></div>
+    <p class="tmc">$ 30.000 · amarillo · carpinteros</p>
+    <div class="tm" style="background:#102125;color:#F5EFE8"><img class="lg" src="img/logo-white.png" alt=""><div class="tx"><div class="t1" style="color:#FFD100">Sweet Card</div><div class="t2">Un dulce regalo</div><div class="t3">$ 50.000</div></div><div class="il"><img src="img/il-condor.png" style="width:86%;right:6%;top:30%;transform:rotate(-8deg)"><img src="img/il-lavanda.png" style="height:44%;right:6%;bottom:0"></div></div>
+    <p class="tmc">$ 50.000 · verde · cóndor y lavanda</p>
+    <div class="tm" style="background:#283443;color:#F5EFE8"><img class="lg" src="img/logo-white.png" alt=""><div class="tx"><div class="t1" style="color:#FFD100">Sweet Card</div><div class="t2">Un dulce regalo</div><div class="t3">$ 80.000</div></div><div class="il"><img src="img/il-pudu.png" style="height:52%;right:8%;bottom:10%"><img src="img/il-liebre.png" style="height:30%;right:56%;bottom:10%"></div></div>
+    <p class="tmc">$ 80.000 · azul · pudú y liebre</p>
+    <div class="tm" style="background:#4C0F10;color:#F6DED2"><img class="lg" src="img/logo-white.png" alt=""><div class="tx"><div class="t1" style="color:#FFD100">Sweet Card</div><div class="t2">Un dulce regalo</div><div class="t3">$ 100.000</div></div><div class="il"><img src="img/il-hoja.png" style="height:62%;right:50%;bottom:0"><img src="img/il-maqui.png" style="height:40%;right:6%;top:22%;transform:rotate(12deg)"></div></div>
+    <p class="tmc">$ 100.000 · bordó · maqui y hojas</p>
+    <div class="lbl">Dorso (igual para todas)</div>
     <div class="tj dorso"><img src="img/qr.png" alt="QR"><div class="tx">Escaneá el QR o entrá a <b style="display:inline;font-size:12.5px;letter-spacing:0">abalauquen.com.ar</b> y cargá este código en el carrito:<b>SWEET-7K2M-PQ4R</b>Vale por una compra hasta el [fecha a definir].</div></div>
   </div>
   <div class="notas">
@@ -217,6 +237,7 @@ textarea{height:80px;resize:none}
       <li><b>Monto libre:</b> en la tienda se ofrecen montos fijos (Tienda Nube no permite que el cliente escriba el precio). En feria y Local sí: la vendedora carga el monto que quiera el cliente, con mínimo $ 10.000. La tarjeta impresa sale sin monto y se escribe a mano o se imprime al momento.</li>
       <li><b>Saldo que sobra:</b> el código de Tienda Nube se usa en una sola compra. A consultar con la abogada si se puede perder o si GIABA tiene que mandar un código nuevo por lo que queda.</li>
       <li><b>Envío (recomendado):</b> la Sweet Card cubre dulces, no el envío. Quien la usa paga el envío como en cualquier compra o retira sin costo en una feria. Así nunca perdemos plata en un pedido chico.</li>
+      <li><b>Diseños:</b> ilustraciones del manual de marca (fauna, flora y frutos), un color por monto. En el manual no hay montañas: si las CMs tienen ilustraciones de cerros o del lago en Canva, se suman. La tarjeta impresa en casa (A4) usa el diseño del monto elegido.</li>
       <li><b>Puelito:</b> las CMs pasan uno nuevo con el regalo y el ala para arriba.</li>
       <li><b>Vigencia y facturación:</b> abogada y contadoras.</li>
     </ul>

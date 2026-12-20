@@ -5116,8 +5116,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     h += '<span class="lbl3">Lo de esta feria</span>';
     // 04/12 (Lucas): hasta 3 «Lo mismo que llevaste…»: acá · el último finde (o día de semana) · la última feria
     const SG = LL.sugs || (x ? [x] : []);
-    SG.forEach(function(sg, i){ const aca = sg.feria === ses || sg.por === "lugar";
-      h += op("llRepeOk" + (i || ""), "↻", aca ? "Lo mismo que llevaste acá" : "Lo mismo que llevaste a " + sg.feria.split(" · ").pop(), dia(sg.fecha) + (sg.por === "dia" ? " · el último " + ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][fDate(sg.fecha).getDay()] : sg.por === "finde" ? " · el último finde" : ""), !vs.length && i === 0); });
+    SG.forEach(function(sg, i){ const aca = sg.feria === ses || sg.por === "lugar" || sg.por === "lugarDia";
+      h += op("llRepeOk" + (i || ""), "↻", aca ? "Lo mismo que llevaste acá" : "Lo mismo que llevaste a " + sg.feria.split(" · ").pop(), dia(sg.fecha) + (sg.por === "dia" || sg.por === "lugarDia" ? " · el último " + ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][fDate(sg.fecha).getDay()] : sg.por === "finde" ? " · el último finde" : ""), !vs.length && i === 0); });
     h += op("llCero", "✎", "Empezar de cero", "", false);
     box.innerHTML = h; box.hidden = false;
     vs.forEach(function(v, i){ el("llVol" + i).addEventListener("click", function(){

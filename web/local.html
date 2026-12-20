@@ -410,12 +410,6 @@ h1{font-size:27px}
 /* 15/12 (mockup martes «Lo que llevo» en el celu de Juli): en pantalla angosta o letra grande el nombre va arriba a todo el ancho y abajo ▲▼ al lado + cantidad */
 #llList.ang .st-row .nm{order:-1;flex:1 1 100%}
 #llList.ang .st-row .mvx{flex-direction:row;gap:6px}#llList.ang .st-row .mvx b{width:46px;height:42px}
-/* 20/12 (Lucas: así se ve el celu de Julieta, el nombre en una columna de 1 letra): en el celu el nombre va SIEMPRE arriba a todo el ancho,
-   sin depender de medirlo con JS (si la lista se armaba oculta, la medida daba 0 y no se acomodaba) */
-@media (max-width:600px){
-  #llList .st-row .nm,#voList .st-row .nm{order:-1;flex:1 1 100%}
-  #llList .st-row .mvx,#voList .st-row .mvx{flex-direction:row;gap:6px}#llList .st-row .mvx b,#voList .st-row .mvx b{width:46px;height:42px}
-}
 .st-row .nm{font-size:17px!important;font-weight:800!important;font-family:'Manrope',sans-serif}
 .st-row .nm small{font-size:14px!important}
 .st-row .nm .dot3{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:0}
@@ -584,6 +578,13 @@ body.v3f #llList .stp,body.v3f #voList .stp{display:grid;grid-template-columns:5
 body.v3f #llList .stp button,body.v3f #voList .stp button{width:56px;height:56px;border-radius:14px;border:2px solid var(--line-2);background:var(--bg);font-size:28px}
 /* 21/11: packs «+6» / «+12» en verde, a la derecha, uno arriba del otro */
 body.v3f #llList .st-row:has(.pks){flex-wrap:wrap;row-gap:8px}
+/* 20/12 (Lucas: en el celu de Julieta el nombre quedaba en una columna de una letra; «los botones de arriba/abajo suelen ir al costado»):
+   ▲▼ siempre al costado del nombre; si no entra todo en un renglón (celu angosto o letra grande), la cantidad baja sola a un
+   segundo renglón a la derecha. Solo CSS (sin calc ni medir con JS), así anda igual en celus viejos. */
+body.v3f #llList .st-row,body.v3f #voList .st-row{flex-wrap:wrap;row-gap:10px}
+body.v3f #llList .st-row .nm,body.v3f #voList .st-row .nm{flex:1 1 130px;order:0}
+body.v3f #llList .st-row .stp,body.v3f #voList .st-row .stp{margin-left:auto}
+body.v3f #llList.ang .st-row .mvx{flex-direction:column}
 body.v3f #llList .st-row:has(.pks) .nm{flex:1 1 calc(100% - 70px)}
 body.v3f #llList .st-row:has(.pks) .stp{margin-left:auto}
 body.v3f #llList .stp:has(.pks){grid-template-columns:56px 76px 56px 60px;gap:8px}

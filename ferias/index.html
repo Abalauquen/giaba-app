@@ -646,6 +646,12 @@ h1{font-size:27px}
 /* 15/12 (mockup martes «Lo que llevo» en el celu de Juli): en pantalla angosta o letra grande el nombre va arriba a todo el ancho y abajo ▲▼ al lado + cantidad */
 #llList.ang .st-row .nm{order:-1;flex:1 1 100%}
 #llList.ang .st-row .mvx{flex-direction:row;gap:6px}#llList.ang .st-row .mvx b{width:46px;height:42px}
+/* 20/12 (Lucas: así se ve el celu de Julieta, el nombre en una columna de 1 letra): en el celu el nombre va SIEMPRE arriba a todo el ancho,
+   sin depender de medirlo con JS (si la lista se armaba oculta, la medida daba 0 y no se acomodaba) */
+@media (max-width:600px){
+  #llList .st-row .nm,#voList .st-row .nm{order:-1;flex:1 1 100%}
+  #llList .st-row .mvx,#voList .st-row .mvx{flex-direction:row;gap:6px}#llList .st-row .mvx b,#voList .st-row .mvx b{width:46px;height:42px}
+}
 .st-row .nm{font-size:17px!important;font-weight:800!important;font-family:'Manrope',sans-serif}
 .st-row .nm small{font-size:14px!important}
 .st-row .nm .dot3{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:0}
@@ -8306,7 +8312,7 @@ function pintarMis(){
 .ssv .ssv-mot div,.ssv .ssv-dep div{min-height:58px;border-radius:14px;border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:15px;cursor:pointer;padding:6px}
 .ssv .ssv-mot div.on,.ssv .ssv-dep div.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .ssv .ssv-dep{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ssv input.ssv-in,.ssv textarea{width:100%;box-sizing:border-box;height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;padding:0 12px;font-family:inherit}
+.ssv input.ssv-in,.ssv textarea{width:100%;box-sizing:border-box;height:52px;border-radius:12px;border:2px solid var(--accent);background:#000;color:#fff;font-size:16px;padding:0 12px;font-family:inherit}
 .ssv textarea{height:auto;padding:10px 12px}
 .ssv .ssv-res{display:flex;flex-direction:column;gap:6px}
 .ssv .ssv-res div{min-height:48px;border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;cursor:pointer;font-weight:700}
@@ -8317,13 +8323,14 @@ function pintarMis(){
 .ssv .ssv-it .ssv-t{align-items:center}
 .ssv .ssv-stp{display:grid;grid-template-columns:60px 1fr 60px;gap:8px}
 .ssv .ssv-stp div{height:54px;border-radius:12px;border:2px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;cursor:pointer;user-select:none}
-.ssv .ssv-stp input{height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;font-weight:800;text-align:center;font-family:inherit;width:100%;box-sizing:border-box}
+.ssv .ssv-stp input{height:54px;border-radius:12px;border:2px solid var(--accent);background:#000;color:var(--ink);font-size:24px;font-weight:800;text-align:center;font-family:inherit;width:100%;box-sizing:border-box}
 .ssv .ssv-sum{border-radius:14px;border:1.5px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:4px}
 .ssv .ssv-sum b{font-size:18px}
 .ssv .ssv-ok{height:62px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:18px;border:0;cursor:pointer;font-family:inherit}
 .ssv .ssv-ok.off{opacity:.4}
 .ssv .ssv-no{height:52px;border-radius:14px;background:transparent;color:var(--ink-mid);border:1.5px solid var(--line-2);font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
 .ssv .ssv-hint{font-size:13px;color:var(--ink-soft)}
+.ssv input.ssv-in::placeholder,.ssv textarea::placeholder{color:#9a9a9a}   /* 20/12 (Lucas: «casi ni se ve dónde hay que completar»): campos negros con borde amarillo, como el resto */
 .ssv .ssv-ult{display:flex;flex-direction:column;gap:6px}
 .ssv .ssv-ult div{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;background:var(--surface);border-radius:12px;padding:8px 12px}
 .ssv .ssv-ult button{height:40px;border-radius:10px;border:1.5px solid var(--terra);color:var(--terra-ink);background:transparent;font-weight:800;font-family:inherit;cursor:pointer;padding:0 12px}

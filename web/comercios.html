@@ -85,9 +85,13 @@ input.err{border-color:var(--bordo);background:#fff7f6}
   const AYUDA = { Comercio: "Vendés al público: almacén, dietética, vinoteca…", Distribuidor: "Le vendés a otros comercios.", Fabricante: "Pastelería, alfajores, bombones: usás el dulce para elaborar." };
   const CAMPOS = ["nombre", "whatsapp", "mail", "lugar", "direccion", "localidad", "cuit"];
   const S = { tipo: "", iva: "", mandando: false };
+  // 21/12 (Lucas): contador anónimo de pasos (igual que en visitas): ver si entran y dónde dejan. Sin datos personales.
+  const PSID = (function(){ const n = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { let x = sessionStorage.getItem("csid"); if (!x) { x = n(); sessionStorage.setItem("csid", x); } return x; } catch (e) { return n(); } })();
+  const PYA = {}, PDE = (function(){ try { const q = new URLSearchParams(location.search).get("de"); if (q) return q; return document.referrer ? new URL(document.referrer).hostname : "directo"; } catch (e) { return ""; } })();
+  function paso(p, det){ if (PYA[p] && p !== "error" && p !== "intento") return; PYA[p] = 1; try { if (typeof google !== "undefined" && google.script && google.script.run) google.script.run.withFailureHandler(function(){}).visitasPaso({ pag: "comercios", sid: PSID, paso: p, tipo: S.tipo || "", de: PDE, celu: /Mobi|Android/i.test(navigator.userAgent), det: det || "" }); } catch (e) {} }
   function opciones(id, k){ $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     S[k] = b.textContent; $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $(id).classList.remove("err");
-    if (k === "tipo") $("tipoAy").textContent = AYUDA[S.tipo]; estado(); })); }
+    if (k === "tipo") $("tipoAy").textContent = AYUDA[S.tipo]; paso(k, S[k]); estado(); })); }
   opciones("tipo", "tipo"); opciones("iva", "iva");
   const dig = v => String(v || "").replace(/\D/g, "");
   function malos(){
@@ -99,9 +103,11 @@ input.err{border-color:var(--bordo);background:#fff7f6}
     return Array.from(new Set(m));
   }
   function estado(){ $("enviar").classList.toggle("off", !!(malos().length || !S.tipo || !S.iva)); }
-  CAMPOS.forEach(k => $(k).addEventListener("input", () => { $(k).classList.remove("err"); estado(); }));
+  CAMPOS.forEach(k => $(k).addEventListener("input", () => { $(k).classList.remove("err"); estado();
+    const ll = CAMPOS.filter(c => $(c).value.trim()).length; paso("datos"); if (ll >= 4) paso("mitad"); if (!malos().length) paso("completo"); }));
   $("enviar").addEventListener("click", () => {
     if (S.mandando) return;
+    paso("intento");
     const m = malos(), f = [];
     if (!S.tipo){ f.push("qué sos (comercio, distribuidor o fabricante)"); $("tipo").classList.add("err"); }
     if (!S.iva){ f.push("tu condición frente al IVA"); $("iva").classList.add("err"); }
@@ -109,6 +115,7 @@ input.err{border-color:var(--bordo);background:#fff7f6}
     if (vac) f.push(vac === 1 ? "1 dato vacío" : vac + " datos vacíos");
     const rev = malEsc > 0 ? m.filter(k => $(k).value.trim()).map(k => k === "mail" ? "el mail" : k === "cuit" ? "el CUIT (son 11 números)" : "el WhatsApp") : [];
     CAMPOS.forEach(k => $(k).classList.toggle("err", m.indexOf(k) !== -1));
+    if (f.length || rev.length) paso("error", (f.concat(rev)).join(", ").slice(0, 110));
     if (f.length || rev.length){ $("err").textContent = [f.length ? "Para seguir, completá: " + f.join(", ") + "." : "", rev.length ? "Revisá " + rev.join(" y ") + "." : ""].filter(Boolean).join(" "); $("err").hidden = false; return; }
     $("err").hidden = true; S.mandando = true; $("enviar").textContent = "Mandando…"; $("enviar").classList.add("off");
     const p = { tipo: S.tipo, iva: S.iva, origen: (new URLSearchParams(location.search).get("de") || "Formulario").slice(0, 30) };
@@ -116,9 +123,10 @@ input.err{border-color:var(--bordo);background:#fff7f6}
     const fin = msg => { S.mandando = false; $("enviar").textContent = "Quiero la lista"; estado(); $("err").textContent = msg; $("err").hidden = false; };
     google.script.run.withSuccessHandler(r => {
       if (!r || r.status !== "ok") return fin((r && r.msg) || "No se pudo mandar. Probá de nuevo en un ratito.");
-      $("gNom").textContent = r.nombre || p.nombre.split(" ")[0]; $("form").hidden = true; $("gracias").hidden = false; window.scrollTo(0, 0);
+      paso("ok"); $("gNom").textContent = r.nombre || p.nombre.split(" ")[0]; $("form").hidden = true; $("gracias").hidden = false; window.scrollTo(0, 0);
     }).withFailureHandler(() => fin("No se pudo mandar (¿sin señal?). Probá de nuevo en un ratito.")).interesadoNuevo(p);
   });
+  paso("entro");
 })();
 </script>
 </body>

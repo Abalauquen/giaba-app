@@ -7,7 +7,7 @@
 (function () {
   var SUPA = self.GIABA_SUPA || {}, URL_FN = SUPA.url + "/functions/v1/giaba-v2";
   var LEE = /^(get|ver|buscar|listar|borradoresListar$|reclamosDeVenta$|feriaIniciada$|validarAcceso$|getNombresConAcceso$)/;
-  var PUBLICAS = { getChacraPublico: 1, getReservaChacra: 1, getRetiroPublico: 1, reservarChacra: 1, interesadoNuevo: 1, cancelarReservaChacra: 1, retNuevoPublico: 1, reservarRetiro: 1, cancelarRetiro: 1 };
+  var PUBLICAS = { getChacraPublico: 1, getReservaChacra: 1, getRetiroPublico: 1, reservarChacra: 1, interesadoNuevo: 1, visitasPaso: 1, cancelarReservaChacra: 1, retNuevoPublico: 1, reservarRetiro: 1, cancelarRetiro: 1 };
   var NO_COLA = /^(factur|anular|emitir|personas|borrar|eliminar|publicar|guardarPrecios|enviar|mandar|entrar|refacturar|notaCredito|marcarPagadoTN|cajaInicial)/i;
   var NADA = { registrarTiemposApp: 1, biSubirAhora: 1 };   // de Google: en la v2 no hace falta (los tiempos los anota la base)
   function lsG(k, f) { try { var v = localStorage.getItem(k); return v === null ? f : JSON.parse(v); } catch (e) { return f; } }

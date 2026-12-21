@@ -417,6 +417,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   const SC = ["inicio","reserva","ok","cancel"];
   function show(n){ SC.forEach(function(s){ el("s-"+s).hidden = s !== n; }); window.scrollTo(0,0); }
   function gs(){ return typeof google !== "undefined" && google.script && google.script.run; }
+  // 20/12 (Lucas: «no estoy teniendo reservas, pero sí he pasado links»): contador anónimo de pasos, para ver dónde abandonan.
+  // Sin datos personales: un número al azar de esta visita, el paso, de dónde vino y si es celu. Nunca frena la página.
+  const PSID = (function(){ try { let s = sessionStorage.getItem("vsid"); if (!s) { s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem("vsid", s); } return s; } catch (e) { return Math.random().toString(36).slice(2, 12) + Date.now().toString(36); } })();
+  const PYA = {}, PDE = (function(){ try { const q = new URLSearchParams(location.search).get("de"); if (q) return q; return document.referrer ? new URL(document.referrer).hostname : "directo"; } catch (e) { return ""; } })();
+  function paso(p, det){ if (PYA[p] && p !== "error" && p !== "intento") return; PYA[p] = 1; try { if (gs()) google.script.run.withFailureHandler(function(){}).visitasPaso({ sid: PSID, paso: p, tipo: (typeof R !== "undefined" && R.tipo) || "", de: PDE, celu: /Mobi|Android/i.test(navigator.userAgent), det: det || "" }); } catch (e) {} }
   const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   function pf(s){ const p = s.split("/"); return new Date(+p[2], +p[1]-1, +p[0]); }
@@ -437,7 +442,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("resBack").addEventListener("click", function(){ show("inicio"); });
   el("tV").addEventListener("click", function(){ R.tipo = "visita"; R.fecha = ""; R.hora = ""; R.mes = -1; pintarRes(); });
   el("tC").addEventListener("click", function(){ R.tipo = "compra"; R.fecha = ""; R.hora = ""; R.mes = -1; pintarRes(); });
-  function abrir(t){ R.tipo = t; R.fecha = ""; R.hora = ""; R.mes = -1; el("resErr").textContent = ""; show("reserva"); if (!D) { el("cal").innerHTML = '<div class="empty" style="grid-column:1/-1">Cargando días…</div>'; cargar(pintarRes); } else pintarRes(); }
+  function abrir(t){ paso("tipo", t); R.tipo = t; R.fecha = ""; R.hora = ""; R.mes = -1; el("resErr").textContent = ""; show("reserva"); if (!D) { el("cal").innerHTML = '<div class="empty" style="grid-column:1/-1">Cargando días…</div>'; cargar(pintarRes); } else pintarRes(); }
 
   function mesesDisp(){
     const ms = []; const lista = D ? D.disp[R.tipo] : [];
@@ -457,7 +462,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (R.mes >= ms.length) R.mes = 0;
     el("meses").className = ms.length === 3 ? "seg3" : "seg2";
     el("meses").innerHTML = ms.map(function(m, i){ return '<button class="'+(i === R.mes ? "on" : "")+'" data-i="'+i+'">'+MESES[m.getMonth()].replace(/^./, function(c){ return c.toUpperCase(); })+'</button>'; }).join("");
-    Array.prototype.forEach.call(el("meses").children, function(b){ b.addEventListener("click", function(){ R.mes = +b.dataset.i; pintarRes(); }); });
+    Array.prototype.forEach.call(el("meses").children, function(b){ b.addEventListener("click", function(){ R.mes = +b.dataset.i; paso("mes"); pintarRes(); }); });
     const m = ms[R.mes], map = {};
     D.disp[R.tipo].forEach(function(x){ map[x.fecha] = x; });
     const first = new Date(m.getFullYear(), m.getMonth(), 1), dow = (first.getDay() + 6) % 7, nd = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
@@ -468,12 +473,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       h += map[k] ? '<button class="d'+(R.fecha === k ? " sel" : "")+'" data-f="'+k+'">'+d+'</button>' : '<span class="d">'+d+'</span>';
     }
     el("cal").innerHTML = h;
-    Array.prototype.forEach.call(el("cal").querySelectorAll("[data-f]"), function(c){ if (c.dataset.f) c.addEventListener("click", function(){ R.fecha = c.dataset.f; R.hora = ""; pintarRes(); }); });
+    Array.prototype.forEach.call(el("cal").querySelectorAll("[data-f]"), function(c){ if (c.dataset.f) c.addEventListener("click", function(){ R.fecha = c.dataset.f; R.hora = ""; paso("dia", c.dataset.f); pintarRes(); }); });
     const dia = map[R.fecha];
     el("horaLbl").textContent = dia ? "¿A qué hora? · " + fTxt(R.fecha) : (D.disp[R.tipo].length ? "Elegí un día disponible" : "No hay días disponibles por ahora. Escribinos por WhatsApp.");
     const hs = dia ? dia.turnos.concat(vis ? [] : ["A definir"]) : [];
     el("horas").innerHTML = hs.map(function(t){ return '<button class="chip'+(R.hora === t ? " on" : "")+'" data-h="'+t+'">'+(t === "A definir" ? "Todavía no sé" : t)+'</button>'; }).join("");
-    Array.prototype.forEach.call(el("horas").children, function(c){ c.addEventListener("click", function(){ R.hora = c.dataset.h; pintarRes(); }); });
+    Array.prototype.forEach.call(el("horas").children, function(c){ c.addEventListener("click", function(){ R.hora = c.dataset.h; paso("hora"); pintarRes(); }); });
     el("may").value = R.may; el("men").value = R.men;
     el("fNov").classList.toggle("on", R.nov); el("fNov").querySelector("i").textContent = R.nov ? "✓" : "";
   }
@@ -495,11 +500,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     else if (!nom){ err = "Falta el nombre"; el("fNom").classList.add("err"); }
     else if (tel.replace(/\D/g,"").length < 8){ err = "Revisá el WhatsApp"; el("fTel").classList.add("err"); }
     else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ err = "Revisá el email"; el("fMail").classList.add("err"); }
+    paso("intento"); if (err) paso("error", err);
     el("resErr").textContent = err; if (err || !gs()) return;
     enviando = true; el("resOk").classList.add("off"); el("resOk").textContent = "Reservando…";
     google.script.run.withSuccessHandler(function(r){
       enviando = false; el("resOk").classList.remove("off"); pintarRes();
-      if (r && r.status === "ok"){ RES = r; pintarOk(); show("ok"); }
+      if (r && r.status === "ok"){ RES = r; paso("ok"); pintarOk(); show("ok"); }
       else { el("resErr").textContent = (r && r.msg) || "No se pudo reservar"; if (r && /disponible/.test(r.msg || "")){ R.fecha = ""; cargar(pintarRes); } }
     }).withFailureHandler(function(){ enviando = false; el("resOk").classList.remove("off"); pintarRes(); el("resErr").textContent = "Sin conexión. Probá de nuevo."; })
       .reservarChacra({ tipo: R.tipo, fecha: R.fecha, hora: R.hora, may: R.may, men: R.men, nombre: nom, tel: tel, email: mail, novedades: R.nov });
@@ -537,6 +543,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("cVolver").addEventListener("click", function(){ show("inicio"); });
 
   if (CANCELAR) abrirCancel(CANCELAR, TOKEN); else show("inicio");
+  ["fNom","fTel","fMail"].forEach(function(i){ el(i).addEventListener("focus", function(){ paso("datos"); }); });
+  ["wspLink","wspConf","wspLink2"].forEach(function(i){ if (el(i)) el(i).addEventListener("click", function(){ paso("whatsapp", i); }); });
+  paso("entro");
   cargar();
 })();
 </script>

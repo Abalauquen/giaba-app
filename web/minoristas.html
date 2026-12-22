@@ -2673,8 +2673,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const e = String(p.entrega || "");
     if (/full/i.test(e)) return "";
     if (p.canal === "ML"){ if (/flex/i.test(e)) return "Flex"; if (/mercado env/i.test(e)) return "Mercado Envíos"; return ""; }
-    // 16/12 (Lucas): Envío Nube (Andreani) también: se baja la etiqueta que ya generó en Tienda Nube
-    if (p.canal === "TN"){ if (/env[ií]o nube|andreani/i.test(e)) return "Andreani"; if (/correo|retir|local/i.test(e)) return ""; if (/llega|flex|jm|moto|envío a domicilio|domicilio/i.test(e)) return "JM"; return ""; }
+    // 22/12 (Lucas): Envío Nube (Andreani) en stand-by: Tienda Nube no le da a GIABA ese PDF; se imprimen desde Tienda Nube
+    if (p.canal === "TN"){ if (/env[ií]o nube|andreani/i.test(e)) return ""; if (/correo|retir|local/i.test(e)) return ""; if (/llega|flex|jm|moto|envío a domicilio|domicilio/i.test(e)) return "JM"; return ""; }
     return "";
   }
   // 18/12 (Lucas: «siguen apareciendo pedidos para imprimir que no son para entregar hoy»): los de ML que se despachan otro día
@@ -2700,7 +2700,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const fila = function(p){ const on = !!E.sel[p.id], ml = p.canal === "ML";
       return '<button type="button" class="p' + (on ? " on" : "") + '" data-etq="' + es(p.id) + '" aria-pressed="' + on + '"><span class="ck">' + (on ? "✓" : "") + '</span><span><b>' + es(p.cliente || "Sin nombre") + '</b><small><span class="tag' + (ml ? " ml" : "") + '">' + (ml ? "ML " + es(tipo(p)) : "TN #" + es(p.numero) + " · " + (tipo(p) === "Andreani" ? "Andreani" : "JM")) + '</span>' + es(p.dir || "") + '</small><small>🫙 ' + es(itemsTxt(p)) + '</small></span></button>'; };
     const ml = L.filter(function(p){ return p.canal === "ML"; }), tn = L.filter(function(p){ return p.canal === "TN" && tipo(p) === "JM"; }), an = L.filter(function(p){ return p.canal === "TN" && tipo(p) === "Andreani"; });
-    let h = '<h2>🏷️ Etiquetas</h2><div class="hint">Marcá los envíos que salen. Térmica: un PDF de 10×15, una etiqueta por página, en el orden de armado. A4 (respaldo): cada columna es 1 etiqueta de ML o Andreani, o 2 de TN (JM). Las de Andreani (Envío Nube) se bajan de Tienda Nube: primero generalas ahí.</div>';
+    let h = '<h2>🏷️ Etiquetas</h2><div class="hint">Marcá los envíos que salen. Térmica: un PDF de 10×15, una etiqueta por página, en el orden de armado. A4 (respaldo): cada columna es 1 etiqueta de ML o 2 de TN (JM). Las de Envío Nube (Andreani) se imprimen desde Tienda Nube.</div>';
     if (!L.length) h += '<div class="ok">No hay envíos de ML ni de Tienda Nube (JM) para armar.</div>';
     if (ml.length) h += '<div class="lb">Mercado Libre · Flex y Mercado Envíos</div>' + ml.map(fila).join("");
     const despues = todos().filter(otroDia);

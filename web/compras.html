@@ -3199,8 +3199,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const L = [].slice.call(files || []); if (!L.length) return;
     Promise.all(L.map(fotoAchicar)).then(function(R){
       R = R.filter(Boolean); if (!R.length){ toast("No pude leer el archivo", true); return; }
+      if (!FT.fx && !el("s-fotos").hidden){ toast("Tocá «📎 Archivo» o «📷» en la factura a la que va la foto", true); return; }
       if (FT.fx){ const x = FT.fx; FT.fx = null; R.forEach(function(f, i){ fotoCola(Object.assign({}, x, { pag: (x.ya || 0) + i + 1, mime: f.mime, b64: f.b64, uid: x.id + "-" + Date.now() + "-" + i })); }); toast("Subiendo la foto…"); fotoMandar(true); return; }
-      const kk = FT.k, nuevo = !FT[kk].length; FT[kk] = FT[kk].concat(R); FT.desp[kk] = false; fotoRepintar(kk);
+      // 22/12 (Contabilidad: en «Nuevo gasto» la foto nunca quedaba): a dónde va la foto lo decide la pantalla que se está viendo, no el último
+      // botón tocado (si el archivo llegaba sin tocar «📎 Archivo» —desde la compu, arrastrado o elegido de otra forma— se iba a la compra)
+      const vis = function(id){ const e = el(id); return !!e && !e.hidden; };
+      const kk = vis("s-gasto") ? "ga" : vis("s-pago") ? "pg" : FT.k, nuevo = !FT[kk].length; FT[kk] = FT[kk].concat(R); FT.desp[kk] = false; fotoRepintar(kk);
       if (nuevo) lfLeer(kk, L[0]);   // 27/11 🔎 lee el QR de la primera página
     });
   }

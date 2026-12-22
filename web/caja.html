@@ -1348,6 +1348,26 @@ input[readonly].bigamt{border-color:var(--line-2);color:var(--ink-mid)}
 .fto .r2{display:flex;gap:8px;margin-top:10px}.fto .r2 .btn{flex:1}
 .fto .nodesp{display:block;width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1px dashed #777;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .fto .h{font-size:13px;color:var(--ink-soft);margin-top:6px;line-height:1.4}
+/* 22/12 · Historial con filtros que se combinan (mockup aprobado) */
+.hmnav{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.hmnav button{min-width:56px;min-height:52px;border-radius:14px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:22px;font-weight:800}
+.hmnav button:disabled{opacity:.35}
+.hmnav b{font-size:20px}
+.hsrch{display:flex;gap:8px;align-items:center;background:#000;border:2px solid var(--line-2);border-radius:14px;padding:0 12px;min-height:52px}
+.hsrch input{flex:1;background:transparent;border:0;color:var(--ink);font-size:16px;font-weight:700;outline:none;min-width:0}
+.hsrch input::placeholder{color:var(--ink-soft)}
+.hqx{min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:800}
+.hfbox{background:var(--surface);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.hflbl{font-size:13px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em;margin:2px 0 -4px}
+.seg3.hq4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hmas{min-height:44px;border-radius:12px;border:2px dashed var(--line-2);background:transparent;color:var(--ink-mid);font-weight:800;font-size:15px}
+.hact{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hact:empty{display:none}
+.hact .a{background:var(--accent-soft);color:var(--accent);border:2px solid var(--accent);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.hact .lim{min-height:40px;padding:0 14px;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--red);font-weight:800;font-size:14px}
+.hres{display:flex;flex-wrap:wrap;gap:8px}
+.hres .k{flex:1;min-width:120px;background:var(--surface);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.hres .k span{font-size:13px;color:var(--ink-soft);font-weight:700}.hres .k b{font-size:18px}
 </style>
 </head>
 <body>
@@ -1643,7 +1663,17 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="top"><button class="back" data-home>Caja</button><span class="who" data-yo></span></div>
   <div class="narrow">
     <h1>Historial</h1>
-    <div class="tabs" id="hFiltros"></div>
+    <!-- 22/12 (mockup aprobado por Lucas 20:35): filtros que se combinan, buscador y mes por mes -->
+    <div class="hmnav"><button type="button" id="hMesAnt" aria-label="Mes anterior">‹</button><b id="hMesTit"></b><button type="button" id="hMesSig" aria-label="Mes siguiente">›</button></div>
+    <div class="hsrch">🔎<input id="hQ" type="search" autocomplete="off" placeholder="Buscá: nombre, detalle o monto (ej. Sabe La Tierra, 45000)"><button type="button" class="hqx" id="hQx" hidden>✕</button></div>
+    <div class="hfbox">
+      <div class="hflbl">Qué</div><div class="seg3 hq4" id="hQue"></div>
+      <div class="hflbl">Cuenta</div><div class="chips" id="hCtas"></div>
+      <button type="button" class="hmas" id="hMas"></button>
+      <div id="hMasBox" hidden><div class="hflbl" style="margin-bottom:6px">Categoría</div><div class="chips" id="hCats"></div></div>
+    </div>
+    <div class="hact" id="hAct"></div>
+    <div class="hres" id="hRes"></div>
     <div class="card" style="gap:0" id="hList"></div>
     <div class="hint">Verde entra, rojo sale. Tocá un movimiento para ver el detalle, agregarle una nota, corregirlo o anularlo.</div>
   </div>
@@ -1723,7 +1753,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function cargar(){
     return run("getCaja").then(function(res){
       if (!res || res.status !== "ok"){ if (res && res.status === "denegado") show("noauth"); else toast("Sin señal", true); return; }
-      D = res; pintarHome();
+      D = res; HCACHE = {}; pintarHome();
     });
   }
   // 29/10 (Lucas 13:21): en Caja Adriana ve TODO, pero primero lo de Fábrica / El Bolsón (arranca en Fábrica la primera vez)
@@ -2379,22 +2409,73 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   });
 
   // ---- historial ----
-  let HF = "Todo", HSel = null;
-  el("goHist").addEventListener("click", function(){ HF = "Todo"; HSel = null; pintarHist(); show("hist"); });
+  // 22/12 (Lucas: «quiero filtrar todas las salidas de Efectivo CABA y no puedo combinar filtros»; mockup aprobado 20:35):
+  // los filtros se combinan (qué + una o varias cuentas + categoría + buscador) y se va mes por mes (antes: solo los últimos 400)
+  let HQ = "Todo", HC = [], HCAT = "", HMAS = false, HM = "", HMOV = [], HCACHE = {}, HPEND = {}, HSel = null;
+  const mesHoy = function(){ const d = new Date(); return String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear(); };
+  const MESES_N = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  function mesMover(mm, n){ const p = mm.split("/"); let m = Number(p[0]) - 1 + n, y = Number(p[1]); while (m < 0){ m += 12; y--; } while (m > 11){ m -= 12; y++; } return String(m + 1).padStart(2, "0") + "/" + y; }
+  function esTr(m){ return m.tipo === "Transferencia"; }
+  function movPorId(id){ return (D && D.recientes || []).filter(function(x){ return x.id === id; })[0] || HMOV.filter(function(x){ return x.id === id; })[0]; }
+  el("goHist").addEventListener("click", function(){ HQ = "Todo"; HC = []; HCAT = ""; HMAS = false; el("hQ").value = ""; HM = mesHoy(); HSel = null; pintarHist(); show("hist"); });
+  el("hMesAnt").addEventListener("click", function(){ HM = mesMover(HM, -1); HCAT = ""; pintarHist(); });
+  el("hMesSig").addEventListener("click", function(){ if (HM === mesHoy()) return; HM = mesMover(HM, 1); HCAT = ""; pintarHist(); });
+  el("hQ").addEventListener("input", function(){ pintarHist(); });
+  el("hQx").addEventListener("click", function(){ el("hQ").value = ""; pintarHist(); });
+  el("hMas").addEventListener("click", function(){ HMAS = !HMAS; pintarHist(); });
+  function movsDelMes(){
+    if (!HM) HM = mesHoy();
+    if (HCACHE[HM]) return HCACHE[HM];
+    // mientras llegan del servidor: lo que ya está en la caja (el mes actual casi siempre está entero)
+    const mm = HM; if (HPEND[mm]) return null; HPEND[mm] = true;
+    run("getCajaMes", mm).then(function(res){ HPEND[mm] = false; if (res && res.status === "ok"){ HCACHE[mm] = res.movs || []; if (HM === mm && !el("s-hist").hidden) pintarHist(); } else if (HM === mm) toast((res && res.msg) || "Sin señal: se ven los últimos movimientos", true); });
+    return null;
+  }
   function pintarHist(){
-    const fs = ["Todo","Entradas","Salidas"].concat(ctasMias());
-    el("hFiltros").innerHTML = fs.map(function(f){ return '<button type="button" class="chip'+(f===HF?" on":"")+'" data-v="'+esc(f)+'">'+esc(f === "Entradas" ? "Entró" : (f === "Salidas" ? "Salió" : ctaN(f)))+'</button>'; }).join("");
-    Array.prototype.forEach.call(el("hFiltros").children, function(d){ d.addEventListener("click", function(){ HF = d.dataset.v; pintarHist(); }); });
-    const items = D.recientes.filter(function(m){
+    if (!HM) HM = mesHoy();
+    const p = HM.split("/"); el("hMesTit").textContent = MESES_N[Number(p[0]) - 1] + " " + p[1];
+    el("hMesSig").disabled = HM === mesHoy();
+    const cache = movsDelMes();
+    HMOV = cache || (D.recientes || []).filter(function(m){ return String(m.fecha || "").slice(3) === HM; });
+    const cargando = !cache;
+    const q = el("hQ").value.trim().toLowerCase(), qn = q.replace(/[$\s.]/g, "").replace(",", "."), esNum = qn !== "" && !isNaN(Number(qn));
+    el("hQx").hidden = !q;
+    const pasa = function(m, sinCat){
       if (SOLO_FAB && zonaDe(m.cuenta) !== "Fábrica") return false;
-      if (HF === "Todo") return true;
-      if (HF === "Entradas") return m.monto > 0 && m.tipo !== "Transferencia";
-      if (HF === "Salidas") return m.monto < 0 && m.tipo !== "Transferencia";
-      return m.cuenta === HF;
-    });
-    // saldo que iba quedando: con "Todo" el de toda la caja, con una cuenta el de esa cuenta (16/10)
-    const modo = HF === "Todo" ? (SOLO_FAB ? "" : "tot") : (HF === "Entradas" || HF === "Salidas" ? "" : "cta");
-    el("hList").innerHTML = items.length ? items.map(function(m){ return filaMov(m, modo); }).join("") : '<div class="empty">Todavía no hay movimientos.</div>';
+      if (HQ === "Entró" && !(m.monto > 0 && !esTr(m))) return false;
+      if (HQ === "Salió" && !(m.monto < 0 && !esTr(m))) return false;
+      if (HQ === "Entre cuentas" && !esTr(m)) return false;
+      if (HC.length && HC.indexOf(m.cuenta) === -1) return false;
+      if (!sinCat && HCAT && (m.categoria || "Otro") !== HCAT) return false;
+      if (q){ const txt = (resumenMov(m) + " " + (m.detalle || "") + " " + (m.aQuien || "") + " " + (m.categoria || "") + " " + ctaN(m.cuenta) + " " + (m.nota || "")).toLowerCase();
+        if (txt.indexOf(q) === -1 && !(esNum && Math.abs(Math.abs(Number(m.monto) || 0) - Number(qn)) < 1)) return false; }
+      return true;
+    };
+    el("hQue").innerHTML = ["Todo","Entró","Salió","Entre cuentas"].map(function(f){ return '<button type="button" class="' + (f === HQ ? "on" : "") + '" data-q="' + f + '">' + f + '</button>'; }).join("");
+    Array.prototype.forEach.call(el("hQue").children, function(b){ b.addEventListener("click", function(){ HQ = b.dataset.q; HCAT = ""; pintarHist(); }); });
+    el("hCtas").innerHTML = '<button type="button" class="chip' + (HC.length ? "" : " on") + '" data-c="">Todas</button>' + ctasMias().map(function(c){ const on = HC.indexOf(c) !== -1;
+      return '<button type="button" class="chip' + (on ? " on" : "") + '" data-c="' + esc(c) + '">' + (on ? "✓ " : "") + esc(ctaN(c)) + '</button>'; }).join("");
+    Array.prototype.forEach.call(el("hCtas").children, function(b){ b.addEventListener("click", function(){ const c = b.dataset.c;
+      if (!c) HC = []; else { const i = HC.indexOf(c); if (i === -1) HC.push(c); else HC.splice(i, 1); } HCAT = ""; pintarHist(); }); });
+    const cats = {}; HMOV.forEach(function(m){ if (!m.anulado && pasa(m, true)){ const k = m.categoria || "Otro"; cats[k] = (cats[k] || 0) + 1; } });
+    el("hMas").textContent = HMAS ? "▲ Menos filtros" : "▼ Más filtros · Categoría" + (HCAT ? " (" + HCAT + ")" : "");
+    el("hMasBox").hidden = !HMAS;
+    el("hCats").innerHTML = '<button type="button" class="chip' + (HCAT ? "" : " on") + '" data-k="">Todas</button>' + Object.keys(cats).sort(function(a, b){ return cats[b] - cats[a]; })
+      .map(function(k){ return '<button type="button" class="chip' + (k === HCAT ? " on" : "") + '" data-k="' + esc(k) + '">' + esc(k) + " · " + cats[k] + '</button>'; }).join("");
+    Array.prototype.forEach.call(el("hCats").children, function(b){ b.addEventListener("click", function(){ HCAT = b.dataset.k; pintarHist(); }); });
+    const items = HMOV.filter(function(m){ return pasa(m, false); });
+    const vivos = items.filter(function(m){ return !m.anulado && !esTr(m); });
+    const ent = vivos.filter(function(m){ return m.monto > 0; }).reduce(function(s, m){ return s + Number(m.monto); }, 0), sal = vivos.filter(function(m){ return m.monto < 0; }).reduce(function(s, m){ return s - Number(m.monto); }, 0);
+    const act = []; if (HQ !== "Todo") act.push(HQ); HC.forEach(function(c){ act.push(ctaN(c)); }); if (HCAT) act.push(HCAT); if (q) act.push("«" + el("hQ").value.trim() + "»");
+    el("hAct").innerHTML = act.length ? act.map(function(a){ return '<span class="a">' + esc(a) + '</span>'; }).join("") + '<button type="button" class="lim" id="hLim">✕ Sacar filtros</button>' : "";
+    if (act.length) el("hLim").addEventListener("click", function(){ HQ = "Todo"; HC = []; HCAT = ""; el("hQ").value = ""; pintarHist(); });
+    el("hRes").innerHTML = '<div class="k"><span>Movimientos' + (cargando ? " · cargando…" : "") + '</span><b>' + items.length + '</b></div>'
+      + (HQ !== "Salió" && HQ !== "Entre cuentas" ? '<div class="k"><span>Entró</span><b class="pos">' + fm(ent) + '</b></div>' : "")
+      + (HQ !== "Entró" && HQ !== "Entre cuentas" ? '<div class="k"><span>Salió</span><b class="neg">' + fm(-sal) + '</b></div>' : "");
+    // saldo que iba quedando: sin filtros el de toda la caja; con una sola cuenta (y nada más) el de esa cuenta (16/10)
+    const solo = HQ === "Todo" && !HCAT && !q;
+    const modo = solo && !HC.length ? (SOLO_FAB ? "" : "tot") : (solo && HC.length === 1 ? "cta" : "");
+    el("hList").innerHTML = items.length ? items.map(function(m){ return filaMov(m, modo); }).join("") : '<div class="empty">' + (cargando ? "Cargando el mes…" : (act.length ? "No hay movimientos con esos filtros." : "No hay movimientos en este mes.")) + '</div>';
     activarFilas(el("hList"), modo, "hist");
   }
   // nombre corto de cada movimiento (versión celu): el detalle completo está al tocarlo
@@ -2421,7 +2502,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   function activarFilas(box, modo, volver){
     Array.prototype.forEach.call(box.querySelectorAll(".hm"), function(d){ d.addEventListener("click", function(){
-      const m = D.recientes.filter(function(x){ return x.id === d.dataset.id; })[0];
+      const m = movPorId(d.dataset.id);
       if (m) abrirMov(m, modo, volver);
     }); });
   }
@@ -2482,7 +2563,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("mvEditar").addEventListener("click", function(){
     const m = MV.m, tr = m.tipo === "Transferencia";
     let base = m, otra = null;
-    if (tr){ const bid = String(m.id).replace(/-b$/, ""); base = D.recientes.filter(function(x){ return x.id === bid; })[0] || m; otra = D.recientes.filter(function(x){ return x.id === bid + "-b"; })[0] || null; }
+    if (tr){ const bid = String(m.id).replace(/-b$/, ""); base = movPorId(bid) || m; otra = movPorId(bid + "-b") || null; }
     MV.ed = { cuenta: tr ? base.cuenta : m.cuenta, hacia: tr ? (otra ? otra.cuenta : String(base.detalle || "").replace(/^A /, "")) : "" };
     MV.ed.cat = m.categoria || "";
     el("mvEdMonto").value = fm(Math.abs(m.monto)); el("mvEdFecha").value = arIsoC(m.fecha);

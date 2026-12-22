@@ -1212,7 +1212,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     $("vExtras").innerHTML = "🧺 <b>También va:</b> " + ex.map(function(x){ return esc(x.cantidad + " × " + x.nombre); }).join(" · ") + " (no se arman)";
     $("vArmarTodo").hidden = !e.porArmar; $("vArmarTodo").textContent = "✓ Ya armé todo lo que hay (" + e.porArmar + ")";
     $("vParte").hidden = ok; $("vParte").classList.toggle("off", !a); $("vParte").textContent = "Mandar lo armado ahora (" + a + ")";
-    $("vDesp").classList.toggle("off", !ok); $("vDesp").textContent = ok ? "🚚 Despachar · " + e.u + " frascos" : "🚚 Despachar (cuando esté todo armado)";
+    $("vDesp").classList.toggle("off", !ok); $("vDesp").textContent = ok ? "🚚 Despachar · " + e.u + ((e.items || []).every(function(i){ const t = String((i.nombre || "") + " " + (i.sku || "")); return !/membrillo|manga/i.test(t) || /jalea/i.test(t); }) ? " frascos" : " u.") : "🚚 Despachar (cuando esté todo armado)";
     $("vHist").textContent = e.historial || "";
   }
   function armarV(p, msg){

@@ -2794,7 +2794,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   const AP_MOT_ENV = [["Salió mal", "😕 Salió mal"], ["Para reelaborar", "♻️ Para reelaborar"], ["Otro", "✏️ Otro"]];
   function apEsManga(t){ const n = tamNum(t); return n >= 2000 && n <= 4000 && n !== 3700; }
   function apTamTxt(t){ const n = tamNum(t); return n === 40 ? "Minis 40 g" : (apEsManga(t) ? "Manga " : "Frasco ") + tamLabel(t); }
-  function apUniP(t, n){ return apEsManga(t) ? (n === 1 ? "manga" : "mangas") : (n === 1 ? "frasco" : "frascos"); }
+  // 22/12 (Lucas): el membrillo va en bandejas, no en frascos (la jalea de membrillo sí es frasco)
+  function apUniP(t, n, sab){ sab = String(sab || (t && t.sabor) || (ENV && ENV.sabor) || ""); return /membrillo/i.test(sab) && !/jalea/i.test(sab) ? (n === 1 ? "bandeja" : "bandejas") : apEsManga(t) ? (n === 1 ? "manga" : "mangas") : (n === 1 ? "frasco" : "frascos"); }
   function apApart(t, n){ return n === 1 ? (apEsManga(t) ? "apartada" : "apartado") : (apEsManga(t) ? "apartadas" : "apartados"); }
   function envApSe(sku){ const x = envSeItems().filter(function(s){ return s.sku === sku; })[0]; return x ? seApart(x.falta) : 0; }
   function envApMax(t){ return Math.max(0, (ENV.cant[t.sku] || 0) - envApSe(t.sku)); }
@@ -2856,8 +2857,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (!U.length){ el("elabDzOk").innerHTML = ""; return; }
     const sab = []; U.forEach(function(x){ const s = String(x.sabor || "").toLowerCase(); if (sab.indexOf(s) === -1) sab.push(s); });
     const uno = U.length === 1, u0 = U[0], t0 = { tamano: String(u0.tam) };
-    el("elabDzOk").innerHTML = '<div class="ap-okb">✓ Se descuentan ' + U.map(function(x){ const t = { tamano: String(x.tam) }; return '<b>' + x.n + ' ' + apUniP(t, x.n) + ' de ' + esc(x.sabor + " " + dzTam(x.tam)) + '</b>'; }).join(" y ")
-      + '. <b>No se descuenta ' + esc(sab.join(" ni ")) + ' fruta</b> por esa parte. El costo de esta partida suma el costo de ' + (uno ? (u0.n === 1 ? (apEsManga(t0) ? "esa manga" : "ese frasco") : (apEsManga(t0) ? "esas " : "esos ") + u0.n + " " + apUniP(t0, u0.n)) : "ese dulce") + '.</div>';
+    el("elabDzOk").innerHTML = '<div class="ap-okb">✓ Se descuentan ' + U.map(function(x){ const t = { tamano: String(x.tam) }; return '<b>' + x.n + ' ' + apUniP(t, x.n, x.sabor) + ' de ' + esc(x.sabor + " " + dzTam(x.tam)) + '</b>'; }).join(" y ")
+      + '. <b>No se descuenta ' + esc(sab.join(" ni ")) + ' fruta</b> por esa parte. El costo de esta partida suma el costo de ' + (uno ? (u0.n === 1 ? (apEsManga(t0) ? "esa manga" : "ese frasco") : (apEsManga(t0) ? "esas " : "esos ") + u0.n + " " + apUniP(t0, u0.n, u0.sabor)) : "ese dulce") + '.</div>';
   }
   function dzSet(i, v, pintar){ const x = ELAB.dulces[i]; if (!x) return; x.n = Math.max(0, Math.min(999, parseInt(v, 10) || 0)); elabBorrGuardar(); if (pintar) renderDulces(); }
   el("elabDz").addEventListener("click", function(ev){

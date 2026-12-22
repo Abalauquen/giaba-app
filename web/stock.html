@@ -1680,7 +1680,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function apDe(sku, dep){ return ((D && D.apartados) || []).filter(function(x){ return (!sku || x.sku === sku) && (!dep || x.dep === dep); }); }
   function apEdit(dep){ return !!D && (D.editables || D.depositos).indexOf(dep || DEP) !== -1; }
   function esManga(t){ t = Number(t) || 0; return t >= 2000 && t <= 4000 && t !== 3700; }
-  function apUni(tam, n){ return esManga(tam) ? (n === 1 ? "manga" : "mangas") : (n === 1 ? "frasco" : "frascos"); }
+  // 22/12 (Lucas): el membrillo va en bandejas, no en frascos (la jalea de membrillo sí es frasco)
+  function apUni(tam, n, sab){ return /membrillo/i.test(sab || "") && !/jalea/i.test(sab || "") ? (n === 1 ? "bandeja" : "bandejas") : esManga(tam) ? (n === 1 ? "manga" : "mangas") : (n === 1 ? "frasco" : "frascos"); }
   function apQuien(q){ return { Francisco: "Fran", Adriana: "Adri" }[q] || q || ""; }
   function apCorto(l){ return String(l || "").replace(/ \d{4}$/, ""); }
   function apHace(d){ d = Number(d) || 0; return d <= 0 ? "hoy" : "hace " + d + (d === 1 ? " día" : " días"); }
@@ -1709,7 +1710,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function pintarApartar(){
     const p = AT.p, hay = Math.max(0, qty(p, AT.dep));
     el("atCant").value = AT.cant; el("atDe").textContent = "de " + nf(hay) + " en " + AT.dep;
-    const opc = (AT.partidas || []).map(function(x){ return { id: x.id, b: "Partida " + x.label, s: "envasaron " + nf(x.cant) + " " + apUni(p.tam, x.cant) + " de " + tamLbl(p) + (x.quien ? " · " + x.quien.split(", ").map(apQuien).join(", ") : "") }; });
+    const opc = (AT.partidas || []).map(function(x){ return { id: x.id, b: "Partida " + x.label, s: "envasaron " + nf(x.cant) + " " + apUni(p.tam, x.cant, (p.sabor || "") + " " + (p.nombre || "")) + " de " + tamLbl(p) + (x.quien ? " · " + x.quien.split(", ").map(apQuien).join(", ") : "") }; });
     if (!AT.completar) opc.push({ id: "", b: "No sé / varias", s: "queda sin partida (se puede completar después)" });
     el("atPart").innerHTML = AT.partidas === null ? '<div class="empty">Buscando las partidas…</div>' : (opc.map(function(o){ const on = AT.partida === o.id;
       return '<button class="part' + (on ? " on" : "") + '" data-p="' + esc(o.id) + '"><span class="rd">' + (on ? "✓" : "") + '</span><span class="t"><b>' + esc(o.b) + '</b><span>' + esc(o.s) + '</span></span></button>'; }).join("") || '<div class="hint">No encontré partidas que hayan envasado ' + esc(nomP(p)) + '.</div>');

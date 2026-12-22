@@ -1543,7 +1543,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function stockEn(p, dep){ return dep === "CABA" ? p.stockCaba : p.stockFabrica; }
   // 19/11 (Lucas): 2 kg, 3 kg y 4 kg son mangas, no frascos (el 3,7 kg sí es frasco)
   function esManga(p){ const t = Number(p && p.tamano) || 0; return /manga/i.test(String((p && p.nombre) || "") + " " + String((p && p.label) || "")) || (t >= 2000 && t !== 3700 && !/membrillo/i.test((p && p.sabor) || "")); }
-  function udes(p, n){ return esManga(p) ? (n === 1 ? "manga" : "mangas") : (n === 1 ? "frasco" : "frascos"); }
+  // 22/12 (Lucas): el membrillo va en bandejas, no en frascos (la jalea de membrillo sí es frasco)
+  function esBandeja(p){ return /membrillo/i.test(String((p && p.sabor) || "") + " " + String((p && p.nombre) || "")) && !/jalea/i.test(String((p && p.nombre) || "") + " " + String((p && p.sabor) || "")); }
+  // total de un envío: «frascos» solo si todo es frasco; si hay mangas o bandejas, «u.» (nunca llamar frasco a lo que no es)
+  function palTot(L){ return (L || []).every(function(p){ return udes(p, 2) === "frascos"; }) ? "frascos" : "u."; }
+  function udes(p, n){ return esBandeja(p) ? (n === 1 ? "bandeja" : "bandejas") : esManga(p) ? (n === 1 ? "manga" : "mangas") : (n === 1 ? "frasco" : "frascos"); }
   // 30/10 (sin etiquetar · informativo, no bloquea): apartados en Fábrica hasta etiquetarlos (no están en «hay»)
   function seEn(p, dep){ return dep === "CABA" || !p ? 0 : (Number(p.sinEtiq) || 0); }
   function nuevoEnvio(origen, destino){
@@ -1845,7 +1849,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("pdParte").classList.toggle("off", !a);
     el("pdParte").textContent = "Mandar lo armado ahora (" + fmt(a) + ")";
     el("pdTodo").classList.toggle("off", !listo);
-    el("pdTodo").textContent = listo ? "🚚 Despachar · " + fmt(pd.u) + " frascos" : "🚚 Despachar (cuando esté todo armado)";
+    el("pdTodo").textContent = listo ? "🚚 Despachar · " + fmt(pd.u) + " " + palTot((pd.items || []).map(function(i){ return prodDe(i.sku, i.nombre); })) : "🚚 Despachar (cuando esté todo armado)";
     el("pdAnular").hidden = !ADM; el("pdAnular").textContent = "✕ Anular envío"; delete el("pdAnular").dataset.ok;
     el("pdHist").textContent = pd.historial || "";
     show("pedido");
@@ -1910,7 +1914,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function extrasItems(pd){ return (pd.extras || []).map(function(x){ return itemDesdeFila({ sku: x.sku, nombre: x.nombre, cantidad: x.cantidad, meta: x.meta || {} }); }); }
   function extrasDe(){ return E.items.filter(function(i){ return i.tipo !== "prod" && i.cantidad > 0; }).map(function(i){ return { sku: itemSku(i), nombre: itemNombre(i), cantidad: i.cantidad, meta: itemMeta(i) }; }); }
   function uProd(){ return E.items.reduce(function(s, i){ return s + (i.tipo === "prod" ? Number(i.cantidad) || 0 : 0); }, 0); }
-  function txtDespachar(){ const n = uProd(); return (E.todo ? "🚚 Despachar" : "🚚 Mandar lo armado") + (n ? " · " + fmt(n) + " frascos" : ""); }
+  function txtDespachar(){ const n = uProd(); return (E.todo ? "🚚 Despachar" : "🚚 Mandar lo armado") + (n ? " · " + fmt(n) + " " + palTot(E.items.filter(function(i){ return i.tipo === "prod"; }).map(function(i){ return i.prod; })) : ""); }
   // despachar / mandar lo armado: el envío de siempre (cómo va, bultos, peso, valor, pago, guía) con lo elegido del envío en preparación
   function envioDePedido(pd, lista, todo){
     E = { origen: pd.origen, destino: pd.destino, transporte: null, items: [], edit: {}, idApp: "PED" + String(pd.id).replace(/\D/g, "") + "-" + Date.now() + "-" + Math.floor(Math.random() * 1000), editId: null, pago: null, modo: "parte", pedidoId: pd.id, todo: !!todo };
@@ -1973,7 +1977,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const u = prods.reduce(function(s, i){ return s + (Number(i.cantidad) || 0); }, 0), uh = hay.reduce(function(s, x){ return s + x.n; }, 0), uf = u - uh;
     RP = { hay: uh, falta: uf, solo: !prods.length };
     const fil = function(x){ return '<span class="r"><span>' + esc(nomSku(x.sku)) + '</span><b>' + fmt(x.n) + '</b></span>'; };
-    el("rpTit").textContent = "🚚 " + E.origen + " → " + E.destino + (u ? " · " + fmt(u) + " frascos" : " · insumos y bultos");
+    el("rpTit").textContent = "🚚 " + E.origen + " → " + E.destino + (u ? " · " + fmt(u) + " " + palTot(prods.map(function(i){ return i.prod; })) : " · insumos y bultos");
     el("rpHay").hidden = !hay.length;
     el("rpHay").innerHTML = '<span class="t">📦 Hay en ' + esc(E.origen) + ' → Comandas «Para armar»</span>' + hay.map(fil).join("");
     el("rpFalta").hidden = !falta.length;

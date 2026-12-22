@@ -936,6 +936,27 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   } catch (e) {}
 })();
 </script>
+<script>
+// 22/12 (Lucas: «al apretar Agregar a la compra baja hacia abajo de todo la primera vez y tengo que volver a apretar»):
+// con el teclado abierto, el primer toque a un botón fijo de abajo solo cerraba el teclado; la pantalla se movía y el toque no llegaba al botón.
+// Ahora, si hay un campo escribiéndose y se toca (sin arrastrar) un botón de acción, el botón se aprieta en ese mismo toque.
+(function () {
+  try {
+    var t0 = null;
+    document.addEventListener('touchstart', function (e) {
+      var a = document.activeElement, b = e.target && e.target.closest && e.target.closest('button, [data-a]');
+      t0 = (b && a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !b.contains(a) && e.touches && e.touches.length === 1) ? { b: b, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true, capture: true });
+    document.addEventListener('touchend', function (e) {
+      var s = t0; t0 = null; if (!s || !e.changedTouches || !e.changedTouches.length) return;
+      var c = e.changedTouches[0]; if (Math.abs(c.clientX - s.x) > 10 || Math.abs(c.clientY - s.y) > 10 || s.b.disabled) return;
+      e.preventDefault();   // no hay «click» del navegador después: se aprieta acá una sola vez
+      try { document.activeElement.blur(); } catch (er) {}
+      s.b.click();
+    }, { passive: false, capture: true });
+  } catch (e) {}
+})();
+</script>
 
 
 <div id="screen-quien" class="screen">
@@ -1209,7 +1230,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         el("pinError").textContent = "Usuario no encontrado"; markPinError();
         setTimeout(function(){ pinBuffer=""; renderPinDots(); }, 1000);
       } else {
-        el("pinError").textContent = "PIN incorrecto"; markPinError();
+        el("pinError").textContent = (res && res.msg) || "PIN incorrecto";   // 22/12: si quedó bloqueado, lo dice markPinError();
         setTimeout(function(){ pinBuffer=""; renderPinDots(); }, 600);
       }
     }
@@ -1293,13 +1314,14 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("psTit").textContent = PS.vista === "ed" ? (PS.orig || "Nueva persona") : PS.vista === "listo" ? "Listo ✓" : "Personas";
     if (PS.vista === "lista"){
       if (!PS.lista){ box.innerHTML = PS.err ? '<div class="ps-err">' + psEsc(PS.err) + '</div><button class="ps-bt ol" data-ps="recargar">Probar de nuevo</button>' : '<div class="lbl3">Cargando…</div>'; return; }
-      const fila = function(p, i){ const cp = psPlata(p); return '<button class="ps-per' + (p.baja ? " baja" : "") + '" data-pi="' + i + '"><span class="av">' + psEsc(p.n.charAt(0)) + '</span><span class="tx"><b>' + psEsc(p.n) + (p.adm ? '<span class="ps-chip">administra</span>' : "") + '</b><span>' + psZona(p.z) + ' · ' + psEsc(psResumen(p)) + '</span>' + (!p.adm && !p.baja && cp.length ? '<span class="pl">💲 en ' + psEsc(cp.map(function(k){ return psCat()[k][1]; }).join(", ")) + '</span>' : "") + (!p.conPin && !p.baja ? '<span class="pl">Sin PIN: todavía no puede entrar</span>' : "") + '</span>' + ICON_CHEV + '</button>'; };
+      const fila = function(p, i){ const cp = psPlata(p); return '<button class="ps-per' + (p.baja ? " baja" : "") + '" data-pi="' + i + '"><span class="av">' + psEsc(p.n.charAt(0)) + '</span><span class="tx"><b>' + psEsc(p.n) + (p.adm ? '<span class="ps-chip">administra</span>' : "") + '</b><span>' + psZona(p.z) + ' · ' + psEsc(psResumen(p)) + '</span>' + (!p.adm && !p.baja && cp.length ? '<span class="pl">💲 en ' + psEsc(cp.map(function(k){ return psCat()[k][1]; }).join(", ")) + '</span>' : "") + (!p.conPin && !p.baja ? '<span class="pl">Sin PIN: todavía no puede entrar</span>' : "") + (p.bloq ? '<span class="pl" style="color:#f08a80;font-weight:800">🔒 Bloqueado: 5 PIN equivocados</span>' : "") + '</span>' + ICON_CHEV + '</button>'; };
       h = '<button class="ps-bt" data-ps="nueva">＋ Nueva persona</button>';
       PS.lista.forEach(function(p, i){ if (!p.baja) h += fila(p, i); });
       if (PS.lista.some(function(p){ return p.baja; })){ h += '<div class="ps-gr">Dadas de baja</div>'; PS.lista.forEach(function(p, i){ if (p.baja) h += fila(p, i); }); }
     } else if (PS.vista === "ed"){
       const p = PS.ed, nueva = !PS.orig, C = psCat(), cp = psPlata(p);
-      h = '<div class="ps-card">'
+      h = (p.bloq ? '<div class="ps-card" style="border:2px solid #f08a80"><div class="ps-err" style="margin:0 0 10px">🔒 ' + psEsc(p.n) + ' quedó <b>bloqueado</b> por 5 PIN equivocados seguidos. No puede entrar en un celu nuevo hasta que lo desbloquees (en los celus donde ya había entrado sigue andando).</div><button class="ps-bt" data-ps="desbloq">🔓 Desbloquear a ' + psEsc(p.n) + '</button></div>' : '')
+        + '<div class="ps-card">'
         + '<label class="ps-f">Nombre (con el que entra)<input class="ps-in" id="psN" value="' + psEsc(p.n) + '" placeholder="Ej: Camila" maxlength="40"' + (nueva ? "" : " disabled") + '></label>'
         + (nueva ? "" : '<span class="lbl3">El nombre no se cambia: con ese nombre están sus cobros, horas y sueldos.</span>')
         + '<label class="ps-f">PIN de 4 números<span class="ps-row"><input class="ps-in" id="psP" value="' + psEsc(p.pin) + '" inputmode="numeric" maxlength="4" placeholder="' + (nueva ? "" : "no cambia") + '"><button class="ps-bt ch" data-ps="genpin">🎲 Inventar</button></span></label>'
@@ -1345,7 +1367,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("psIn").addEventListener("click", function(e){
     const t = e.target.closest("[data-ps],[data-pi],[data-pz],[data-pc],[data-pa],[data-ps2]"); if (!t) return;
     psLeerCampos();
-    if (t.dataset.pi != null){ const p = PS.lista[+t.dataset.pi]; PS.orig = p.n; PS.ed = JSON.parse(JSON.stringify({ n: p.n, pin: "", tel: p.tel, mail: p.mail, cuit: p.cuit, z: p.z || "caba", apps: p.apps || {}, adm: p.adm, baja: p.baja })); PS.vista = "ed"; PS.err = ""; psPintar(); window.scrollTo(0, 0); return; }
+    if (t.dataset.pi != null){ const p = PS.lista[+t.dataset.pi]; PS.orig = p.n; PS.ed = JSON.parse(JSON.stringify({ n: p.n, pin: "", tel: p.tel, mail: p.mail, cuit: p.cuit, z: p.z || "caba", apps: p.apps || {}, adm: p.adm, baja: p.baja, bloq: p.bloq })); PS.vista = "ed"; PS.err = ""; psPintar(); window.scrollTo(0, 0); return; }
     if (t.dataset.pz){ PS.ed.z = t.dataset.pz; psPintar(); return; }
     if (t.dataset.pc){ const src = PS.lista.filter(function(x){ return x.n === t.dataset.pc; })[0]; if (src){ PS.ed.apps = JSON.parse(JSON.stringify(src.apps || {})); PS.ed.z = src.z; } psPintar(); avisoMenu("Copiado de " + t.dataset.pc + ": ajustá lo que quieras"); return; }
     if (t.dataset.pa){ const k = t.dataset.pa; if (PS.ed.apps[k]) delete PS.ed.apps[k]; else PS.ed.apps[k] = ["usar"]; psPintar(); return; }
@@ -1356,6 +1378,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (a === "nueva"){ PS.orig = ""; PS.ed = { n: "", pin: psPin(), tel: "", mail: "", cuit: "", z: "caba", apps: { cobros: ["usar"] } }; PS.vista = "ed"; PS.err = ""; psPintar(); window.scrollTo(0, 0); return; }
     if (a === "genpin"){ PS.ed.pin = psPin(); psPintar(); return; }
     if (PS.ocupado) return;
+    if (a === "desbloq"){   // 22/12 (Lucas): solo Lucas desbloquea
+      PS.ocupado = true; psPintar();
+      google.script.run.withSuccessHandler(function(r){ PS.ocupado = false; if (r && r.status === "ok"){ PS.ed.bloq = false; (PS.lista || []).forEach(function(x){ if (x.n === PS.ed.n) x.bloq = false; }); avisoMenu("🔓 " + PS.ed.n + " ya puede entrar"); } else avisoMenu((r && r.msg) || "No se pudo desbloquear"); psPintar(); })
+        .withFailureHandler(function(){ PS.ocupado = false; avisoMenu("Sin conexión · probá de nuevo"); psPintar(); }).desbloquearPersona(au.nombre, au.pin, PS.ed.n);
+      return;
+    }
     if (a === "guardar"){
       const p = PS.ed, nueva = !PS.orig;
       if (nueva && !String(p.n).trim()){ PS.err = "Poné el nombre"; psPintar(); return; }

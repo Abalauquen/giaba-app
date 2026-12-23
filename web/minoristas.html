@@ -2801,7 +2801,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (p.tel) lin("Teléfono: " + p.tel, fb, 10 * k, 6);
     lin("Dirección de entrega:", fb, 10 * k, 3);
     lin(p.dir || "", fn, 10 * k, 3);
-    const nota = p.notaCliente || p.nota || "";
+    // 23/12 (Lucas: «el cliente nunca dejó ese dato»): la nota de la venta es interna de GIABA (código, comisión, [tn:…]); no va en la etiqueta.
+    // Solo se imprime una nota que haya escrito el cliente (notaCliente), si algún día viene de la tienda.
+    const nota = String(p.notaCliente || "").trim();
     if (nota){ yy -= 4; lin("Nota del cliente: " + nota, fn, 9 * k, 2); }
   }
   let LOGO_B = null;

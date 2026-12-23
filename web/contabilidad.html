@@ -1371,6 +1371,7 @@ textarea.txt{height:auto;min-height:84px;padding:12px 14px;line-height:1.4;resiz
 .nu-pg .bts button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .nu-pc{display:flex;flex-direction:column;gap:10px}
 @media (min-width:900px){.nu-pc{display:none}}@media (max-width:899px){.nu-pt{display:none!important}}
+.cfal{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.cfal small{display:block;color:var(--ink-soft);font-weight:600;font-size:13px}
 </style>
 </head>
 <body>
@@ -2482,8 +2483,24 @@ function conGen(){const n=$("genNro").value.replace(/\s/g,""),tot=pm($("genTot")
 function conGenBorrar(id){run("guardarGenericaMP",MES,{id:id,borrar:true}).then(r=>{if(r&&r.status==="ok"){t("Sacada ✓");olvidar(/^getConciliacionMP/);conPint();}else t("No se pudo",true);});}
 function conExcel(){if(CON.busy)return;if(nResp()){t("Primero guardá las respuestas de abajo",true);return;}
   // 16/12 (Lucas: «que no deje sacar el Excel si falta algo»): con preguntas sin responder o cobros sin facturar, no se arma
-  {const d=conDat(),it=d&&d.items||[],np=it.filter(x=>x.preg).length,sf=it.filter(x=>x.clase==="Sin factura"&&!x.preg),tf=sf.reduce((a,x)=>a+(Number(x.monto)||0),0);
-   if(np||sf.length){CON.xls=`<div class="wrb"><b>Todavía no se puede armar el Excel.</b> Falta:${np?`<br>• Responder <b>${np} pregunta${np===1?"":"s"}</b>`:""}${sf.length?`<br>• Facturar <b>${sf.length} cobro${sf.length===1?"":"s"}</b> (${fm(tf)}) o marcarlos «No es venta»`:""}</div>${np?`<button class="btn y" onclick="cpAbrir()">❓ Responder ahora</button>`:""}`;$("conXlsR").innerHTML=CON.xls;t("Falta completar antes del Excel",true);return;}}
+  // 22/12 (Lucas 12/12: «antes de armar el Excel tienen que estar cargadas todas las compras del mes»): tampoco si falta una compra
+  // de las que se cargan todos los meses (estuvo los 2 meses anteriores y este no). Cada una: cargarla o «No corresponde este mes».
+  const d=conDat(),it=d&&d.items||[],np=it.filter(x=>x.preg).length,sf=it.filter(x=>x.clase==="Sin factura"&&!x.preg),tf=sf.reduce((a,x)=>a+(Number(x.monto)||0),0);
+  CON.busy=true;$("conXls").className="btn off";$("conXls").textContent="Revisando que esté todo…";
+  run("comprasFaltan",MES).then(cf=>{CON.busy=false;$("conXls").className="btn y";$("conXls").textContent="📄 Armar el Excel del mes";
+    const fal=cf&&cf.status==="ok"?(cf.faltan||[]):[];
+    if(!(cf&&cf.status==="ok"))t("No pude revisar las compras del mes (sin señal): revisalas vos antes de mandar el Excel",true);
+    if(!np&&!sf.length&&!fal.length){conExcelArmar();return;}
+    let h=`<div class="wrb"><b>Todavía no se puede armar el Excel.</b> Cuando esté todo ✓ se arma.</div>`;
+    if(np||sf.length)h+=`<div class="card"><div class="card-t">Ventas · conciliación</div>${np?`<div class="hint">• Responder <b>${np} pregunta${np===1?"":"s"}</b></div>`:""}${sf.length?`<div class="hint">• Facturar <b>${sf.length} cobro${sf.length===1?"":"s"}</b> (${fm(tf)}) o marcarlos «No es venta»</div>`:""}${np?`<button class="btn y" onclick="cpAbrir()">❓ Responder ahora</button>`:""}</div>`;
+    else h+=`<div class="card"><div class="okb">✓ Ventas · conciliación: todo resuelto</div></div>`;
+    if(fal.length)h+=`<div class="card"><div class="card-t">Compras del mes · faltan ${fal.length}</div><div class="hint">Las cargaste los 2 meses anteriores y este mes todavía no. Si este mes no hubo, tocá «No corresponde este mes» y no te lo vuelve a preguntar.</div>`
+      +fal.map(x=>`<div class="cfal"><div><b>${esc(x.proveedor)}</b><small>la última: ${esc(x.ultFecha||"")}${Number(x.ultTotal)>100?" · "+fm(x.ultTotal):""}</small></div><div class="row2"><a class="btn y" href="${urlApp("compras")}">🧾 Cargarla en Compras</a><button class="btn ol" onclick="conNoCorr(this,${esc(JSON.stringify(x.proveedor))})">No corresponde este mes</button></div></div>`).join("")+`</div>`;
+    else h+=`<div class="card"><div class="okb">✓ Compras del mes: están todas las de siempre</div></div>`;
+    CON.xls=h;$("conXlsR").innerHTML=CON.xls;t("Falta completar antes del Excel",true);});}
+function conNoCorr(b,prov){if(b.disabled)return;b.disabled=true;b.textContent="Guardando…";
+  run("comprasNoCorr",MES,prov,true).then(r=>{if(r&&r.status==="ok"){t("Listo: «"+prov+"» no corresponde este mes");conExcel();}else{b.disabled=false;b.textContent="No corresponde este mes";t((r&&r.msg)||"No se pudo guardar",true);}});}
+function conExcelArmar(){
   CON.busy=true;$("conXls").className="btn off";$("conXls").textContent="Armando el Excel… (tarda un poco)";
   run("getExcelConciliacionMP",MES).then(r=>{CON.busy=false;$("conXls").className="btn y";$("conXls").textContent="📄 Armar el Excel del mes";
     if(r&&r.status==="ok"&&r.local){conXlsxBajar(r);return;}   // 09/12: sin Google, el Excel se arma acá y se baja

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup · Preguntas frecuentes: Cómo comprar + Opiniones</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/asap-condensed@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gabarito@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gabarito@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FDF3E7;font-family:Lora,Georgia,serif;color:#141110}
+.nota{background:#141110;color:#FFC72C;font:600 14px Gabarito,sans-serif;text-align:center;padding:10px 14px;line-height:1.4}
+.top{background:#141110;padding:14px 20px;display:flex;justify-content:center}
+.top img{height:38px}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+.miga{font-size:13px;color:#5A5246}
+h1{font-family:Gabarito,sans-serif;font-weight:800;font-size:34px;margin:6px 0 18px}
+.faq{border-top:1px solid #e6d8c8}
+.faq details{border-bottom:1px solid #e6d8c8}
+.faq summary{list-style:none;cursor:pointer;font:700 18px Gabarito,sans-serif;padding:16px 4px;display:flex;justify-content:space-between;align-items:center}
+.faq summary::after{content:"+";font-size:26px;color:#A8182E}
+.faq details[open] summary::after{content:"–"}
+.faq .resp{padding:0 4px 18px;font-size:16px;line-height:1.55}
+h2{font-family:'Asap Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:34px;line-height:1;color:#4C0F10;margin:40px 0 6px}
+.sub{font-size:16px;color:#3A322C;margin-bottom:20px;line-height:1.5}
+.paso{background:#fff;border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:0 1px 0 #eadccb}
+.paso .tit{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.num{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#D62828;color:#fff;font:800 20px Gabarito,sans-serif;display:flex;align-items:center;justify-content:center}
+.paso h3{font:800 20px Gabarito,sans-serif;line-height:1.2}
+.paso p{font-size:16px;line-height:1.5;color:#3A322C;margin-top:3px}
+.paso img{width:100%;border-radius:12px;border:1px solid #eadccb;display:block}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+@media(max-width:600px){.dos{grid-template-columns:1fr}}
+.paso img{max-width:520px;margin:0 auto}
+.chip{display:inline-block;background:#D62828;color:#fff;border-radius:99px;font:800 13px Gabarito,sans-serif;width:22px;height:22px;text-align:center;line-height:22px;margin-right:4px}
+.pagos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pagos span{background:#F5EFE8;border-radius:10px;padding:8px 12px;font:600 14px Gabarito,sans-serif}
+.ayuda{background:#4C0F10;color:#F6DED2;border-radius:18px;padding:20px;text-align:center;margin-top:8px}
+.ayuda b{display:block;font:800 20px Gabarito,sans-serif;color:#fff;margin-bottom:6px}
+.btn{display:inline-block;margin-top:12px;background:#FFC72C;color:#141110;font:800 17px Gabarito,sans-serif;text-decoration:none;padding:14px 22px;border-radius:14px}
+.rating{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.rating .n{font:800 46px Gabarito,sans-serif;color:#4C0F10}
+.est{color:#F2A900;font-size:22px;letter-spacing:2px}
+.rating small{display:block;font-size:14px;color:#5A5246}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.op{background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.op .est{font-size:17px}
+.op q{font-size:16px;line-height:1.5;color:#3A322C;quotes:"“" "”"}
+.op .quien{display:flex;align-items:center;gap:10px;margin-top:auto}
+.av{width:38px;height:38px;border-radius:50%;background:#F6DED2;color:#4C0F10;font:800 17px Gabarito,sans-serif;display:flex;align-items:center;justify-content:center}
+.quien b{font:700 15px Gabarito,sans-serif;display:block}
+.quien small{font-size:13px;color:#8a7d74}
+.vermas{text-align:center;margin-top:18px}
+.vermas a{font:700 16px Gabarito,sans-serif;color:#4C0F10}
+</style>
+</head>
+<body>
+<div class="nota">MOCKUP para revisar · Así se vería en la página «Preguntas frecuentes» de abalauquen.com.ar. Todavía no está cargado en la tienda.</div>
+<div class="top"><img src="../tienda-auto/logo-bord.png" alt="Abalauquen" style="filter:brightness(0) saturate(100%) invert(82%) sepia(52%) saturate(800%) hue-rotate(358deg)"></div>
+<div class="wrap">
+  <div class="miga">Inicio &gt; Preguntas frecuentes</div>
+  <h1>Preguntas frecuentes</h1>
+
+  <div class="faq">
+    <details><summary>¿Hacen envíos a todo el país?</summary><div class="resp">(Las preguntas que ya están en la página quedan igual, como acordeón.)</div></details>
+    <details><summary>¿Puedo retirar sin costo?</summary><div class="resp">(Igual que hoy.)</div></details>
+  </div>
+
+  <h2>Cómo comprar, paso a paso</h2>
+  <p class="sub">Comprar en la tienda es muy fácil. Te mostramos dónde tocar en cada paso.</p>
+
+  <div class="paso">
+    <div class="tit"><div class="num">1</div><div><h3>Elegí tu dulce y sumalo al carrito</h3><p>Entrá al sabor que quieras, elegí cuántos frascos y tocá <b>«Agregar al carrito»</b>. Podés sumar todos los sabores que quieras antes de seguir.</p></div></div>
+    <img src="img/paso1.jpg" alt="Botón Agregar al carrito marcado">
+  </div>
+
+  <div class="paso">
+    <div class="tit"><div class="num">2</div><div><h3>Mirá cómo te llega y tocá «Iniciar compra»</h3><p><span class="chip">2</span>En el carrito ponés tu código postal y elegís cómo recibirlo: envío a domicilio o <b>retiro sin costo en Saavedra (CABA)</b> o en una feria.<br><span class="chip">3</span>Cuando esté todo, tocá <b>«Iniciar compra»</b>.</p></div></div>
+    <div class="dos"><img src="img/paso2a.jpg" alt="Opciones de envío marcadas"><img src="img/paso2b.jpg" alt="Botón Iniciar compra marcado"></div>
+  </div>
+
+  <div class="paso">
+    <div class="tit"><div class="num">3</div><div><h3>Completá tus datos</h3><p><span class="chip">4</span>Poné tu mail (ahí te llega la confirmación y el aviso cuando sale tu pedido) y los datos de quien recibe.<br><span class="chip">5</span>¿Tenés un cupón? Tocá <b>«Agregar cupón de descuento»</b> y escribilo.</p></div></div>
+    <div class="dos"><img src="img/paso3a.jpg" alt="Campo de mail marcado"><img src="img/paso3b.jpg" alt="Agregar cupón marcado"></div>
+  </div>
+
+  <div class="paso">
+    <div class="tit"><div class="num">4</div><div><h3>Pagá y ¡listo!</h3><p>Elegís cómo pagar y confirmás. Te llega un mail con tu número de pedido y te avisamos por mail cuando sale para tu casa o cuando está listo para retirar.</p>
+    <div class="pagos"><span>💳 Tarjeta de crédito o débito, hasta en cuotas</span><span>🏦 Transferencia</span></div><p style="font-size:13px;color:#A8182E;margin-top:6px">(Mockup: medios de pago a confirmar con Lucas)</p></div></div>
+  </div>
+
+  <div class="ayuda"><b>¿Te trabaste en algún paso?</b>Escribinos y te ayudamos, o te mandamos el link con todo cargado para que solo pagues.<br><a class="btn" href="https://wa.me/5492944897005">Escribinos por WhatsApp</a></div>
+
+  <h2>Lo que dicen nuestros clientes</h2>
+  <div class="rating"><div class="n">4,8</div><div><div class="est">★★★★★</div><small>100 reseñas en Google Maps</small></div></div>
+
+  <div class="grid">
+    <div class="op"><div class="est">★★★★★</div><q>Los compré hace años en la feria de El Bolsón… Por suerte ahora puedo comprarlos desde casa, llegan súper rápido y bien empacados para que nada falle!!</q><div class="quien"><div class="av">I</div><div><b>Inés K.</b><small>Reseña en Google</small></div></div></div>
+    <div class="op"><div class="est">★★★★★</div><q>Los conocí cuando fui de vacaciones al Bolsón y desde ahí nunca más comí un dulce igual!!! Hoy desde Buenos Aires en menos de 2 días llegó mi pedido.</q><div class="quien"><div class="av">R</div><div><b>Romina G.</b><small>Reseña en Google</small></div></div></div>
+    <div class="op"><div class="est">★★★★★</div><q>Conocimos los mejores dulces y conservas del universo. Súper recomendables. Los pedimos desde Bs. As. ahora y llegan bien rápidos y ricos.</q><div class="quien"><div class="av">D</div><div><b>Diego S.</b><small>Reseña en Google</small></div></div></div>
+    <div class="op"><div class="est">★★★★★</div><q>Son sensacionales. Se siente el sabor a fruta y se nota que son naturales.</q><div class="quien"><div class="av">A</div><div><b>Analía B.</b><small>Reseña en Google</small></div></div></div>
+    <div class="op"><div class="est">★★★★★</div><q>Excelente calidad y sabor de los dulces, como también la atención al público. Recomendado al 💯.</q><div class="quien"><div class="av">J</div><div><b>Juli P.</b><small>Reseña en Google</small></div></div></div>
+    <div class="op"><div class="est">★★★★★</div><q>Abalauquen es parte de nuestras vidas 🤍 Mis favoritas son las mermeladas de frutillas y manzanas.</q><div class="quien"><div class="av">V</div><div><b>Vanesa F.</b><small>Reseña en Google</small></div></div></div>
+  </div>
+  <div class="vermas"><a href="https://maps.app.goo.gl/1iuMgq2gwnkn5ubW7">Ver todas las reseñas en Google →</a></div>
+</div>
+</body>
+</html>

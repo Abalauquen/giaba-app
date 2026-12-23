@@ -2682,7 +2682,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
             onSi: function(){ confirmando = true; el("rsOk").textContent = "Guardando…"; guardarEd(true); } });
           return;
         }
-        if (r && r.status === "ok"){ const id = V.editId; toast(r.refact ? (r.refact.factura && r.refact.factura.status === "ok" ? "Actualizado ✓ · nota de crédito y factura nueva" : "Actualizado, pero la refacturación falló: revisá Facturas") : "Pedido " + id + " actualizado ✓", !!(r.refact && !(r.refact.factura && r.refact.factura.status === "ok"))); V = null; el("cbNota").value = ""; cargarDatos(); cargarPedidos().then(function(){ abrirDetalle(id); }); }
+        if (r && r.status === "ok"){ const id = V.editId; const rfCola = !!(r.refact && r.refact.status === "pendiente");   // 23/12: en la cola del reloj de facturación (sale sola), no es un error
+          toast(r.refact ? (r.refact.factura && r.refact.factura.status === "ok" ? "Actualizado ✓ · nota de crédito y factura nueva" : (rfCola ? "Actualizado ✓ · la nota de crédito y la factura nueva salen en unos segundos" : "Actualizado, pero la refacturación falló: revisá Facturas")) : "Pedido " + id + " actualizado ✓", !!(r.refact && !rfCola && !(r.refact.factura && r.refact.factura.status === "ok"))); V = null; el("cbNota").value = ""; cargarDatos(); cargarPedidos().then(function(){ abrirDetalle(id); }); }
         else toast((r && r.msg) || "No se pudo guardar. Probá de nuevo.", true);
       });
       };
@@ -2708,6 +2709,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         const f = r.factura;
         if (r.dup) toast("Ya estaba guardada");
         else if (f && f.status === "ok") toast("Venta " + r.id + " ✓ · " + f.tipo + " " + f.numero);
+        // 23/12 (Lucas: pedido 70 «me salió un error» y la factura salió igual): la base deja la factura en la cola del reloj de facturación
+        // (status «pendiente»); no es un error. Se avisa que sale en unos segundos y el pedido se actualiza solo cuando llega.
+        else if (f && f.status === "pendiente"){ toast("Venta " + r.id + " ✓ · la factura sale en unos segundos"); factEnCamino(r.id); }
         else if (f) toast("Venta " + r.id + " ✓ · la factura falló: " + (f.msg || "probá desde el pedido"), true);
         else toast("Venta " + r.id + " ✓" + (r.enBase && pideFact ? " · la factura sale en unos segundos" : ""));   // 17/11: guardada en la base; la factura la hace Google atrás
         if (V && V.borrador) bzBorrar(V.borrador);
@@ -3061,6 +3065,22 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       });
     }); });
   }
+  // 23/12: factura en la cola (la hace el reloj de facturación): mientras sale no se muestra «Facturar ahora» (evita apretar dos veces)
+  // y el pedido se vuelve a leer cada 6 s hasta que aparece la factura o el error (máx. 2 minutos)
+  const FACT_CAMINO = {};
+  function factEnCamino(id){
+    FACT_CAMINO[id] = Date.now();
+    const vuelta = function(){
+      if (!FACT_CAMINO[id]) return;
+      if (Date.now() - FACT_CAMINO[id] > 120000){ delete FACT_CAMINO[id]; if (DP && DP.id === id) pintarFactDet(DP); return; }
+      cargarPedidos().then(function(){
+        const p = PEDS && PEDS.pedidos.filter(function(x){ return x.id === id; })[0], x = p && p.fact || {};
+        if (x.factura || x.error){ delete FACT_CAMINO[id]; if (DP && DP.id === id) abrirDetalle(id); toast(x.factura ? "Factura lista ✓ " + x.factura.tipo + " " + x.factura.numero : "La factura falló: " + ((x.error && x.error.msg) || "probá «Reintentar factura»"), !x.factura); return; }
+        setTimeout(vuelta, 6000);
+      }, function(){ setTimeout(vuelta, 6000); });
+    };
+    setTimeout(vuelta, 5000);
+  }
   function pintarFactDet(p){
     const box = el("dtFact"), x = p.fact || {};
     box.classList.remove("fact-ok", "fact-bad", "fact-anul");
@@ -3083,6 +3103,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         + (anul && !x.nc ? '<button class="btn" id="dfNc" style="height:46px;font-size:15px">Hacer nota de crédito</button>' : '')
         + (!anul && !x.nc ? '<button class="btn2" id="dfAnF" style="height:44px;font-size:14px;border-color:var(--terra);color:var(--terra-ink)">Anular solo la factura (nota de crédito)</button>' : '')
         + (!anul && x.nc ? '<button class="btn" id="dfFact" style="height:46px;font-size:15px">Volver a facturar</button>' : '');
+    } else if (!anul && !x.error && FACT_CAMINO[p.id]){
+      h = '<div class="r"><span style="font-weight:700;color:var(--ink-soft)">🧾 La factura está saliendo…</span><b style="font-family:inherit">unos segundos</b></div>'
+        + '<span class="hint">La hace GIABA sola. Cuando esté lista aparece acá; no hace falta apretar nada.</span>';
     } else if (!anul){
       if (x.error) box.classList.add("fact-bad");
       h = '<div class="r"><span style="font-weight:700;color:'+(x.error?'var(--terra-ink)':'var(--ink-soft)')+'">'+(x.error ? "La factura falló" : "Sin facturar")+'</span><b style="font-family:inherit">'+esc(p.medio || "")+'</b></div>'
@@ -3278,7 +3301,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       el("anOk").textContent = "Anular pedido";
       if (r && r.status === "ok"){
         const nc = r.nc;
-        toast(nc && nc.status === "ok" ? "Venta anulada · " + nc.tipo.replace("NOTA DE CREDITO", "NC") + " " + nc.numero : (nc ? "Anulada, pero la nota de crédito falló: " + (nc.msg || "") : "Venta anulada"), !(nc && nc.status === "ok"));
+        const ncCola = !!(nc && nc.status === "pendiente");   // 23/12: en la cola del reloj de facturación, no es un error
+        toast(nc && nc.status === "ok" ? "Venta anulada · " + nc.tipo.replace("NOTA DE CREDITO", "NC") + " " + nc.numero : (ncCola ? "Venta anulada · la nota de crédito sale en unos segundos" : (nc ? "Anulada, pero la nota de crédito falló: " + (nc.msg || "") : "Venta anulada")), !!(nc && !ncCola && nc.status !== "ok"));
         show("home"); cargarPedidos(); cargarDatos(); } else toast((r && r.msg) || "No se pudo", true);
     });
   });

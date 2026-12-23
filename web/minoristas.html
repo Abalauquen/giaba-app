@@ -2084,7 +2084,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         guardandoNV = false; el("nvOk").classList.remove("off"); pintarBotonNV();
         if (r && r.status === "ok"){
           const f = r.factura;
-          toast(r.dup ? "Ya estaba guardada" : "Venta " + (r.numero || "") + " guardada" + (f ? (f.status === "ok" ? " · " + String(f.tipo||"").replace("FACTURA","Factura") + " ✓" : " · la factura falló, queda en Para facturar") : r.facturaEnCola ? " ✓ · la factura sale en un ratito" : " ✓"), !!(f && f.status !== "ok"));
+          toast(r.dup ? "Ya estaba guardada" : "Venta " + (r.numero || "") + " guardada" + (f ? (f.status === "ok" ? " · " + String(f.tipo||"").replace("FACTURA","Factura") + " ✓" : (f.status === "pendiente" ? " ✓ · la factura sale en unos segundos" : " · la factura falló, queda en Para facturar")) : r.facturaEnCola ? " ✓ · la factura sale en un ratito" : " ✓"), !!(f && f.status !== "ok" && f.status !== "pendiente"));   // 23/12: «pendiente» = en la cola del reloj de facturación, no es un error
           if (NV && NV.borrador) bzBorrar(NV.borrador);
           NVD = null;
           const id = r.id;
@@ -2159,8 +2159,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         return;
       }
       if (r && r.status === "ok"){
-        const rf = r.refact, okF = rf && rf.factura && rf.factura.status === "ok";
-        toast(rf ? (okF ? "Corregida ✓ · nota de crédito y factura nueva" : "Corregida, pero la refacturación falló: revisá Facturas") : "Venta corregida ✓", !!(rf && !okF));
+        const rf = r.refact, okF = rf && rf.factura && rf.factura.status === "ok", rfCola = !!(rf && rf.status === "pendiente");   // 23/12: en la cola, no es un error
+        toast(rf ? (okF ? "Corregida ✓ · nota de crédito y factura nueva" : (rfCola ? "Corregida ✓ · la nota de crédito y la factura nueva salen en unos segundos" : "Corregida, pero la refacturación falló: revisá Facturas")) : "Venta corregida ✓", !!(rf && !okF && !rfCola));
         show("home"); cargar();
       } else toast((r && r.msg) || "No se pudo", true);
     });
@@ -2169,7 +2169,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("detOk").addEventListener("click", function(){
     run("marcarVentaMin", DT.p.id, DT.estado, el("detTrack").value.trim()).then(function(r){
       if (r && r.status === "ok"){
-        if (r.nc) toast(r.nc.status === "ok" ? "Cancelada · se hizo la nota de crédito ✓" : "Cancelada, pero la nota de crédito falló: " + (r.nc.msg || ""), r.nc.status !== "ok");
+        if (r.nc) toast(r.nc.status === "ok" ? "Cancelada · se hizo la nota de crédito ✓" : (r.nc.status === "pendiente" ? "Cancelada ✓ · la nota de crédito sale en unos segundos" : "Cancelada, pero la nota de crédito falló: " + (r.nc.msg || "")), r.nc.status !== "ok" && r.nc.status !== "pendiente");
         else toast("Guardado ✓");
         DT.p.estado = DT.estado; DT.p.tracking = el("detTrack").value.trim(); show("home"); cargar();
       }

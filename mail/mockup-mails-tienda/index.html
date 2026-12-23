@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup · Mails automáticos de la tienda</title>
+<style>
+@font-face{font-family:'Asap Condensed';font-weight:800;src:url(img/asap800.woff2) format('woff2')}
+@font-face{font-family:Gabarito;font-weight:400;src:url(img/gab400.woff2) format('woff2')}
+@font-face{font-family:Gabarito;font-weight:700;src:url(img/gab700.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9E2D8;font-family:Gabarito,system-ui,sans-serif;color:#1d1e1b}
+.h{font-family:'Asap Condensed',sans-serif;font-weight:800;line-height:1.02}
+.rev{position:sticky;top:0;z-index:20;background:#141110;color:#F5EFE8;padding:12px 14px}
+.rev b{font-size:16px}
+.rev p{font-size:13px;opacity:.85;margin-top:4px;line-height:1.4}
+.grupo{font:700 12px Gabarito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#FFD100;margin:12px 0 6px}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sw button{font:700 14px Gabarito,sans-serif;padding:12px 6px;border-radius:12px;border:2px solid #FFD100;background:transparent;color:#FFD100;cursor:pointer;line-height:1.2}
+.sw button.on{background:#FFD100;color:#141110}
+.sw button .n{display:inline-block;font-size:11px;background:#2e8b57;color:#fff;border-radius:99px;padding:2px 7px;margin-left:4px;vertical-align:middle}
+.vista{display:none;padding:18px 12px 44px}
+.vista.on{display:block}
+.asunto{max-width:400px;margin:0 auto 6px;background:#fff;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.4;color:#5A5246}
+.asunto b{color:#141110}
+.cuando{max-width:400px;margin:0 auto 10px;font-size:13px;color:#5A5246;line-height:1.4}
+.cuando b{color:#141110}
+.marco{max-width:400px;margin:0 auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.top{padding:22px 0 6px;text-align:center}
+.top img{width:170px}
+.pue{display:block;width:140px;height:140px;object-fit:cover;object-position:50% 35%;border-radius:50%;margin:8px auto 0;background:#F7EEE7}
+.cuerpo{padding:6px 24px 24px;text-align:center}
+.h1{font-size:34px;color:#4C0F10;margin-top:10px}
+.lead{font-size:16px;line-height:1.5;margin-top:10px;color:#3a322c}
+.lead b{color:#4C0F10}
+.nro{display:inline-block;margin-top:12px;font-size:13px;background:#F5EFE8;border-radius:99px;padding:6px 14px;color:#4C0F10;font-weight:700}
+.caja{text-align:left;margin:18px 0 0;background:#F5EFE8;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.5;color:#3a322c}
+.caja .t{font:700 12px Gabarito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#A8182E;margin-bottom:8px}
+.fila{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #e6dccf}
+.fila:last-child{border-bottom:none}
+.fila.tot{font-weight:700;font-size:16px;color:#4C0F10;padding-top:8px}
+.fila span:last-child{white-space:nowrap}
+.btn{display:block;text-align:center;font:700 17px Gabarito,sans-serif;padding:16px;border-radius:99px;background:#FFD100;color:#141110;text-decoration:none;margin-top:20px}
+.btn.wa{background:#25D366;color:#fff}
+.chico{font-size:13px;color:#8a7d74;margin-top:10px;line-height:1.45}
+.track{font:700 22px Gabarito,monospace;letter-spacing:.08em;color:#141110;margin-top:6px}
+.humano{margin-top:22px;border-top:1px solid #eee3d8;padding-top:16px;font-size:13px;color:#5A5246;line-height:1.5}
+.humano .bt{margin-top:10px}
+.humano a{display:inline-block;font:700 14px Gabarito,sans-serif;padding:10px 16px;border-radius:99px;border:2px solid #4C0F10;color:#4C0F10;text-decoration:none;margin:3px}
+.humano a.wa{background:#25D366;border-color:#25D366;color:#fff}
+.pie{text-align:center;font-size:12px;color:#8a7d74;padding:4px 20px 22px;line-height:1.6}
+.pie a{color:#8a7d74}
+.sabores{display:flex;gap:8px;margin-top:14px}
+.sabores div{flex:1;background:#fff;border:2px solid #eee3d8;border-radius:14px;padding:10px 4px;font-size:13px;font-weight:700;color:#4C0F10}
+.sabores small{display:block;font-weight:400;color:#8a7d74;margin-top:2px}
+.nota{max-width:400px;margin:14px auto 0;background:#FFFBEA;border:2px dashed #C9A800;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;color:#4a4038}
+.nota b{color:#141110}
+.alt{display:flex;gap:6px;max-width:400px;margin:0 auto 10px}
+.alt button{flex:1;font:700 13px Gabarito,sans-serif;padding:10px 4px;border-radius:12px;border:2px solid #4C0F10;background:#fff;color:#4C0F10;cursor:pointer}
+.alt button.on{background:#4C0F10;color:#fff}
+</style></head><body>
+
+<div class="rev">
+  <b>Mockup · Mails automáticos de la tienda (22/12)</b>
+  <p>Mismo estilo claro que la Sweet Card: logo arriba, Puelito, botón amarillo, «somos humanos» al pie. Ejemplo con Lucía M. y productos y precios reales de hoy. Tocá cada mail para verlo.</p>
+  <div class="grupo">Los que ya manda Tienda Nube (cambia el diseño y el texto)</div>
+  <div class="sw" id="sw1">
+    <button data-v="compra" class="on">1 · Recibimos tu pedido</button>
+    <button data-v="pago">2 · Pago recibido</button>
+    <button data-v="envio">3 · En camino</button>
+    <button data-v="retiro">4 · Listo para retirar</button>
+    <button data-v="entrega">5 · Entregado</button>
+    <button data-v="carrito">6 · Carrito abandonado</button>
+    <button data-v="cuenta">7 · Bienvenida (cuenta)</button>
+    <button data-v="cancela">8 · Pedido cancelado</button>
+  </div>
+  <div class="grupo">Nuevos (no existen hoy)</div>
+  <div class="sw" id="sw2">
+    <button data-v="recompra">9 · ¿Se terminó el frasco? <span class="n">nuevo</span></button>
+    <button data-v="news">10 · Bienvenida newsletter <span class="n">nuevo</span></button>
+  </div>
+</div>
+
+<!-- 1 COMPRA -->
+<section class="vista on" id="compra">
+  <div class="asunto"><b>Asunto:</b> ¡Recibimos tu pedido #12345! 🍓<br><b>Hoy dice:</b> «Recibimos tu orden #12345»</div>
+  <div class="cuando"><b>Cuándo sale:</b> apenas el cliente termina la compra.</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-frasco.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¡Gracias, Lucía!</div>
+      <p class="lead">Recibimos tu pedido. <b>Apenas se acredite el pago, empezamos a prepararlo</b> y te avisamos en cada paso.</p>
+      <div class="nro">Pedido #12345</div>
+      <div class="caja">
+        <div class="t">Tu pedido</div>
+        <div class="fila"><span>4 × Dulce de Frambuesa 454 g</span><span>$ 50.000,00</span></div>
+        <div class="fila"><span>1 × Dulce de Frutos del Bosque 454 g</span><span>$ 10.500,00</span></div>
+        <div class="fila"><span>1 × Dulce de Boysenberry 300 g</span><span>$ 7.100,00</span></div>
+        <div class="fila"><span>Envío en CABA (lo llevamos nosotros)</span><span>Gratis</span></div>
+        <div class="fila tot"><span>Total</span><span>$ 67.600,00</span></div>
+      </div>
+      <div class="caja">
+        <div class="t">Te lo mandamos a</div>
+        Juana Azurduy 2440, piso 1 · Núñez, CABA (1429)
+      </div>
+      <a class="btn" href="#">Ver mi pedido</a>
+      <p class="chico">Si elegiste transferencia, los datos para pagar aparecen al tocar «Ver mi pedido».</p>
+      <div class="humano"><b>Somos humanos 🙂</b> Si la inteligencia artificial puede equivocarse, nosotros también. ¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.
+        <div class="bt"><a class="wa" href="#">WhatsApp</a><a href="#">Mail</a></div></div>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a></div>
+  </div>
+</section>
+
+<!-- 2 PAGO -->
+<section class="vista" id="pago">
+  <div class="asunto"><b>Asunto:</b> ¡Listo, recibimos tu pago! #12345<br><b>Hoy dice:</b> «Recibimos el pago de la orden #12345»</div>
+  <div class="cuando"><b>Cuándo sale:</b> cuando se acredita el pago.</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-saludando.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¡Pago recibido!</div>
+      <p class="lead">Ya está todo en orden, Lucía. Ahora <b>armamos tu pedido con cuidado</b> y te avisamos cuando salga.</p>
+      <div class="nro">Pedido #12345 · $ 67.600,00</div>
+      <a class="btn" href="#">Seguir mi pedido</a>
+      <div class="humano"><b>Somos humanos 🙂</b> Si la inteligencia artificial puede equivocarse, nosotros también. ¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.
+        <div class="bt"><a class="wa" href="#">WhatsApp</a><a href="#">Mail</a></div></div>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a></div>
+  </div>
+</section>
+
+<!-- 3 ENVIO -->
+<section class="vista" id="envio">
+  <div class="asunto"><b>Asunto:</b> Tus dulces ya están en camino 🚚 #12345<br><b>Hoy dice:</b> «Tu orden #12345 fue enviada»</div>
+  <div class="cuando"><b>Cuándo sale:</b> cuando marcamos el pedido como enviado. Cambia solo según cómo se manda:</div>
+  <div class="alt"><button class="on" data-e="andreani">Por Andreani</button><button data-e="propio">Lo llevamos nosotros</button></div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-saludando.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¡Ya salió tu pedido!</div>
+      <div id="e-andreani">
+        <p class="lead">Lucía, tus dulces viajan por <b>Andreani</b>. Con este número podés ver dónde están:</p>
+        <div class="caja" style="text-align:center"><div class="t">Número de seguimiento</div><div class="track">360002412345678</div></div>
+        <a class="btn" href="#">Seguir mi envío</a>
+        <p class="chico">El número puede tardar unas horas en aparecer en Andreani.</p>
+      </div>
+      <div id="e-propio" style="display:none">
+        <p class="lead">Lucía, <b>te lo llevamos nosotros</b>. Pasamos <b>entre las 17 y las 21 h</b> por la dirección de tu pedido.</p>
+        <div class="caja"><div class="t">Dirección</div>Juana Azurduy 2440, piso 1 · Núñez, CABA (1429)</div>
+        <a class="btn wa" href="#">¿No vas a estar? Avisanos por WhatsApp</a>
+      </div>
+      <div class="humano"><b>Somos humanos 🙂</b> Si la inteligencia artificial puede equivocarse, nosotros también. ¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.
+        <div class="bt"><a class="wa" href="#">WhatsApp</a><a href="#">Mail</a></div></div>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a></div>
+  </div>
+</section>
+
+<!-- 4 RETIRO -->
+<section class="vista" id="retiro">
+  <div class="asunto"><b>Asunto:</b> ¡Tu pedido ya te espera en Saavedra! #12345<br><b>Hoy dice:</b> «Tu orden #12345 está lista para retirar»</div>
+  <div class="cuando"><b>Cuándo sale:</b> cuando marcamos el pedido como listo para retirar.</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-regalo.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¡Tu pedido ya te espera!</div>
+      <p class="lead">Lucía, ya está armado en <b>nuestro punto de retiro de Saavedra</b>. Escribinos y coordinamos el día y el horario que te quede cómodo.</p>
+      <div class="nro">Pedido #12345 · retiro sin costo</div>
+      <a class="btn wa" href="#">Coordinar el retiro por WhatsApp</a>
+      <p class="chico">Si lo retira otra persona, decinos su nombre. La dirección te la pasamos al coordinar.</p>
+      <div class="humano"><b>Somos humanos 🙂</b> Si la inteligencia artificial puede equivocarse, nosotros también. ¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.
+        <div class="bt"><a class="wa" href="#">WhatsApp</a><a href="#">Mail</a></div></div>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a></div>
+  </div>
+</section>
+
+<!-- 5 ENTREGA -->
+<section class="vista" id="entrega">
+  <div class="asunto"><b>Asunto:</b> ¡Llegaron tus dulces! 🍓 ¿Qué te parecieron?<br><b>Hoy dice:</b> «Tu orden #12345 fue entregada»</div>
+  <div class="cuando"><b>Cuándo sale:</b> cuando el pedido figura como entregado.</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-frasco.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¡Llegaron tus dulces!</div>
+      <p class="lead">Ojalá los disfrutes tanto como nosotros disfrutamos hacerlos, Lucía. <b>Un consejo:</b> una vez abierto, guardá el frasco en la heladera.</p>
+      <div class="caja" style="text-align:center"><div class="t">¿Nos contás qué te parecieron?</div>Tu opinión nos ayuda muchísimo y ayuda a otros a animarse a probar.</div>
+      <a class="btn" href="#">Dejar mi opinión</a>
+      <p class="chico">¿Se te terminó alguno? Tus sabores te esperan en <a href="#" style="color:#4C0F10">abalauquen.com.ar</a></p>
+      <div class="humano"><b>Somos humanos 🙂</b> Si la inteligencia artificial puede equivocarse, nosotros también. ¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.
+        <div class="bt"><a class="wa" href="#">WhatsApp</a><a href="#">Mail</a></div></div>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a></div>
+  </div>
+  <div class="nota"><b>Para definir:</b> ¿a dónde lleva «Dejar mi opinión»? Opciones: reseña en Google (suma para que nos encuentren), mensaje por WhatsApp, o un comentario en Instagram.</div>
+</section>
+
+<!-- 6 CARRITO -->
+<section class="vista" id="carrito">
+  <div class="asunto"><b>Asunto:</b> Tus dulces te están esperando 🍓<br><b>Hoy dice:</b> el texto estándar de Tienda Nube</div>
+  <div class="cuando"><b>Cuándo sale:</b> cuando alguien deja el carrito sin terminar la compra (ya está activo, solo cambia el diseño y el texto).</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-reloj.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¿Te quedó algo en el carrito?</div>
+      <p class="lead">Lucía, te guardamos el carrito tal como lo dejaste. <b>Si tuviste alguna duda con el envío o el pago, escribinos</b> y te ayudamos.</p>
+      <div class="caja">
+        <div class="t">Tu carrito</div>
+        <div class="fila"><span>2 × Dulce de Frambuesa 454 g</span><span>$ 25.000,00</span></div>
+        <div class="fila"><span>1 × Dulce de Frutos del Bosque 454 g</span><span>$ 10.500,00</span></div>
+      </div>
+      <a class="btn" href="#">Terminar mi compra</a>
+      <p class="chico">Cuantos más llevás, menos pagás: el descuento por cantidad se aplica solo en el carrito.</p>
+      <div class="humano"><b>Somos humanos 🙂</b> Si la inteligencia artificial puede equivocarse, nosotros también. ¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.
+        <div class="bt"><a class="wa" href="#">WhatsApp</a><a href="#">Mail</a></div></div>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a></div>
+  </div>
+</section>
+
+<!-- 7 CUENTA -->
+<section class="vista" id="cuenta">
+  <div class="asunto"><b>Asunto:</b> ¡Bienvenido a Abalauquen! 🍓<br><b>Hoy dice:</b> «Bienvenido a Abalauquen Dulces Regionales»</div>
+  <div class="cuando"><b>Cuándo sale:</b> cuando alguien crea su cuenta en la tienda. (Los de «activar cuenta» y «cambiar contraseña» toman el mismo diseño, con su texto corto.)</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-saludando.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¡Hola, Lucía!</div>
+      <p class="lead">Ya tenés tu cuenta: ahora podés <b>seguir tus pedidos y comprar más rápido</b>.</p>
+      <div class="caja">Somos una familia que hace dulces en <b>Las Golondrinas, Lago Puelo</b>, desde hace 21 años. Fruta fina de la Comarca Andina, cocinada en cacerola, como siempre.</div>
+      <div class="caja"><div class="t">Para que sepas</div>
+        🚚 Envíos a todo el país por Andreani<br>
+        📍 Retiro sin costo en nuestro punto de Saavedra (CABA)<br>
+        🏷️ Cuantos más frascos llevás, menos pagás</div>
+      <a class="btn" href="#">Ver los dulces</a>
+      <div class="humano"><b>Somos humanos 🙂</b> Si la inteligencia artificial puede equivocarse, nosotros también. ¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.
+        <div class="bt"><a class="wa" href="#">WhatsApp</a><a href="#">Mail</a></div></div>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a></div>
+  </div>
+</section>
+
+<!-- 8 CANCELA -->
+<section class="vista" id="cancela">
+  <div class="asunto"><b>Asunto:</b> Cancelamos tu pedido #12345<br><b>Hoy dice:</b> «Tu orden #12345 fue cancelada»</div>
+  <div class="cuando"><b>Cuándo sale:</b> cuando se cancela un pedido.</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-cara.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">Cancelamos tu pedido</div>
+      <p class="lead">Lucía, te escribimos para avisarte que el pedido #12345 quedó cancelado.</p>
+      <div class="caja"><div class="t">Motivo</div>No hay stock suficiente de uno de los productos.</div>
+      <p class="lead" style="font-size:15px">Si ya habías pagado, <b>te devolvemos el dinero por el mismo medio de pago</b>. ¿Fue un error o querés que lo armemos de otra forma? Escribinos y lo resolvemos.</p>
+      <a class="btn wa" href="#">Escribinos por WhatsApp</a>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a></div>
+  </div>
+</section>
+
+<!-- 9 RECOMPRA -->
+<section class="vista" id="recompra">
+  <div class="asunto"><b>Asunto:</b> ¿Cómo va ese frasco? 🍓</div>
+  <div class="cuando"><b>Cuándo sale:</b> 35 días después de una compra en la tienda, si no volvió a comprar. Una sola vez por compra.</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-frasco.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¿Ya se está terminando?</div>
+      <p class="lead">Lucía, hace un mes te llevaste tus dulces y queríamos saber cómo te fue. <b>Si ya ves el fondo del frasco</b>, tus sabores te esperan.</p>
+      <div class="caja" style="text-align:center"><div class="t">¿Y si probás uno nuevo?</div>
+        <div class="sabores"><div>Grosella<small>ácido y fresco</small></div><div>Sauco<small>suave y distinto</small></div><div>Rosa mosqueta<small>bien patagónico</small></div></div>
+      </div>
+      <a class="btn" href="#">Volver a pedir</a>
+      <p class="chico">Cuantos más llevás, menos pagás: el descuento por cantidad se aplica solo en el carrito.</p>
+      <div class="humano"><b>Somos humanos 🙂</b> Si la inteligencia artificial puede equivocarse, nosotros también. ¿Tuviste algún problema o viste algo para corregir? Escribinos y lo resolvemos.
+        <div class="bt"><a class="wa" href="#">WhatsApp</a><a href="#">Mail</a></div></div>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a><br>Si no querés recibir más estos mails, <a href="#">date de baja acá</a>.</div>
+  </div>
+  <div class="nota"><b>Se arma en:</b> Marketing › Automatizaciones de Tienda Nube (funciona con Perfit, sin costo extra). Los sabores sugeridos cambian según lo que haya en stock.</div>
+</section>
+
+<!-- 10 NEWS -->
+<section class="vista" id="news">
+  <div class="asunto"><b>Asunto:</b> ¡Gracias por sumarte! 🍓</div>
+  <div class="cuando"><b>Cuándo sale:</b> cuando alguien deja su mail en el formulario de novedades de la tienda.</div>
+  <div class="marco">
+    <div class="top"><img src="img/logo-bord.png" alt="Abalauquen"></div>
+    <img class="pue" src="img/p-saludando.jpg" alt="">
+    <div class="cuerpo">
+      <div class="h h1">¡Qué bueno que estés!</div>
+      <p class="lead">Gracias por sumarte. Te vamos a escribir <b>poquito y solo cuando valga la pena</b>: sabores de temporada, promos y novedades de la chacra.</p>
+      <div class="caja">Somos una familia que hace dulces en <b>Las Golondrinas, Lago Puelo</b>, desde hace 21 años. Fruta fina de la Comarca Andina, cocinada en cacerola, como siempre.</div>
+      <a class="btn" href="#">Conocé nuestros dulces</a>
+      <p class="chico">🚚 Envíos a todo el país · 📍 Retiro sin costo en Saavedra (CABA)</p>
+    </div>
+    <div class="pie">Abalauquen · Dulces regionales · Las Golondrinas, Lago Puelo, Chubut<br><a href="#">abalauquen.com.ar</a> · <a href="#">@abalauquen</a><br>Si no querés recibir más estos mails, <a href="#">date de baja acá</a>.</div>
+  </div>
+  <div class="nota"><b>Para definir:</b> ¿le regalamos algo por sumarse (por ejemplo un cupón de bienvenida), o va sin regalo?</div>
+</section>
+
+<script>
+document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.sw button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+document.querySelectorAll('.alt button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.alt button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.getElementById('e-andreani').style.display=b.dataset.e==='andreani'?'':'none';
+  document.getElementById('e-propio').style.display=b.dataset.e==='propio'?'':'none';
+});
+</script>
+</body></html>

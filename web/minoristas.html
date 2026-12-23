@@ -2802,8 +2802,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     lin("Dirección de entrega:", fb, 10 * k, 3);
     lin(p.dir || "", fn, 10 * k, 3);
     // 23/12 (Lucas: «el cliente nunca dejó ese dato»): la nota de la venta es interna de GIABA (código, comisión, [tn:…]); no va en la etiqueta.
-    // Solo se imprime una nota que haya escrito el cliente (notaCliente), si algún día viene de la tienda.
-    const nota = String(p.notaCliente || "").trim();
+    // Solo se imprime lo que escribió el cliente en Tienda Nube («Nota del cliente: «…»», lo guarda tnNotaCliente_).
+    const mn = /Nota del cliente: «([^»]*)»/.exec(String(p.nota || "")), nota = String(p.notaCliente || (mn ? mn[1] : "")).trim();
     if (nota){ yy -= 4; lin("Nota del cliente: " + nota, fn, 9 * k, 2); }
   }
   let LOGO_B = null;

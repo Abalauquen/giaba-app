@@ -1562,6 +1562,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       <div class="lbl" id="pfLbl">¿De qué feria? <small style="color:var(--ink-soft);font-weight:600">· tocá una · se resta de su ganancia</small></div>
       <div id="pfList" style="display:flex;flex-direction:column;gap:6px"><div class="loading">Cargando…</div></div>
       <div id="pfDiasBox" class="fl" hidden><span class="lbl">¿Cubre más días? <small style="color:var(--ink-soft);font-weight:600">· se reparte en partes iguales</small></span><div class="chips" id="pfDias"></div><div class="hint" id="pfReparto"></div></div>
+      <div class="hint" id="pfReparto2" hidden style="font-size:15px;color:var(--ink)"></div>
     </div>
     <div id="pOtro" class="fl"><span class="lbl">¿Qué es?</span><input class="txt" id="pConcepto" placeholder="Ej. repuesto bomba"></div>
     <div class="amt-fl"><span class="lbl">Monto</span><input class="bigamt money" id="pMonto" inputmode="decimal" placeholder="$ 0,00"></div>
@@ -1841,7 +1842,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   let P = {};
   function abrirPago(){
     P = { cat: "Retiros", quien: null, emp: null, empTipo: "Sueldo", gasto: null, cuenta: ultCta("pago", "MP Abalauquen"), fa: false, ivaTocado: false, retMes: "este", pfQue: "Puesto", pfCta: "MP Fábrica" };
-    PF.lista = null; PF.sel = null; PF.todas = false; PF.vend = null;
+    PF.lista = null; PF.sel = null; PF.extra = []; PF.todas = false; PF.vend = null;
     el("pMonto").value = ""; el("pNota").value = ""; el("pConcepto").value = ""; el("pIva").value = ""; el("pFANum").value = ""; el("pFAProv").value = ""; FU.r = null; FU.parte = false; pintarFU();
     pintarPago(); show("pago");
   }
@@ -2042,7 +2043,20 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       sig(); }
     else if (desp) run("fotoDespues", Object.assign({ origen: "Caja" }, meta));
   }
-  function validarPago(){ try { cfPint(); } catch (e) {} el("pOk").classList.toggle("off", !datosPago()); if (P.cat === "Ferias" && P.pfDias && P.pfDias.length > 1){ const m = num(el("pMonto").value); el("pfReparto").textContent = m ? "Queda " + fm(m / P.pfDias.length) + " en cada día." : ""; } }
+  function validarPago(){ try { cfPint(); } catch (e) {} el("pOk").classList.toggle("off", !datosPago()); if (P.cat === "Ferias" && P.pfQue === "Puesto" && PF.sel) pfRepartoTxt(); }
+  // 24/12: todas las ferias que cubre el pago (la principal, sus otros días y las otras marcadas), ordenadas por fecha
+  function pfTodas(){
+    if (!PF.sel) return [];
+    const L = (P.pfDias || [PF.sel.fecha]).map(function(fe){ return { fecha: fe, feria: PF.sel.feria, ubicacion: PF.sel.ubicacion || "" }; })
+      .concat(PF.extra.map(function(x){ return { fecha: x.fecha, feria: x.feria, ubicacion: x.ubicacion || "" }; }));
+    return L.sort(function(a, b){ return fecha(a.fecha) - fecha(b.fecha); });
+  }
+  function pfRepartoTxt(){
+    const T = pfTodas(), m = num(el("pMonto").value), n = T.length, mixto = PF.extra.length > 0;
+    el("pfReparto").textContent = !mixto && n > 1 && m ? "Queda " + fm(m / n) + " en cada día (" + T.map(function(x){ return x.fecha.slice(0,5); }).join(" y ") + ")." : "";
+    el("pfReparto2").hidden = !mixto;
+    if (mixto) el("pfReparto2").innerHTML = "<b>" + n + " ferias marcadas</b> · un solo pago" + (m ? ": queda " + fm(m / n) + " en cada una" : ", repartido en partes iguales") + "<br>" + T.map(function(x){ return diaC(x.fecha) + " · " + esc(x.feria) + (x.ubicacion ? " · " + esc(x.ubicacion) : ""); }).join("<br>");
+  }
   let ultimoPago = null, enviando = false;
   el("pOk").addEventListener("click", function(){
     const d = datosPago(); if (!d && cfFalta() && !enviando){ toast("Falta la foto de la factura (o tocá «Todavía no me la mandaron»)", true); return; }
@@ -2060,7 +2074,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     });
   });
   // ---- Ferias (20/10): pago de puesto asociado a la feria (se resta de su ganancia) · a una vendedora: pantalla común (08/11) ----
-  const PF = { lista: null, sel: null, todas: false };
+  const PF = { lista: null, sel: null, todas: false, extra: [] };   // 24/12: extra = otras ferias (otro organizador u otra plaza) que cubre el mismo pago de puesto
   const PF_CTAS = ["Efectivo", "Efectivo CABA", "Efectivo Fábrica", "MP CABA", "MP Fábrica"];
   function pfLbl(c){ return c === "Efectivo" ? "Efectivo de la feria" : c; }
   const DIAS_C = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
@@ -2083,24 +2097,35 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     P.pfQue = P.pfQue || "Puesto"; P.pfCta = P.pfCta || "MP Fábrica";
     Array.prototype.forEach.call(el("pfQue").children, function(d){ d.classList.toggle("on", d.dataset.v === P.pfQue); });
     if (P.pfQue === "Vendedora"){ pintarPFVend(); return; }
-    el("pfLbl").innerHTML = '¿De qué feria? <small style="color:var(--ink-soft);font-weight:600">· tocá una · se resta de su ganancia</small>';
+    el("pfLbl").innerHTML = '¿De qué feria? <small style="color:var(--ink-soft);font-weight:600">· tocá una o varias · se resta de su ganancia</small>';
     if (PF.lista === null){ PF.lista = []; run("getFeriasParaPago", 28).then(function(r){ PF.lista = r && r.status === "ok" ? r.ferias : []; if (P.cat === "Ferias") pintarPF(); }); el("pfList").innerHTML = '<div class="loading">Cargando…</div>'; }
     else {
       const L = PF.todas ? PF.lista : PF.lista.slice(0, 6);
       el("pfList").innerHTML = L.length ? L.map(function(f, i){
-        const on = PF.sel === f || (P.pfQue === "Puesto" && PF.sel && P.pfDias && P.pfDias.indexOf(f.fecha) !== -1 && mismaPF(f, PF.sel));
+        const on = PF.sel === f || (P.pfQue === "Puesto" && PF.sel && ((P.pfDias && P.pfDias.indexOf(f.fecha) !== -1 && mismaPF(f, PF.sel)) || PF.extra.indexOf(f) !== -1));
         const sub = f.proxima && !f.puesto ? '<span style="color:var(--blue)">📅 Próxima feria · para pagar el puesto o una seña por adelantado</span>' : (f.puesto ? "Puesto " + fm(f.puesto) + " ✓" : '<span class="s-w">⚠ Sin pago de puesto</span>');
         return '<button type="button" class="fr' + (on ? ' on' : '') + '" data-pf="' + i + '"><span class="rd">' + (on ? '✓' : '') + '</span><span class="t"><b>' + diaC(f.fecha) + ' · ' + esc(f.feria) + (f.ubicacion ? ' · ' + esc(f.ubicacion) : '') + '</b><span>' + sub + '</span></span></button>';
       }).join("") + (!PF.todas && PF.lista.length > 6 ? '<button type="button" class="fr" id="pfMas" style="border-style:dashed"><span class="t"><span>Ver ferias anteriores…</span></span></button>' : '') : '<div class="empty">No hay ferias de las últimas 4 semanas</div>';
       Array.prototype.forEach.call(el("pfList").querySelectorAll("[data-pf]"), function(d){ d.addEventListener("click", function(){
         // 06/11 (Lucas): puesto de varios días: tocando otro día de la misma feria se suma (clic y listo)
+        // 24/12 (Lucas: «no me deja seleccionar varios días de ferias»): en Puesto se marcan las que quieras (otro día, otra plaza u otro
+        // organizador); el pago se reparte en partes iguales entre todas. Tocar una marcada la saca.
         const g = L[+d.dataset.pf];
-        if (P.pfQue === "Puesto" && PF.sel && g !== PF.sel && mismaPF(g, PF.sel) && Math.abs(fecha(g.fecha) - fecha(PF.sel.fecha)) <= 3 * 864e5){
-          const k = P.pfDias.indexOf(g.fecha); if (k === -1) P.pfDias.push(g.fecha); else P.pfDias.splice(k, 1);
-          if (PF.dias && !PF.dias.some(function(x){ return x.fecha === g.fecha; })) PF.dias.push({ fecha: g.fecha, vendido: 0, proxima: true });
+        if (P.pfQue === "Puesto" && PF.sel && g !== PF.sel){
+          if (mismaPF(g, PF.sel)){
+            const k = P.pfDias.indexOf(g.fecha); if (k === -1) P.pfDias.push(g.fecha); else P.pfDias.splice(k, 1);
+            if (PF.dias && !PF.dias.some(function(x){ return x.fecha === g.fecha; })) PF.dias.push({ fecha: g.fecha, vendido: 0, proxima: true });
+          } else { const k = PF.extra.indexOf(g); if (k === -1) PF.extra.push(g); else PF.extra.splice(k, 1); }
           pintarPago(); return;
         }
-        PF.sel = g; PF.diasDe = null;
+        if (P.pfQue === "Puesto" && g === PF.sel){
+          // la primera marcada se saca: pasa a ser la principal la siguiente que quede
+          const otrosDias = (P.pfDias || []).filter(function(fe){ return fe !== g.fecha; });
+          if (otrosDias.length){ const nf = PF.lista.filter(function(x){ return mismaPF(x, g) && x.fecha === otrosDias[0]; })[0]; if (nf){ PF.sel = nf; PF.diasDe = null; PF.keepDias = otrosDias; pintarPago(); return; } }
+          if (PF.extra.length){ PF.sel = PF.extra.shift(); PF.diasDe = null; pintarPago(); return; }
+          PF.sel = null; pintarPago(); return;
+        }
+        PF.sel = g; PF.diasDe = null; PF.extra = [];
         pintarPago();
       }); });
       if (el("pfMas")) el("pfMas").addEventListener("click", function(){ PF.todas = true; pintarPF(); });
@@ -2108,7 +2133,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     // puesto de varios días (ej. sábado y domingo): un solo pago, partes iguales (Lucas 20/10)
     el("pfDiasBox").hidden = P.pfQue !== "Puesto" || !PF.sel;
     if (P.pfQue === "Puesto" && PF.sel){
-      if (PF.diasDe !== PF.sel){ PF.diasDe = PF.sel; PF.dias = null; P.pfDias = [PF.sel.fecha];
+      if (PF.diasDe !== PF.sel){ PF.diasDe = PF.sel; PF.dias = null; P.pfDias = PF.keepDias || [PF.sel.fecha]; PF.keepDias = null;
         run("getDiasMismaFeria", PF.sel.fecha, PF.sel.feria, PF.sel.ubicacion || "").then(function(r){ if (PF.diasDe === PF.sel){ PF.dias = r && r.status === "ok" ? r.dias : []; pintarPago(); } }); }
       const otros = (PF.dias || []).filter(function(d){ return d.fecha !== PF.sel.fecha; });
       el("pfDiasBox").hidden = !otros.length;
@@ -2116,9 +2141,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       Array.prototype.forEach.call(el("pfDias").querySelectorAll("[data-d]"), function(c){ c.addEventListener("click", function(){
         const f = c.dataset.d; if (f === PF.sel.fecha) return;
         const i = P.pfDias.indexOf(f); if (i === -1) P.pfDias.push(f); else P.pfDias.splice(i, 1); pintarPago(); }); });
-      const m = num(el("pMonto").value), n = P.pfDias.length;
-      el("pfReparto").textContent = n > 1 && m ? "Queda " + fm(m / n) + " en cada día (" + P.pfDias.slice().sort().map(function(f){ return f.slice(0,5); }).join(" y ") + ")." : "";
-    }
+      pfRepartoTxt();
+    } else el("pfReparto2").hidden = true;
     el("pfCuentas").innerHTML = PF_CTAS.filter(function(c){ return !SOLO_FAB || !/CABA/.test(c); }).map(function(c){ return '<button type="button" class="chip' + (c === P.pfCta ? " on" : "") + '" data-c="' + esc(c) + '">' + esc(pfLbl(c)) + '</button>'; }).join("");
     Array.prototype.forEach.call(el("pfCuentas").children, function(c){ c.addEventListener("click", function(){ P.pfCta = c.dataset.c; pintarPago(); }); });
     el("pOk").textContent = "Registrar pago de puesto";
@@ -2127,11 +2151,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function guardarPagoFeria(d){
     const f = d.feria, ok = function(res){
       enviando = false;
-      if (res && res.status === "ok"){ if (d.factA) try { cfDespuesDeGuardar("PF-" + Date.now(), d); } catch (e) {} toast("Registrado en " + f.feria + " " + f.fecha.slice(0, 5) + " · " + fm(d.monto)); el("pMonto").value = ""; el("pNota").value = ""; PF.lista = null; PF.sel = null; pintarPago(); cargar(); }
+      if (res && res.status === "ok"){ if (d.factA) try { cfDespuesDeGuardar("PF-" + Date.now(), d); } catch (e) {} toast("Registrado en " + f.feria + " " + f.fecha.slice(0, 5) + " · " + fm(d.monto)); el("pMonto").value = ""; el("pNota").value = ""; PF.lista = null; PF.sel = null; PF.extra = []; pintarPago(); cargar(); }
       else { toast((res && res.msg) || "No se pudo guardar", true); pintarPago(); }
     };
-    if (d.que === "Puesto" && P.pfDias && P.pfDias.length > 1){
-      run("agregarPuestoVariosDias", { dias: P.pfDias.map(function(fe){ return { fecha: fe, feria: f.feria, ubicacion: f.ubicacion || "" }; }).sort(function(a, b){ return fecha(a.fecha) - fecha(b.fecha); }), monto: d.monto, medio: d.medio, nota: d.nota, ivaA: d.ivaA || 0, factA: d.factA || "" }).then(ok);
+    if (d.que === "Puesto" && pfTodas().length > 1){
+      run("agregarPuestoVariosDias", { dias: pfTodas(), monto: d.monto, medio: d.medio, nota: d.nota, ivaA: d.ivaA || 0, factA: d.factA || "" }).then(ok);
     } else run("agregarMovFeriaAdmin", { fecha: f.fecha, feria: f.feria, ubicacion: f.ubicacion || "", tipo: "Puesto", monto: d.monto, medio: d.medio, nota: d.nota, ivaA: d.ivaA || 0, factA: d.factA || "" }).then(ok);
   }
   el("pUndoBtn").addEventListener("click", function(){

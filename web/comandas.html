@@ -796,6 +796,34 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   } catch (e) {}
 })();
 </script>
+<style>
+/* 23/12 (Lucas: «el cancelar ponerlo en rojo»): en todas las pantallas, todo botón «Cancelar» va en rojo (acción negativa, en rojo con ✕) */
+.bc-cancel{background:#d32f2f!important;border-color:#d32f2f!important;color:#fff!important}
+.bc-cancel:active{background:#b71c1c!important}
+</style>
+<script>
+// 23/12: marca solo los botones cuyo texto es «Cancelar» (con o sin ✕ / ×, y «Cancelar pedido/feria/…»); también los que aparecen después (ventanas, listas)
+(function () {
+  try {
+    var RE = /^\s*[✕×✖]?\s*cancelar\b/i, SEL = 'button, .btn, .btn2, .v3-btn, [role="button"], [data-a], .cam-x';
+    function mirar(raiz) {
+      if (!raiz || !raiz.querySelectorAll) return;
+      var L = [raiz].concat([].slice.call(raiz.querySelectorAll(SEL)));
+      for (var i = 0; i < L.length; i++) { var b = L[i];
+        if (!b.matches || !b.matches(SEL)) continue;
+        var t = (b.textContent || '').trim();
+        if (t.length <= 40 && RE.test(t)) b.classList.add('bc-cancel'); else if (b.classList.contains('bc-cancel')) b.classList.remove('bc-cancel');
+      }
+    }
+    function iniciar() {
+      mirar(document.body);
+      new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) { var n = M[i].target; mirar(n.nodeType === 1 ? n : n.parentNode); } })
+        .observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    if (document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
+  } catch (e) {}
+})();
+</script>
 
 
 <div class="scr" id="s-noauth" hidden>

@@ -2419,6 +2419,34 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   } catch (e) {}
 })();
 </script>
+<style>
+/* 23/12 (Lucas: «el cancelar ponerlo en rojo»): en todas las pantallas, todo botón «Cancelar» va en rojo (acción negativa, en rojo con ✕) */
+.bc-cancel{background:#d32f2f!important;border-color:#d32f2f!important;color:#fff!important}
+.bc-cancel:active{background:#b71c1c!important}
+</style>
+<script>
+// 23/12: marca solo los botones cuyo texto es «Cancelar» (con o sin ✕ / ×, y «Cancelar pedido/feria/…»); también los que aparecen después (ventanas, listas)
+(function () {
+  try {
+    var RE = /^\s*[✕×✖]?\s*cancelar\b/i, SEL = 'button, .btn, .btn2, .v3-btn, [role="button"], [data-a], .cam-x';
+    function mirar(raiz) {
+      if (!raiz || !raiz.querySelectorAll) return;
+      var L = [raiz].concat([].slice.call(raiz.querySelectorAll(SEL)));
+      for (var i = 0; i < L.length; i++) { var b = L[i];
+        if (!b.matches || !b.matches(SEL)) continue;
+        var t = (b.textContent || '').trim();
+        if (t.length <= 40 && RE.test(t)) b.classList.add('bc-cancel'); else if (b.classList.contains('bc-cancel')) b.classList.remove('bc-cancel');
+      }
+    }
+    function iniciar() {
+      mirar(document.body);
+      new MutationObserver(function (M) { for (var i = 0; i < M.length; i++) { var n = M[i].target; mirar(n.nodeType === 1 ? n : n.parentNode); } })
+        .observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    if (document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
+  } catch (e) {}
+})();
+</script>
 
 
 <!-- Inicio de Ferias -->
@@ -6592,9 +6620,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("rfNo").addEventListener("click", function(){ el("rfBack").hidden = true; RF.fn = null; });
   el("rfBack").addEventListener("click", function(e){ if (e.target === el("rfBack")){ el("rfBack").hidden = true; RF.fn = null; } });
   el("rfOk").addEventListener("click", function(){ const fn = RF.fn; el("rfBack").hidden = true; RF.fn = null; if (fn) fn(); });
+  // 23/12: «pendiente» = la factura / nota de crédito quedó en la cola del reloj de facturación (sale sola en unos segundos): no es un error
+  function enColaF(x){ return !!(x && x.status === "pendiente"); }
+  function okF(x){ return !!(x && (x.status === "ok" || x.status === "pendiente")); }
   function msgRefact(r){
     let m = "";
     if (r.nc && r.nc.status === "ok" && !r.nc.sinFactura) m += " · nota de crédito ✓";
+    else if (enColaF(r.nc)) m += " · la nota de crédito sale en unos segundos";
     if (r.factura) m += r.factura.status === "ok" ? " · factura nueva" + (r.factura.numero ? " " + r.factura.numero : "") + " ✓" : " · la factura nueva quedó pendiente (se reintenta sola)";
     return m;
   }
@@ -6605,8 +6637,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       cerrarMov();
       let msg = r.sinCambio ? "No cambió nada" : okMsg;
       if (r.factura) msg += msgRefact(r);
-      else if (r.nc) msg += r.nc.status === "ok" ? " · se hizo la nota de crédito" : " · la nota de crédito falló";
-      showToast(msg, !!((r.nc && r.nc.status !== "ok") || (r.factura && r.factura.status !== "ok")));
+      else if (r.nc) msg += r.nc.status === "ok" ? " · se hizo la nota de crédito" : (enColaF(r.nc) ? " · la nota de crédito sale en unos segundos" : " · la nota de crédito falló");
+      showToast(msg, !!((r.nc && !okF(r.nc)) || (r.factura && !okF(r.factura))));
       if (MV.luego) MV.luego();
     } else showToast((r && r.msg) || (r && r.status === "denegado" ? "Solo Lucas o Adriana" : "No se pudo"), true);
   }
@@ -6819,7 +6851,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     google.script.run.withSuccessHandler(function(res){
       if (res && res.status === 'ok'){
         marcarAnulado(); refreshTotal();
-        if (res.nc) showToast(res.nc.status === "ok" ? "Anulado · se hizo la nota de crédito" : "Anulado, pero la nota de crédito falló: avisale a Lucas o Adriana", res.nc.status !== "ok");
+        if (res.nc) showToast(res.nc.status === "ok" ? "Anulado · se hizo la nota de crédito" : (res.nc.status === "pendiente" ? "Anulado · la nota de crédito sale en unos segundos" : "Anulado, pero la nota de crédito falló: avisale a Lucas o Adriana"), res.nc.status !== "ok" && res.nc.status !== "pendiente");
       }
       else { showToast(res && res.msg ? res.msg : "Todavía se está subiendo, probá en unos segundos", true); }
     }).withFailureHandler(function(){ showToast("Sin señal: no se pudo anular", true); }).anularCobro(entry.id, (auth() || {}).nombre, (auth() || {}).pin, "Deshacer");

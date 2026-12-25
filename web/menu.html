@@ -1482,7 +1482,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (AV.prefs){
       const off = AV.prefs.off || [];
       h += '<div class="ps-card"><span class="lbl3">Cuáles te llegan</span>' + avTipos(n).map(function(t){ const on = off.indexOf(t[0]) === -1; return '<div class="ps-ap' + (on ? " on" : "") + '" data-avt="' + t[0] + '"><span class="tx"><b>' + t[1] + " " + psEsc(t[2]) + '</b><span class="lbl3">' + psEsc(t[3]) + '</span></span><span class="ps-sw"></span></div>'; }).join("") + '</div>';
-      h += '<div class="ps-card"><span class="lbl3">Horas de silencio · en ese rato no suena nada</span><div class="ps-row" style="align-items:center"><input class="ps-in" id="avDe" type="time" value="' + psEsc(AV.prefs.silDesde) + '" style="letter-spacing:0"><span class="lbl3">a</span><input class="ps-in" id="avHa" type="time" value="' + psEsc(AV.prefs.silHasta) + '" style="letter-spacing:0"></div></div>';
+      h += '<div class="ps-card"><span class="lbl3">Horas de silencio · en ese rato no suena nada; lo que llegue te aparece cuando termina el silencio</span><div class="ps-row" style="align-items:center"><input class="ps-in" id="avDe" type="time" value="' + psEsc(AV.prefs.silDesde) + '" style="letter-spacing:0"><span class="lbl3">a</span><input class="ps-in" id="avHa" type="time" value="' + psEsc(AV.prefs.silHasta) + '" style="letter-spacing:0"></div></div>';
     } else if (!AV.err) h += '<div class="lbl3">Cargando…</div>';
     box.innerHTML = h;
   }

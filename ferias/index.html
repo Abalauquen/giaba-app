@@ -5835,7 +5835,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("cajaPill1").textContent = session.vendedor; el("cajaPill2").textContent = session.ubicacion || session.feria;
     el("cajaTitulo").textContent = LOCAL ? "Caja del local" : "Caja del puesto";
     const tabs = LOCAL ? [["Retiro","💸","Saqué plata","retiro, pago a proveedor"],["Salida","🍯","Salió sin venta","degustación, regalo, se rompió"],["Ajuste","✏️","Corregir","un cobro mal cargado o un vuelto"]]
-      : [["Puesto","🏷️","Pagué el puesto","a la organización"],["Retiro","💸","Saqué plata","comida, bolsas, cambio"],["Sueldo","👛","Me pagaron","mi día / comisión"],["Salida","🍯","Salió sin venta","degustación, regalo, se rompió"]];
+      : [["Puesto","🏷️","Pagué el puesto","a la organización"],["Retiro","💸","Saqué plata","comida, bolsas, cambio"],["Sueldo","👛","Me pagaron","mi día / comisión"],["Salida","🍯","Salió sin venta","degustación, regalo, se rompió"]]
+        // 26/12 (Lucas: Adriana cobró $30.000 por transferencia una venta de $25.000 y dio $5.000 de vuelto en efectivo): «Corregir», como en el
+        // Local, también en ferias, solo para Lucas y Adriana (a las vendedoras no se les suma nada)
+        .concat(esAdmin() ? [["Ajuste","✏️","Corregir","un cobro mal cargado o un vuelto"]] : []);
     const t = el("cajaTabs"); t.innerHTML = "";
     tabs.forEach(function(x){
       const d = document.createElement("div"); d.innerHTML = '<span class="i">' + x[1] + '</span>' + x[2] + '<small>' + x[3] + '</small>'; d.dataset.t = x[0];

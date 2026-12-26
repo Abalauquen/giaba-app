@@ -1173,6 +1173,22 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   } catch (e) {}
 })();
 </script>
+<script>
+// 26/12 (Lucas: «entro a una notificación y me abre el inicio de la app»): 1) «?ir=#boton» en la dirección (lo arma el aviso) abre esa
+// pantalla de adentro, con el mismo mecanismo que los atajos del menú (giaba_ir). 2) Si la app ya estaba abierta, el aviso le pide que vaya
+// a su dirección (el celu a veces solo la trae adelante, en la pantalla en que estaba).
+(function () {
+  try {
+    var u = new URLSearchParams(location.search), ir = u.get('ir'), app = u.get('app');
+    if (ir && app) localStorage.setItem('giaba_ir', JSON.stringify({ app: app, sel: ir, t: Date.now() }));
+  } catch (e) {}
+  try {
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+      var d = e && e.data; if (d && d.ir && typeof d.ir === 'string' && d.ir.indexOf(location.origin) === 0 && d.ir !== location.href) location.href = d.ir;
+    });
+  } catch (e) {}
+})();
+</script>
 
 
 <div id="screen-quien" class="screen">

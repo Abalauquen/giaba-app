@@ -2211,6 +2211,22 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   } catch (e) {}
 })();
 </script>
+<script>
+// 26/12 (Lucas: «entro a una notificación y me abre el inicio de la app»): 1) «?ir=#boton» en la dirección (lo arma el aviso) abre esa
+// pantalla de adentro, con el mismo mecanismo que los atajos del menú (giaba_ir). 2) Si la app ya estaba abierta, el aviso le pide que vaya
+// a su dirección (el celu a veces solo la trae adelante, en la pantalla en que estaba).
+(function () {
+  try {
+    var u = new URLSearchParams(location.search), ir = u.get('ir'), app = u.get('app');
+    if (ir && app) localStorage.setItem('giaba_ir', JSON.stringify({ app: app, sel: ir, t: Date.now() }));
+  } catch (e) {}
+  try {
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
+      var d = e && e.data; if (d && d.ir && typeof d.ir === 'string' && d.ir.indexOf(location.origin) === 0 && d.ir !== location.href) location.href = d.ir;
+    });
+  } catch (e) {}
+})();
+</script>
 
 
 <!-- Inicio de Ferias -->
@@ -3025,7 +3041,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function ubicNorm(s){ if (s && UBIC_FIJA[s.feria] && !s.ubicacion) s.ubicacion = UBIC_FIJA[s.feria]; return s; }
   const FERIAS_SUR = ["Feria El Bolsón","Feria Lago Puelo","Local Dulcería"];
   const FERIAS_CABA = ["BA Market","Sabe La Tierra","Nuevos Sabores","Caminos y Sabores"];
-  const MOTIVOS_AJUSTE = ["Vuelto por cobro de más","Error de medio de pago","Otro"];
+  const MOTIVOS_AJUSTE = ["Devolución al cliente","Cobro mal cargado","Error de medio de pago","Otro"];   // 26/12 (Lucas): «es una devolución, no una corrección»
   const MOTIVOS_SAQUE = ["Comida","Gasto personal","Adelanto de sueldo","Insumos del puesto","Otro"];
   const MOTIVOS_SAQUE_LOCAL = ["Retiro Lucas / Adriana","Pago a proveedor","Comida","Adelanto de sueldo","Otro"];
   const QUIEN_LOCAL = ["Lucas","Adriana","Francisco","Otro"];
@@ -3188,7 +3204,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (it.tipo === "Apertura") return "Abrió la caja (cambio)";
     if (it.tipo === "Puesto") return "Pagué el puesto";
     if (it.tipo === "Retiro") return "Saqué plata" + (it.obs ? " · " + it.obs.replace(/^Retiro:\s*/,"") : "");
-    if (it.tipo === "Ajuste") return "Ajuste" + (it.obs ? " · " + it.obs.replace(/^Ajuste:\s*/,"") : "");
+    if (it.tipo === "Ajuste") return (Number(it.monto) < 0 ? "Devolución" : "Entró plata") + (it.obs ? " · " + it.obs.replace(/^Ajuste:\s*/,"") : "");
     if (it.tipo === "Sueldo") return "Pago a " + (it.vendedor || "vendedora") + (it.medio && it.medio !== "Efectivo" ? " (aparte)" : "");
     return "";
   }
@@ -5598,11 +5614,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function cjMenu(){
     el("cajaPill1").textContent = session.vendedor; el("cajaPill2").textContent = session.ubicacion || session.feria;
     el("cajaTitulo").textContent = LOCAL ? "Caja del local" : "Caja del puesto";
-    const tabs = LOCAL ? [["Retiro","💸","Saqué plata","retiro, pago a proveedor"],["Salida","🍯","Salió sin venta","degustación, regalo, se rompió"],["Ajuste","✏️","Corregir","un cobro mal cargado o un vuelto"]]
+    const tabs = LOCAL ? [["Retiro","💸","Saqué plata","retiro, pago a proveedor"],["Salida","🍯","Salió sin venta","degustación, regalo, se rompió"],["Ajuste","↩️","Devolución","le devolví plata a un cliente o corregí un cobro"]]
       : [["Puesto","🏷️","Pagué el puesto","a la organización"],["Retiro","💸","Saqué plata","comida, bolsas, cambio"],["Sueldo","👛","Me pagaron","mi día / comisión"],["Salida","🍯","Salió sin venta","degustación, regalo, se rompió"]]
         // 26/12 (Lucas: Adriana cobró $30.000 por transferencia una venta de $25.000 y dio $5.000 de vuelto en efectivo): «Corregir», como en el
         // Local, también en ferias, solo para Lucas y Adriana (a las vendedoras no se les suma nada)
-        .concat(esAdmin() ? [["Ajuste","✏️","Corregir","un cobro mal cargado o un vuelto"]] : []);
+        .concat(esAdmin() ? [["Ajuste","↩️","Devolución","le devolví plata a un cliente o corregí un cobro"]] : []);
     const t = el("cajaTabs"); t.innerHTML = "";
     tabs.forEach(function(x){
       const d = document.createElement("div"); d.innerHTML = '<span class="i">' + x[1] + '</span>' + x[2] + '<small>' + x[3] + '</small>'; d.dataset.t = x[0];
@@ -5625,7 +5641,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       if (SCREENS.caja.hidden || SCREENS.caja.dataset.modo !== "menu" || session !== ses) return;
       const L = (r && r.items || []).filter(function(it){ return !it.anulado && (it.tipo === "Puesto" || it.tipo === "Retiro" || it.tipo === "Sueldo" || it.tipo === "Ajuste"); });
       el("cjHoyW").hidden = !L.length;
-      el("cjHoy").innerHTML = L.map(function(it, i){ return '<div class="ult3"><span>' + esc(it.tipo === "Puesto" ? "Puesto" : it.tipo === "Sueldo" ? "Me pagaron" : it.tipo === "Retiro" ? (String(it.obs || "").replace(/^Retiro:\s*/, "").split(" · ")[0] || "Saqué plata") : "Ajuste") + ' · ' + formatMoney(Math.abs(it.monto)) + ' · ' + esc(String(it.medio || "").toLowerCase()) + '</span><span class="btn2 sm r" data-an="' + i + '">Anular</span></div>'; }).join("");
+      el("cjHoy").innerHTML = L.map(function(it, i){ return '<div class="ult3"><span>' + esc(it.tipo === "Puesto" ? "Puesto" : it.tipo === "Sueldo" ? "Me pagaron" : it.tipo === "Retiro" ? (String(it.obs || "").replace(/^Retiro:\s*/, "").split(" · ")[0] || "Saqué plata") : (Number(it.monto) < 0 ? "Devolución" : "Entró plata")) + ' · ' + formatMoney(Math.abs(it.monto)) + ' · ' + esc(String(it.medio || "").toLowerCase()) + '</span><span class="btn2 sm r" data-an="' + i + '">Anular</span></div>'; }).join("");
       Array.prototype.forEach.call(el("cjHoy").querySelectorAll("[data-an]"), function(b){ b.addEventListener("click", function(){
         abrirMov(L[+b.dataset.an], { admin: esAdmin(), fecha: null, feria: session.feria, ubicacion: session.ubicacion || "" }, function(){ refreshTotal(); abrirCaja(null); }); }); });
     }).withFailureHandler(function(){}).getHistorialPuesto(session.feria, session.ubicacion || "");
@@ -6694,7 +6710,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     cjTipo = tipo; cjSign = signo || -1; cjAmt = "0"; cjPay = "Efectivo"; cjMotivo = null; cjQuien = null;
     CJP.lista = null; CJP.sel = null; CJP.nuevo = false; CJP.cat = ""; el("cjProv").value = ""; el("cjTotal").value = "";
     el("cajaPill1").textContent = session.vendedor; el("cajaPill2").textContent = session.ubicacion || session.feria;
-    el("cajaTitulo").textContent = ({ Puesto: "Pagué el puesto", Retiro: "Saqué plata", Sueldo: "Me pagaron", Ajuste: cjSign > 0 ? "Entró plata a la caja" : "Corregir" })[tipo] || "Caja";
+    el("cajaTitulo").textContent = ({ Puesto: "Pagué el puesto", Retiro: "Saqué plata", Sueldo: "Me pagaron", Ajuste: cjSign > 0 ? "Entró plata a la caja" : "Devolución" })[tipo] || "Caja";
     el("cjSalida").hidden = true;
     // cuánto efectivo tiene que haber (cambio + ventas en efectivo − lo que salió)
     const es = estadoSrv && !LOCAL ? estadoSrv : null;
@@ -7973,6 +7989,19 @@ function pintarMis(){
 
   // ---- detalle de feria (admin) ----
   let detActual = null, detVolver = "";
+  // 26/12 (Lucas: los avisos tienen que llevar a lo que avisan): «?det=dd/mm/aaaa|feria|lugar» (aviso de feria cerrada o de cobros que no
+  // cuadran) abre el detalle de esa feria apenas la app está lista (solo Lucas y Adriana)
+  (function(){
+    let q = ""; try { q = new URLSearchParams(location.search).get("det") || ""; } catch (e) {}
+    const P = q.split("|"); if (P.length < 2 || !/^\d{2}\/\d{2}\/\d{4}$/.test(P[0])) return;
+    let n = 0; const iv = setInterval(function(){
+      if (++n > 100){ clearInterval(iv); return; }
+      if (!auth() || !esAdmin() || !gs() || !SCREENS.home || SCREENS.home.hidden) return;
+      clearInterval(iv); detVolver = "home";
+      abrirDetalle({ fecha: P[0], feria: P[1], ubicacion: P[2] || "", porVendedor: {} });
+      try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])det=[^&]*&?/, "$1").replace(/[?&]$/, "")); } catch (e) {}
+    }, 300);
+  })();
   function abrirDetalle(p, keep){
     // keep = volver de corregir/cargar algo: se queda el filtro y el lugar donde estabas
     const scr = SCREENS.det, y = keep ? scr.scrollTop : 0, wy = keep ? window.scrollY : 0;

@@ -1,5 +1,5 @@
 /* GIABA instalable · service worker: guarda la app en el celu (abre al instante, y sin señal abre la guardada). */
-var VERSION = "giaba-13c206c6";   // 18/12: + lector del carnet del Club (ferias/jsqr.js) · 03/12: menú y Ferias guardados + «Sin señal · reintentar»
+var VERSION = "giaba-a7a1e688";   // 18/12: + lector del carnet del Club (ferias/jsqr.js) · 03/12: menú y Ferias guardados + «Sin señal · reintentar»
 var ARCHIVOS = ["./", "./index.html", "./ferias/index.html", "./ferias/gsr.js", "./ferias/jsqr.js", "./manifest.webmanifest", "./icono.svg", "./icono-192.png", "./icono-512.png", "./web/menu.html", "./web/local.html", "./web/gsr.js", "./web/gsr-v2.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));
@@ -48,6 +48,16 @@ self.addEventListener("notificationclick", function (e) {
   var url = new URL(u, self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) {
     for (var k = 0; k < cs.length; k++) { if (cs[k].url === url && "focus" in cs[k]) return cs[k].focus(); }
+    // 26/12 (Lucas: el aviso abría el inicio en vez de la venta): si la app ya está abierta en otra pantalla, se la trae y se la manda a la
+    // dirección del aviso (navigate; si el celu no lo deja, la página se mueve sola con el mensaje «ir»)
+    if (cs.length && "focus" in cs[0]) {
+      var c0 = cs[0];
+      return c0.focus().then(function (c) {
+        c = c || c0;
+        if (c.navigate) return c.navigate(url).catch(function () { try { c0.postMessage({ ir: url }); } catch (x) {} });
+        try { c0.postMessage({ ir: url }); } catch (x) {}
+      }).catch(function () { return self.clients.openWindow ? self.clients.openWindow(url) : null; });
+    }
     return self.clients.openWindow ? self.clients.openWindow(url) : null;
   }));
 });

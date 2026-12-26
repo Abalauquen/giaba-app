@@ -1443,10 +1443,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       + (adm ? '<button class="btn ol" style="grid-column:1/-1" id="goDura">📊 Cuánto dura en CABA · armar envío</button>' : '')
       + (adm && DEP === "CABA" ? '<button class="btn ol" style="grid-column:1/-1" id="goMandar">📦 Mandar a Full</button>' : '');
     el("goIng").addEventListener("click", function(){ abrirIng(); });
-    el("goContar").addEventListener("click", function(){ if (!D){ toast("Cargando el stock…"); return; } abrirContar(null); });
+    el("goContar").addEventListener("click", function(){ if (!D){ TILE_PEND = function(){ abrirContar(null); }; toast("Cargando el stock…"); return; } abrirContar(null); });
     el("goSalida").addEventListener("click", function(){ SSV.abrir({ desde: "Stock", dep: DEP, toast: toast, listo: function(){ cargar(); } }); });
-    if (el("goMandar")) el("goMandar").addEventListener("click", function(){ if (!D){ toast("Cargando el stock…"); return; } abrirMandar("home"); });
-    if (el("goDura")) el("goDura").addEventListener("click", function(){ if (!D){ toast("Cargando el stock…"); return; } abrirDura(); });
+    if (el("goMandar")) el("goMandar").addEventListener("click", function(){ if (!D){ TILE_PEND = function(){ abrirMandar("home"); }; toast("Cargando el stock…"); return; } abrirMandar("home"); });
+    if (el("goDura")) el("goDura").addEventListener("click", function(){ if (!D){ TILE_PEND = function(){ abrirDura(); }; toast("Cargando el stock…"); return; } abrirDura(); });
     if (!D){
       el("hAl").innerHTML = '<div class="empty">Cargando…</div>';
       const T0 = [["🫙","Productos","Cargando…",null,"goProds"]];
@@ -1479,6 +1479,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       T.push(["🔗","La Teodora","Saavedra · stock y ventas de sus productos", TEO && TEO.resumen && TEO.resumen.sinUnir ? ["y", TEO.resumen.sinUnir + " sin unir"] : null, "goTeo"]); }
     el("hTiles").innerHTML = T.map(tileHtml).join("");
     bindTiles();
+    if (TILE_PEND && D){ const f = TILE_PEND; TILE_PEND = null; setTimeout(f, 0); }
     pintarApCard();
     pintarST();
   }
@@ -1613,9 +1614,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     return '<div class="al' + (qty(p) <= 0 ? " r" : "") + '"><button class="t" data-sku="' + esc(p.sku) + '" style="background:none;border:0;text-align:left;padding:0"><b>' + dot(p.sabor) + ' ' + esc(nomP(p)) + '</b><span>quedan ' + nf(qty(p)) + ' · mín. ' + nf(minDe(p)) + (cm ? ' · <span style="color:var(--blue)">vienen ' + nf(cm) + '</span>' : '') + '</span></button>'
       + (ec ? '<span class="pill g">✓ en comanda ' + nf(ec) + '</span>' : '<button class="btn ol" data-sku="' + esc(p.sku) + '" data-com="1">+ ' + (DEP === "CABA" ? "Pedir" : "Elaborar") + '</button>') + '</div>';
   }
+  var TILE_PEND = null;
   function bindTiles(){
     const on = function(id, fn){ const b = el(id); if (b) b.addEventListener("click", fn); };
-    const conD = function(fn){ return function(){ if (!D){ toast("Cargando el stock…"); return; } fn(); }; };
+    // 26/12 (Lucas: Menú › Stock › «Productos» lo dejaba en el inicio de Stock): si se toca antes de que llegue el stock (el atajo del menú
+    // toca apenas aparece el botón), queda anotado y se abre solo cuando termina de cargar, en vez de perderse con «Cargando el stock…»
+    const conD = function(fn){ return function(){ if (!D){ TILE_PEND = fn; toast("Cargando el stock…"); return; } TILE_PEND = null; fn(); }; };
     on("goProds", conD(function(){ el("pQ").value = ""; PF = "Todos"; PT = ""; PV = "Por sabor"; pintarProds(); show("prods"); }));
     on("goMP", function(){ if (!MP){ toast("Cargando materia prima…"); cargarMP().then(function(){ if (MP){ abrirMPLista(); } }); return; } abrirMPLista(); });
     on("goAP", function(){ if (!MP) return; pintarAP(); show("ap"); });

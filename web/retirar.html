@@ -1230,8 +1230,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const txt = nv ? 'No lo retiró en ' + esc(nv.donde) + (r.mailOtroDia ? ' · ✉️ «elegí otro día» ' + esc(r.mailOtroDia) : '')
       : r.estado === "Cancelada" ? "Canceló su retiro y todavía no eligió otro día" : /^✉️/.test(r.inv) ? "Le llegó el link para elegir (" + esc(String(r.inv).replace(/^✉️\s*/, "")) + ")" : "No le llegó el mail con el link (" + esc(r.inv || "pendiente") + "): mandáselo por WhatsApp";
     const poner = B("y", 'data-cambiar="' + esc(dig(r.ped)) + '"', "Ponerle día");
+    // 28/12 (Lucas: Diego pasó a retirar sin elegir día, arreglado por WhatsApp): se marca acá mismo, sin ponerle día
+    const yaRet = acts(B("g", 'data-yaret="' + esc(r.id) + '"', "✓ Ya lo retiró"));
     return '<div class="r w"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b>' + tag + '</div><small>' + txt + '</small>' + (r.items ? '<small>🫙 ' + esc(r.items) + '</small>' : '')
-      + (r.mailOk ? acts(B("", 'data-link="' + esc(r.id) + '"', "✉️ Reenviar link"), poner) + (r.waLink ? acts(WA(r.waLink, "💬 Mandarle el link por WhatsApp")) : '') : acts(WA(r.waLink, "💬 WhatsApp"), poner)) + '</div>';
+      + (r.mailOk ? acts(B("", 'data-link="' + esc(r.id) + '"', "✉️ Reenviar link"), poner) + (r.waLink ? acts(WA(r.waLink, "💬 Mandarle el link por WhatsApp")) : '') : acts(WA(r.waLink, "💬 WhatsApp"), poner)) + yaRet + '</div>';
   }
 
   function pint(){
@@ -1345,6 +1347,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if ((b = g("[data-link]"))){ if (ocupado) return; ocupado = 1; b.style.opacity = .5;
       run("mandarLinkRetiro", b.dataset.link).then(function(r){ ocupado = 0; if (r && r.status === "ok"){ if (X) X.sinElegir = (X.sinElegir || []).map(function(x){ return x.id === r.r.id ? r.r : x; }); t("✉️ Le mandamos el link a " + r.r.email); pint(); } else { b.style.opacity = 1; t((r && r.msg) || "No se pudo mandar"); } }); return; }
     if ((b = g("[data-cambiar]"))){ abrirCargar(b.dataset.cambiar); return; }
+    if ((b = g("[data-yaret]"))){ if (ocupado) return; ocupado = 1; b.style.opacity = .5;
+      run("marcarRetiro", b.dataset.yaret, "Retiró").then(function(r){ ocupado = 0;
+        if (r && r.status === "ok"){ if (X) X.sinElegir = (X.sinElegir || []).filter(function(x){ return x.id !== b.dataset.yaret; }); t("¡Listo! Ya retiró ✓ (queda con el día de hoy)"); pint(); cargar(); }
+        else { b.style.opacity = 1; t((r && r.msg) || "No se pudo marcar. Probá de nuevo."); } }, function(){ ocupado = 0; b.style.opacity = 1; t("Sin conexión: probá de nuevo"); }); return; }
     if ((b = g("[data-mail]"))){
       if (b.dataset.mail === "luego"){ lsSet(LUEGO_K, Date.now()); pint(); return; }
       const v = ($("iMail").value || "").trim();

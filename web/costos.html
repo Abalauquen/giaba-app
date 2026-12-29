@@ -1568,7 +1568,8 @@ function bolsaDe(tipo, tam){ if (!tipo || tipo === "Ninguna") return null;
   return best || { nom: tipo + " (sin capacidad para este tamaño)", v: 0, falta: true }; }
 function calcular(p, c, precio){ const ms = c.precio === "ml" && D.mlSku && D.mlSku[p.sku];
   const iva = c.iva / 100, iibb = c.iibb / 100, mx = mixDe(c), mp = c.precio === "tn" || c.precio === "ml" ? 0 : mx.pct / 100, com = (ms ? ms.pct : c.com) / 100;
-  const costo = costoZ(p, c.zona), bo = bolsaDe(c.bolsa, p.tam); let oP = 0, oF = 0; (c.otros || []).forEach(o => { if (o.tipo === "%") oP += o.valor / 100; else oF += o.valor; });
+  // 29/12 (Lucas): Mercado Libre va con el monotributo de Lucas → el IVA (21 %) del costo no se recupera: se suma al costo
+  const costo = costoZ(p, c.zona) * (c.precio === "ml" ? 1.21 : 1), bo = bolsaDe(c.bolsa, p.tam); let oP = 0, oF = 0; (c.otros || []).forEach(o => { if (o.tipo === "%") oP += o.valor / 100; else oF += o.valor; });
   const fijos = costo + (bo ? bo.v : 0) + oF, factor = (1 / (1 + iva)) * (1 - iibb) - mp - com - oP;
   // 27/10 (fix49): "quiero que me quede" en $ por frasco o en % (margen neto sobre el precio sin IVA)
   if (precio == null){ if (CL.qTipo === "%"){ const f2 = factor - ((Number(CL.qPct) || 0) / 100) / (1 + iva); precio = f2 > 0 ? fijos / f2 : 0; } else precio = factor > 0 ? (CL.quiero + fijos) / factor : 0; }
@@ -1577,7 +1578,7 @@ function calcular(p, c, precio){ const ms = c.precio === "ml" && D.mlSku && D.ml
   if (mp) L.push({ t: "Mercado Pago (" + pc(mx.pct) + ", según cómo pagan acá)", v: precio * mp });
   if (com) L.push({ t: ms ? "Comisión ML de esta publicación (" + pc(ms.pct) + ", real en " + ms.n + " venta" + (ms.n > 1 ? "s" : "") + ")" : "Comisión " + pc(c.com), v: precio * com });
   (c.otros || []).forEach(o => L.push({ t: o.nombre + (o.tipo === "%" ? " " + pc(o.valor) : ""), v: o.tipo === "%" ? precio * o.valor / 100 : o.valor }));
-  if (bo) L.push({ t: bo.nom, v: bo.v, falta: bo.falta }); L.push({ t: "Nos cuesta en " + (c.zona === "Sur" ? "Fábrica" : "CABA"), v: costo });
+  if (bo) L.push({ t: bo.nom, v: bo.v, falta: bo.falta }); L.push({ t: "Nos cuesta en " + (c.zona === "Sur" ? "Fábrica" : "CABA") + (c.precio === "ml" ? " + IVA 21 % (monotributo)" : ""), v: costo });
   const queda = precio - L.reduce((s, x) => s + x.v, 0); return { precio, L, queda, pctQ: neto ? queda / neto * 100 : 0, mix: mx }; }
 const CAMPO_TXT = { pub: "Público (Ventas, Local y ferias)", tn: "Tienda Nube", ml: "Mercado Libre", com: "lista Comercio" };
 function clPint(){ pick("clPick", () => { CL.monto = 0; clRes(); });
@@ -2442,7 +2443,7 @@ function rvCH(ch){
   }
   if (ch === "tn"){ const t = RV.d.tnEco || { pagoNube: 0.05, envio: 0.026 };
     return { n: "🛍️ Tienda Nube", des: [["IVA (21 %)", 21 / 121], ["Pago Nube (sin IVA, lo cobrado de verdad)", t.pagoNube], ["IIBB", RV.d.tnIibb || 0.0248], ["Envíos que pagamos (promedio real)", t.envio]], nota: "Pago Nube y envíos: ventas reales de los últimos 60 días. Sin contar tu tiempo de armar y despachar." }; }
-  return { n: "🛒 Mercado Libre", nota: "Comisión real de cada publicación (incluye cargo fijo e IIBB). Ventas con tu CUIT: sin IVA." };
+  return { n: "🛒 Mercado Libre", nota: "Comisión real de cada publicación (incluye cargo fijo e IIBB). Ventas con tu CUIT (monotributo): el costo lleva el IVA (21 %), que no se recupera." };
 }
 function rvTam(s){ const m = String(s).match(/-(40|300|454|830)(?:-|$)/); return m ? m[1] : "otros"; }
 function rvItems(ch){ const d = RV.d;

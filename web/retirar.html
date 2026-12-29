@@ -646,6 +646,7 @@ input[type=date].txt::-webkit-date-and-time-value{text-align:left}
 .errm{color:var(--red);font-weight:800;font-size:15px;text-align:center;min-height:20px}
 a.btn{cursor:pointer}
 .btn[disabled]{cursor:default}
+.r.ret-ir{outline:3px solid var(--accent,#ffd400);outline-offset:2px;box-shadow:0 0 0 6px rgba(255,212,0,.18)}
 </style>
 </head>
 <body>
@@ -1149,7 +1150,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       if (ADMF || fb){ X = b && b.status === "ok" ? b : null; if (X) MAIL = X.mail || ""; if (fb) ADMF = !!X; }
       else if (b && b.status === "ok") MAIL = b.mail || "";
       if (!D && !X){ if (a && a.status === "denegado") ir("noauth"); else t("Sin señal"); return; }
-      CARGO = true; pint();
+      CARGO = true; retIrTab(); pint(); retIrMostrar();
       if (GIABA_IR === "cargar" && ADMF){ GIABA_IR = ""; abrirCargar(""); }
       if (GIABA_IR === "todos" && ptVe()){ GIABA_IR = ""; ptAbrir(); }
     });
@@ -1172,6 +1173,25 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     }
     return L;
   }
+  // 29/12 (Lucas: el aviso «Retiro agendado» de Matías abría la app y no su pedido): ?ret=RT-1234 abre la pestaña donde está y lo marca
+  let RET_IR = ""; try { RET_IR = (new URLSearchParams(location.search).get("ret") || "").replace(/[^\w-]/g, ""); } catch (e) {}
+  function retIrTab(){
+    if (!RET_IR) return;
+    if (X && (X.sinElegir || []).some(function(r){ return r.id === RET_IR; })){ TAB = "sin"; return; }
+    const ant = DEP; DEP = "Todos";
+    const e = entradas().filter(function(x){ return x.id === RET_IR || (x.r && x.r.id === RET_IR); })[0];
+    if (!e){ DEP = ant; return; }
+    const p = parte(e); TAB = p === "prox" || p === "coord" ? "prox" : "hoy";
+  }
+  function retIrMostrar(){
+    if (!RET_IR) return;
+    const id = RET_IR; RET_IR = "";
+    const c = document.querySelector('[data-retid="' + id + '"]') || document.querySelector('[data-may="' + id + '"]');
+    if (!c){ t("Ese retiro ya no está en la lista"); return; }
+    c.classList.add("ret-ir");
+    setTimeout(function(){ c.scrollIntoView({ behavior: "smooth", block: "center" }); }, 150);
+    setTimeout(function(){ c.classList.remove("ret-ir"); }, 6000);
+  }
   function parte(e){ if (e.done) return "done"; if (!e.fecha) return "coord"; return dif(e.fecha) <= 0 ? "hoy" : "prox"; }
   const porHora = (a, b) => (dif(a.fecha) - dif(b.fecha)) || (a.ord - b.ord);
 
@@ -1193,8 +1213,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   function cardTn(e, donde){
     const r = e.r, late = e.fecha && dif(e.fecha) < 0, adm = !!X;
-    if (e.done) return '<div class="r ok"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b><span class="tag g">retiró ✓</span></div><small>' + esc(r.canal || "Tienda Nube") + ' · ' + (e.k === "fer" ? '🎪 ' + esc(r.feria.nombre) : 'depósito') + (r.items ? ' · ' + esc(r.items) : '') + '</small></div>';
-    let h = '<div class="r' + (e.k === "fer" ? ' f' : late || r.estado === "Nueva" ? ' w' : '') + '"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b><span class="h">' + esc(e.k === "fer" ? (r.feria.horario || "") : String(r.hora || "").slice(0, 5)) + '</span></div>';
+    if (e.done) return '<div class="r ok" data-retid="' + esc(r.id) + '"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b><span class="tag g">retiró ✓</span></div><small>' + esc(r.canal || "Tienda Nube") + ' · ' + (e.k === "fer" ? '🎪 ' + esc(r.feria.nombre) : 'depósito') + (r.items ? ' · ' + esc(r.items) : '') + '</small></div>';
+    let h = '<div class="r' + (e.k === "fer" ? ' f' : late || r.estado === "Nueva" ? ' w' : '') + '" data-retid="' + esc(r.id) + '"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b><span class="h">' + esc(e.k === "fer" ? (r.feria.horario || "") : String(r.hora || "").slice(0, 5)) + '</span></div>';
     if (e.k === "fer") h += '<small>🎪 ' + esc(r.feria.nombre) + (r.feria.vend ? ' · lo lleva ' + esc(r.feria.vend) : '') + ' · ' + mailTxt(r) + '</small>';
     h += '<small>' + (late ? '<span class="cw">tenía turno el ' + esc(e.fecha.slice(0, 5)) + '</span> · ' : '') + esc(r.canal || "Tienda Nube") + (r.items ? ' · ' + esc(r.items) : '') + ' · <span class="cg">pagado ✓</span>' + (adm ? ' · ' + estTxt(r.estado) + (e.k === "fer" ? '' : ' · ' + mailTxt(r)) : '') + '</small>';
     if (!adm) return h + acts(YA("tn", r.id)) + '</div>';
@@ -1232,7 +1252,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const poner = B("y", 'data-cambiar="' + esc(dig(r.ped)) + '"', "Ponerle día");
     // 28/12 (Lucas: Diego pasó a retirar sin elegir día, arreglado por WhatsApp): se marca acá mismo, sin ponerle día
     const yaRet = acts(B("g", 'data-yaret="' + esc(r.id) + '"', "✓ Ya lo retiró"));
-    return '<div class="r w"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b>' + tag + '</div><small>' + txt + '</small>' + (r.items ? '<small>🫙 ' + esc(r.items) + '</small>' : '')
+    return '<div class="r w" data-retid="' + esc(r.id) + '"><div class="l1"><b>' + esc(r.ped) + ' · ' + esc(r.nombre) + '</b>' + tag + '</div><small>' + txt + '</small>' + (r.items ? '<small>🫙 ' + esc(r.items) + '</small>' : '')
       + (r.mailOk ? acts(B("", 'data-link="' + esc(r.id) + '"', "✉️ Reenviar link"), poner) + (r.waLink ? acts(WA(r.waLink, "💬 Mandarle el link por WhatsApp")) : '') : acts(WA(r.waLink, "💬 WhatsApp"), poner)) + yaRet + '</div>';
   }
 

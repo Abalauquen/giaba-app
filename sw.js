@@ -1,11 +1,11 @@
 /* GIABA instalable · service worker: guarda la app en el celu (abre al instante, y sin señal abre la guardada). */
-var VERSION = "giaba-33c974ef";   // 18/12: + lector del carnet del Club (ferias/jsqr.js) · 03/12: menú y Ferias guardados + «Sin señal · reintentar»
+var VERSION = "giaba-e4378cad";   // 18/12: + lector del carnet del Club (ferias/jsqr.js) · 03/12: menú y Ferias guardados + «Sin señal · reintentar»
 var ARCHIVOS = ["./", "./index.html", "./ferias/index.html", "./ferias/gsr.js", "./ferias/jsqr.js", "./manifest.webmanifest", "./icono.svg", "./icono-192.png", "./icono-512.png", "./web/menu.html", "./web/local.html", "./web/gsr.js", "./web/gsr-v2.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); })); })
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION && k !== "giaba-ir"; }).map(function (k) { return caches.delete(k); })); })
     .then(function () { return self.clients.claim(); }));
 });
 // con señal: siempre la versión nueva (si tarda más de 3 s o no hay señal, la guardada en el celu)
@@ -46,7 +46,9 @@ self.addEventListener("notificationclick", function (e) {
   var dd = e.notification.data || {}, u = dd.u || "./web/menu.html";
   if (e.action && dd.acc) { var i = +String(e.action).slice(1); if (dd.acc[i]) u = dd.acc[i]; }
   var url = new URL(u, self.registration.scope).href;
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (cs) {
+  // 29/12: la dirección queda anotada en el buzón «giaba-ir»: si el celu abre la app en el inicio o la trae sin moverla, la pantalla la lee y va
+  var anotar = caches.open("giaba-ir").then(function (c) { return c.put("/__ir", new Response(JSON.stringify({ u: url, t: Date.now() }), { headers: { "Content-Type": "application/json" } })); }).catch(function () {});
+  e.waitUntil(anotar.then(function () { return self.clients.matchAll({ type: "window", includeUncontrolled: true }); }).then(function (cs) {
     for (var k = 0; k < cs.length; k++) { if (cs[k].url === url && "focus" in cs[k]) return cs[k].focus(); }
     // 26/12 (Lucas: el aviso abría el inicio en vez de la venta): si la app ya está abierta en otra pantalla, se la trae y se la manda a la
     // dirección del aviso (navigate; si el celu no lo deja, la página se mueve sola con el mensaje «ir»)

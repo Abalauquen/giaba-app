@@ -2220,6 +2220,34 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     var u = new URLSearchParams(location.search), ir = u.get('ir'), app = u.get('app');
     if (ir && app) localStorage.setItem('giaba_ir', JSON.stringify({ app: app, sel: ir, t: Date.now() }));
   } catch (e) {}
+  // 29/12 (Lucas: el aviso «Canceló un retiro» lo llevó al inicio igual): arreglo de fondo, sin depender de lo que haga cada celu al tocar
+  // el aviso. El aviso deja anotada su dirección (buzón «giaba-ir», 2 minutos); cualquier pantalla de GIABA que se abra o vuelva adelante
+  // la lee, la borra y va ahí. Si ya está en esa dirección, solo la borra.
+  function irPendiente() {
+    try {
+      if (!window.caches) return;
+      caches.open('giaba-ir').then(function (c) {
+        return c.match('/__ir').then(function (r) {
+          if (!r) return;
+          return r.json().then(function (d) {
+            return c.delete('/__ir').then(function () {
+              if (!d || !d.u || Date.now() - (d.t || 0) > 120000) return;
+              var dest = new URL(d.u, location.href);
+              if (dest.origin !== location.origin) return;
+              if (dest.search === location.search && dest.hash === location.hash) return;
+              location.href = dest.href;
+            });
+          });
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  irPendiente();
+  try {
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') irPendiente(); });
+    window.addEventListener('focus', irPendiente);
+    window.addEventListener('pageshow', irPendiente);
+  } catch (e) {}
   try {
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e && e.data; if (d && d.ir && typeof d.ir === 'string' && d.ir.indexOf(location.origin) === 0 && d.ir !== location.href) location.href = d.ir;

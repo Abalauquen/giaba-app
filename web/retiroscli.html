@@ -364,6 +364,34 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     var u = new URLSearchParams(location.search), ir = u.get('ir'), app = u.get('app');
     if (ir && app) localStorage.setItem('giaba_ir', JSON.stringify({ app: app, sel: ir, t: Date.now() }));
   } catch (e) {}
+  // 29/12 (Lucas: el aviso «Canceló un retiro» lo llevó al inicio igual): arreglo de fondo, sin depender de lo que haga cada celu al tocar
+  // el aviso. El aviso deja anotada su dirección (buzón «giaba-ir», 2 minutos); cualquier pantalla de GIABA que se abra o vuelva adelante
+  // la lee, la borra y va ahí. Si ya está en esa dirección, solo la borra.
+  function irPendiente() {
+    try {
+      if (!window.caches) return;
+      caches.open('giaba-ir').then(function (c) {
+        return c.match('/__ir').then(function (r) {
+          if (!r) return;
+          return r.json().then(function (d) {
+            return c.delete('/__ir').then(function () {
+              if (!d || !d.u || Date.now() - (d.t || 0) > 120000) return;
+              var dest = new URL(d.u, location.href);
+              if (dest.origin !== location.origin) return;
+              if (dest.search === location.search && dest.hash === location.hash) return;
+              location.href = dest.href;
+            });
+          });
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  irPendiente();
+  try {
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') irPendiente(); });
+    window.addEventListener('focus', irPendiente);
+    window.addEventListener('pageshow', irPendiente);
+  } catch (e) {}
   try {
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e && e.data; if (d && d.ir && typeof d.ir === 'string' && d.ir.indexOf(location.origin) === 0 && d.ir !== location.href) location.href = d.ir;
@@ -417,7 +445,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       + '<div class="card"><div class="card-t"><span>🫙 Pedido ' + esc(R.ped) + '</span><small>' + esc(R.comprado) + '</small></div>' + (R.items ? '<span class="hint">' + esc(R.items) + '</span>' : '')
       + '<div class="hint">' + (R.nombre ? 'A nombre de <b>' + esc(R.nombre) + '</b> · ' : '') + 'WhatsApp <b>' + esc(S.wa || "—") + '</b> <button class="btn sm" style="display:inline-flex;min-height:40px;margin-left:6px" data-edwa>Cambiar</button></div>'
       + (S.edWa ? '<input class="inp" id="iWa" inputmode="tel" value="' + esc(S.wa) + '" placeholder="11 5555-1234">' : '') + '</div>'
-      + '<button class="opt" data-go="c2"><span class="row"><span class="ic">🏠</span><span style="flex:1"><b>Depósito Saavedra</b><span class="hint">Lunes a viernes · 10 a 13 h y 15 a 19 h · elegís día y hora</span></span><span style="font-size:22px;font-weight:800;color:var(--ink-soft)">›</span></span></button>'
+      + '<button class="opt" data-go="c2"><span class="row"><span class="ic">🏠</span><span style="flex:1"><b>Depósito Saavedra</b><span class="hint">Lunes a viernes · 11 a 19 h · elegís día y hora</span></span><span style="font-size:22px;font-weight:800;color:var(--ink-soft)">›</span></span></button>'
       + (R.soloDep ? '' : '<button class="opt" data-go="f2"><span class="row"><span class="ic">🎪</span><span style="flex:1"><b>En una feria</b><span class="hint">Elegís una de las ferias de estos días y pasás por nuestro puesto</span></span><span style="font-size:22px;font-weight:800;color:var(--ink-soft)">›</span></span></button>')
       + '<div class="hint">Todo viene cargado desde tu compra' + (R.soloDep ? ' en Mercado Libre' : ' en la tienda') + ': no tenés que completar nada.</div>';
   }
@@ -444,7 +472,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     let h = '<div class="top"><button class="back" data-go="' + (R.vigente ? "c4" : "c1") + '">‹ Volver</button><span class="step">' + esc(R.ped) + '</span></div><h2>¿Cuándo pasás?</h2><div class="sub">Tocá el día y elegí la hora. Abrimos de lunes a viernes; podés elegir de hoy hasta el viernes que viene.</div>';
     DIAS.forEach(function(d){ const ok = d.horas.length > 0, on = S.dia === d.fecha;
       h += '<div class="card" style="padding:0;gap:0;' + (on ? 'border:2px solid var(--accent)' : '') + (ok ? '' : ';opacity:.5') + '"><button class="chip" style="width:100%;border:0;justify-content:space-between;min-height:56px;' + (on ? 'background:var(--accent-soft);color:#7a5c00' : '') + '" ' + (ok ? 'data-dia="' + d.fecha + '"' : 'disabled') + '><span>' + esc(d.t) + '</span><small>' + (ok ? (on ? "▲" : d.horas.length + " horario" + (d.horas.length === 1 ? "" : "s") + " ▾") : esc(d.motivo || "cerrado")) + '</small></button>';
-      if (on) h += '<div style="padding:12px;display:flex;flex-direction:column;gap:8px">' + [["Mañana","10 a 13 h",d.horas.filter(man)],["Tarde","15 a 19 h",d.horas.filter(function(x){ return !man(x); })]].map(function(t){ const c = t[2].map(hb).join(""); return c ? '<div class="lbl">' + t[0] + ' <small>' + t[1] + '</small></div><div class="chips">' + c + '</div>' : ''; }).join("") + '</div>';
+      if (on) h += '<div style="padding:12px;display:flex;flex-direction:column;gap:8px">' + [["Mañana","11 a 13 h",d.horas.filter(man)],["Tarde","14 a 19 h",d.horas.filter(function(x){ return !man(x); })]].map(function(t){ const c = t[2].map(hb).join(""); return c ? '<div class="lbl">' + t[0] + ' <small>' + t[1] + '</small></div><div class="chips">' + c + '</div>' : ''; }).join("") + '</div>';
       h += '</div>'; });
     if (!DIAS.some(function(d){ return d.horas.length; })) h += '<div class="wrb">Por ahora no tenemos horarios libres 🙈. Escribinos por WhatsApp y lo coordinamos.</div>';
     h += '<div class="hint">Necesitamos un ratito para preparar tu pedido: por eso los horarios arrancan 2 horas después de que entrás, y si compraste hoy, podés pasar desde mañana.</div>';

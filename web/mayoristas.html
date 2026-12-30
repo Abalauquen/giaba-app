@@ -379,6 +379,35 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 .cm-chip button{border:1px solid var(--line,#ddd);background:transparent;border-radius:999px;padding:4px 10px;font-size:12px;color:inherit}
 .cm-opc[hidden]{display:none}.cm-opc{display:flex;flex-wrap:wrap;gap:6px}.cm-opc button{border:1px solid var(--line,#ddd);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;color:inherit}
 .cm-opc button.on{background:var(--ink,#1d1e1b);color:var(--bg,#fff);border-color:transparent}
+/* 30/12 · 📋 Pegar el mensaje del cliente (mockup aprobado por Lucas 30/12) */
+textarea.v3-txt{height:230px;padding:12px 14px;line-height:1.45;resize:vertical;font-size:16px}
+.pp-it{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:14px;background:var(--bg);border-left:6px solid var(--good)}
+.pp-it.y{border-left-color:var(--accent)}
+.pp-it .n{flex:1;min-width:0;font-weight:800;font-size:16px;font-family:'Manrope',sans-serif;line-height:1.25}
+.pp-it .n small{display:block;font:500 14px 'IBM Plex Sans',sans-serif;color:var(--ink-soft);margin-top:3px}
+.pp-q{display:flex;align-items:center;gap:6px}
+.pp-q button{width:44px;height:44px;border-radius:12px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font:800 22px Manrope,sans-serif;cursor:pointer}
+.pp-q b{min-width:30px;text-align:center;font:800 19px 'IBM Plex Mono',monospace}
+.pp-sec{font:800 14px Manrope,sans-serif;color:var(--ink-mid);margin-top:4px;display:flex;justify-content:space-between;gap:8px}
+.pp-preg{background:var(--accent-soft);border:2px solid var(--accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.pp-preg b{font-family:'Manrope',sans-serif;font-size:16px;color:var(--accent)}
+.pp-f{display:flex;flex-direction:column;gap:4px}
+.pp-f input{height:50px;border-radius:12px;border:2px solid var(--line-2);background:#000;color:var(--ink);font:500 16px 'IBM Plex Sans',sans-serif;padding:0 12px}
+.pp-f.det input{border-color:var(--good)}
+.pp-f.det .label::after{content:" ✓ del mensaje";color:var(--good);font-weight:800}
+.pp-f.arc input{border-color:#8cc8ff}
+.pp-f.arc .label::after{content:" ✓ de ARCA";color:#8cc8ff;font-weight:800}
+.pp-cmp{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
+.pp-cmp div{flex:1;font-size:15px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.pp-cmp s{color:var(--ink-soft)}
+.pp-sw{width:58px;height:34px;border-radius:99px;background:var(--line-2);position:relative;cursor:pointer;flex-shrink:0;border:0}
+.pp-sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.15s}
+.pp-sw.on{background:var(--good)}.pp-sw.on::after{left:28px}
+.pp-raro{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.pp-raro span{flex:1 1 140px;font:500 15px 'IBM Plex Mono',monospace;color:var(--ink-mid);overflow-wrap:anywhere}
+.pp-raro button{min-height:44px;border-radius:12px;border:2px solid var(--line-2);background:var(--surface);color:var(--ink);font:800 14px Manrope,sans-serif;padding:0 12px;cursor:pointer}
+.pp-arca{border:2px solid #8cc8ff;background:#17283a;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.4}
+.pp-arca.err{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
 </style>
 <!-- GIABA v3 · estilo común de TODAS las pantallas (aprobado 22/10). Se incluye en cada Index*.html; cambiar acá cambia toda la app. -->
 <script>
@@ -1087,9 +1116,28 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="topbar"><button class="back" data-home data-lbl="Mayoristas"></button><span class="pill s2" style="margin-left:auto">Nuevo pedido · paso 1 de 4</span></div>
   <h1 class="v3-h1">¿Qué cliente?</h1>
   <button class="btn" id="cliSeguir" hidden></button>
+  <button class="v3-btn y" id="cliPegar" type="button" style="font-size:18px">📋 Pegar el mensaje del cliente</button>
   <input class="v3-txt" id="cliBuscar" placeholder="🔍 Nombre, CUIT o teléfono" autocomplete="off">
   <div class="v3-col" id="cliList"></div>
   <button class="v3-btn ol" id="cliNuevo" type="button">+ Cliente nuevo</button>
+</div>
+
+<!-- 30/12 · 📋 Pegar el mensaje del cliente (mockup aprobado 30/12) -->
+<div id="s-pegar" class="screen" hidden>
+  <div class="topbar"><button class="back" id="pgBack" data-lbl="Atrás"></button><span class="pill s2" style="margin-left:auto">Nuevo pedido · paso 1 de 4</span></div>
+  <h1 class="v3-h1">Pegar el mensaje</h1>
+  <div class="v3-hint">Copiá el WhatsApp del cliente (sus datos, el pedido o las dos cosas) y pegalo acá. GIABA arma el pedido y te muestra qué entendió antes de guardar nada.</div>
+  <textarea class="v3-txt" id="pgTxt" placeholder="Pegá acá el mensaje…"></textarea>
+  <button class="btn" id="pgLeer" type="button">Leer el mensaje</button>
+</div>
+<div id="s-pegar2" class="screen" hidden>
+  <div class="topbar"><button class="back" id="pg2Back" data-lbl="Mensaje"></button><span class="pill s2" style="margin-left:auto">Lo que entendí</span></div>
+  <h1 class="v3-h1">Revisá y seguí</h1>
+  <div class="v3-card" id="pgCli"></div>
+  <div class="v3-card" id="pgProd"></div>
+  <div class="v3-card" id="pgRaro" hidden></div>
+  <div class="v3-sticky"><button class="btn" id="pgSeguir" type="button"></button>
+    <div class="v3-hint" style="text-align:center">Todavía no se guarda nada: sigue el pedido normal (depósito, envío, cobro).</div></div>
 </div>
 
 <div id="s-clinew" class="screen" hidden>
@@ -1437,8 +1485,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("tabMin").href = GIABA_BASE_URL + (GIABA_BASE_URL.indexOf("?") === -1 ? "?" : "&") + "app=minoristas"; // pestaña Minoristas
   el("goComandas").href = GIABA_BASE_URL + (GIABA_BASE_URL.indexOf("?")===-1?"?":"&") + "app=comandas";
 
-  const SC = ["noauth","home","cli","clinew","ped","prod","env","cob","res","det","cobrar","anular","int","intdet","intnew"];
-  function show(n){ SC.forEach(function(s){ el("s-"+s).hidden = s!==n; }); window.scrollTo(0,0); }
+  const SC = ["noauth","home","cli","pegar","pegar2","clinew","ped","prod","env","cob","res","det","cobrar","anular","int","intdet","intnew"];
+  function show(n){ if (n === "home") PEG_PEND = null; SC.forEach(function(s){ el("s-"+s).hidden = s!==n; }); window.scrollTo(0,0); }
   document.querySelectorAll("[data-home]").forEach(function(b){ b.addEventListener("click", function(){ show("home"); cargarPedidos(); }); });
 
   const A = lsGet("giaba_auth", null);
@@ -1928,7 +1976,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // ---- Clientes: buscar y editar (mail, CUIT, dirección…) sin armar una venta ----
   let CLI_MODO = "venta";
   el("goClientes").addEventListener("click", function(){
-    CLI_MODO = "editar"; el("cliBuscar").value = ""; el("cliSeguir").hidden = true;
+    CLI_MODO = "editar"; el("cliBuscar").value = ""; el("cliSeguir").hidden = true; el("cliPegar").hidden = true;
     el("s-cli").querySelector("h1").textContent = "Clientes"; el("s-cli").querySelector(".pill").textContent = "Buscar y editar";
     if (!DATOS){ el("cliList").innerHTML = '<div class="empty">Cargando…</div>'; show("cli"); cargarDatos().then(pintarClientes); } else { pintarClientes(); show("cli"); }
   });
@@ -1942,8 +1990,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("goNueva").addEventListener("click", function(){
     CLI_MODO = "venta"; el("s-cli").querySelector("h1").textContent = "¿Qué cliente?"; el("s-cli").querySelector(".pill").textContent = "Nuevo pedido · paso 1 de 4"; el("cnTitulo").textContent = "Cliente nuevo"; el("cnOk").textContent = "Guardar y armar pedido";
     if (V && V.cli && V.items && V.items.length && !V.borrador && !V.editId){ bzAuto("Sin terminar · "); toast("La venta que estabas armando quedó en borradores"); }
-    V = { cli: null, deposito: "CABA", items: [], editId: null };
-    el("cliBuscar").value = ""; el("cbNota").value = ""; pintarSeguir();
+    V = { cli: null, deposito: "CABA", items: [], editId: null }; PEG_PEND = null;
+    el("cliBuscar").value = ""; el("cbNota").value = ""; pintarSeguir(); el("cliPegar").hidden = false;
     if (!DATOS){ el("cliList").innerHTML = '<div class="empty">Cargando…</div>'; show("cli"); cargarDatos().then(pintarClientes); }
     else { pintarClientes(); show("cli"); cargarDatos().then(pintarClientes); }
   });
@@ -2095,6 +2143,281 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     });
   });
 
+  // ===== 30/12 · 📋 Pegar el mensaje del cliente (mockup aprobado por Lucas 30/12) =====
+  // Sin inteligencia artificial: lee el texto con reglas (sabores, tamaños, cantidades, CUIT, teléfono, mail…). Si el cliente es nuevo y trae
+  // CUIT, consulta ARCA al toque (nombre, IVA y domicilio). Las palabras que no entiende, si le decís qué producto es, las aprende para todos.
+  let PEG = null, PEG_PEND = null, PEG_ALIAS = [];
+  const PEG_SAB = {FRA:['frambuesa','frambuesas','frambu','framb','fram'],FDB:['frutos del bosque','frutos rojos','f bosque','fdb','frutos','bosque'],BOY:['boysenberry','boysen','boysem','boisen'],
+    ZAR:['zarzamora','zarza'],SAU:['sauco'],MOS:['rosa mosqueta','mosqueta'],FRU:['frutilla','frutillas'],MZN:['manzana con canela','manzana c canela','manzana'],MOR:['mora','moras'],
+    GUI:['guinda','guindas'],ARA:['arandanos','arandano'],CAS:['cassis'],GRO:['grosella','grosellas'],CAL:['calafate'],CIR:['ciruela','ciruelas'],MEM:['membrillo']};
+  const PEG_NUM = {un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,quince:15,veinte:20};
+  const PEG_CHAR = /\b(hola|buen[oa]s|gracias|saludos|cotizaci|necesito los|siguientes datos|pedido \d+|pedido n|abrazo)\b/;
+  const PEG_PROV = ['buenos aires','caba','capital federal','catamarca','chaco','chubut','cordoba','corrientes','entre rios','formosa','jujuy','la pampa','la rioja','mendoza','misiones','neuquen','rio negro','salta','san juan','san luis','santa cruz','santa fe','santiago del estero','tierra del fuego','tucuman'];
+  const PEG_SUR = /chubut|rio negro|neuquen|santa cruz|tierra del fuego/;
+  const pgNorm = function(s){ return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/c\/\s*/g,'con ').replace(/([a-z])\./g,'$1 ').replace(/[^a-z0-9.,@\/ +-]/g,' ').replace(/\s+/g,' ').trim(); };
+  // la palabra que se aprende: sin números, medidas ni «de/la/el/x» (así «dulce de la abuela x2» y «dulce abuela 3» son lo mismo)
+  function pgClave(s){ return pgNorm(s).replace(/\d+([.,]\d+)?\s*(kilos?|kgs?|k|grs?|gramos|g|u|unidades)?\b/g, ' ').replace(/\b(x|de|del|la|las|el|los|con|y)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function pgLev(a,b){ if (Math.abs(a.length-b.length)>1) return 9; const d=[]; for(let i=0;i<=a.length;i++){d[i]=[i]} for(let j=0;j<=b.length;j++)d[0][j]=j;
+    for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+  function pgSabNombre(k){ const p = DATOS && DATOS.productos.filter(function(x){ return String(x.sku).split('-')[1] === k; })[0]; return p ? p.sabor : k; }
+  function pgSabor(t){
+    let best = null;
+    const tc = ' ' + pgClave(t) + ' ';
+    PEG_ALIAS.forEach(function(a){ if (a && a.w && a.k && tc.indexOf(' ' + a.w + ' ') !== -1 && (!best || a.w.length > best.a.length)) best = { k: a.k, a: a.w, exacto: true }; });
+    for (const k in PEG_SAB) for (const a of PEG_SAB[k]) { const re = new RegExp('(^| )' + a.replace(/ /g,' ?') + '( |$)'); if (re.test(t) && (!best || a.length > best.a.length)) best = { k: k, a: a, exacto: true }; }
+    if (best) return best;
+    for (const w of t.split(' ')) if (w.length >= 5) for (const k in PEG_SAB) for (const a of PEG_SAB[k]) if (a.indexOf(' ') === -1 && a.length >= 5 && pgLev(w,a) <= 1) return { k: k, a: w, exacto: false };
+    return null;
+  }
+  function pgTam(t){
+    let m;
+    if ((m=t.match(/(\d)\s*(?:kilos?|kg|k)\s*700/))) return {g:3700,txt:m[0]};
+    if ((m=t.match(/(\d+[.,]\d+)\s*(kilos?|kgs?|k)\b/))) return {g:Math.round(parseFloat(m[1].replace(',','.'))*1000),txt:m[0]};
+    if ((m=t.match(/\b(\d)\s*(kilos?|kgs?|k)\b/))) return {g:+m[1]*1000,txt:m[0]};
+    if ((m=t.match(/\b(\d{2,4})\s*(grs?|gramos|g)\b/))) return {g:+m[1],txt:m[0]};
+    if ((m=t.match(/\bmedio kilo\b|\b1\/2 ?k/))) return {g:454,txt:m[0]};
+    if ((m=t.match(/\bgigante\b|\bbalde\b/))) return {g:3700,txt:m[0]};
+    if ((m=t.match(/\bmangas?\b/))) return {g:4000,txt:m[0]};
+    if ((m=t.match(/\bminis?\b/))) return {g:40,txt:m[0]};
+    if ((m=t.match(/\b(diet|dietetic[oa]s?|sin azucar)\b/))) return {g:210,diet:true,txt:m[0]};
+    if ((m=t.match(/\b(40|300|450|454|500|830|210|290|3700)\b/))) return {g:+m[1],txt:m[0],suelto:true};
+    return null;
+  }
+  function pgSku(k, g, diet){
+    if (k === 'MEM') return g >= 2000 ? 'DUL-MEM-' + (g >= 4000 ? 4000 : 2000) : 'DUL-MEM-500';
+    if (g === 450 || g === 500) g = 454;
+    if (diet || g === 210 || g === 290) return 'DIE-' + k + '-' + (g === 290 ? 290 : 210);
+    return 'DUL-' + k + '-' + g;
+  }
+  function pgCant(t, tt){
+    let s = t; if (tt) s = s.replace(tt.txt, ' ');
+    const m = s.match(/(?:^| |x)(\d{1,3})(?= |u|$|x)/); if (m) return +m[1];
+    for (const w of s.split(' ')) if (PEG_NUM[w]) return PEG_NUM[w];
+    return null;
+  }
+  function pgLeer(txt){
+    const L = String(txt).split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+    const C = {}, items = [], raros = [], secciones = [], sinNombre = []; let tamAct = null, sec = null;
+    const lab = {nombre:/^nombre$/,apellido:/^apellido$/,doc:/dni|cuit/,iva:/resp|monotrib|iva/,negocio:/negocio|comercio|razon/,loc:/localidad|ciudad/,prov:/provincia/,cp:/postal|^cp$/,dir:/direcci|domicilio/,ref:/referencia/,mail:/mail|correo/,tel:/tel|celular|whats/};
+    L.forEach(function(raw){
+      const lin = raw.replace(/^[*•\-\s]+/,'');
+      const kv = lin.match(/^([^:]{2,30}):\s*(.*)$/);
+      if (kv){ const k = pgNorm(kv[1]); for (const c in lab) if (lab[c].test(k)) { if (kv[2].trim()) C[c] = kv[2].trim(); return; } }
+      const t = pgNorm(lin), dig = lin.replace(/[^\d]/g,'');
+      if (/@/.test(lin)){ C.mail = lin.match(/\S+@\S+/)[0]; return; }
+      if (/^(monotributo|monotributista|responsable inscripto|resp\.? insc.*|consumidor final|exento)$/i.test(t)){ C.iva = lin; return; }
+      if (/^cp\W*\d{4}/i.test(t)){ C.cp = dig; return; }
+      if (/^[\d\s+().-]+$/.test(lin)){
+        if (dig.length === 11 && /^(20|23|24|27|30|33|34)/.test(dig)) { C.doc = dig; return; }
+        if (dig.length >= 7 && dig.length <= 8) { C.doc = dig; return; }
+        if (dig.length >= 10 && dig.length <= 13) { C.tel = dig; return; }
+      }
+      if (PEG_PROV.indexOf(t) !== -1) { C.prov = lin; if (sinNombre.length && !C.loc) C.loc = sinNombre.pop(); return; }
+      const sb = pgSabor(t), tt = pgTam(t), q = pgCant(t, tt);
+      if (sb){
+        const g = tt ? tt.g : (tamAct && tamAct.g);
+        const it = { k: sb.k, g: g || null, diet: !!(tt ? tt.diet : tamAct && tamAct.diet), q: q, linea: lin, fuzzy: !sb.exacto ? sb.a : '', sec: sec };
+        if (!g) it.faltaTam = true; if (q == null) it.faltaQ = true;
+        items.push(it); return;
+      }
+      if (tt){ tamAct = tt; sec = { g: tt.g, diet: tt.diet, esperado: pgCant(t, tt) }; secciones.push(sec); return; }
+      if (/\bde cada una?\b|\bc\/u\b|\bde cada sabor\b/.test(t) && q){ items.filter(function(x){ return x.faltaQ; }).forEach(function(x){ x.q = q; x.faltaQ = false; }); return; }
+      if (PEG_CHAR.test(t) || /\?$/.test(lin)) return;
+      if (/^[a-zñ .'-]+ \d{1,5}( |$)/i.test(t)) { C.dir = lin; return; }
+      if (/^[a-zA-ZñÑáéíóúÁÉÍÓÚ .'-]{2,40}$/.test(lin) && lin.split(' ').length <= 4) { sinNombre.push(lin); return; }
+      raros.push(lin);
+    });
+    if (sinNombre.length){
+      if (!C.nombre) C.nombre = sinNombre.shift();
+      if (!C.apellido && sinNombre.length && sinNombre[0].split(' ').length === 1) C.apellido = sinNombre.shift();
+      if (!C.negocio && sinNombre.length) C.negocio = sinNombre.shift();
+      if (!C.loc && sinNombre.length) C.loc = sinNombre.shift();
+      sinNombre.forEach(function(x){ raros.push(x); });
+    }
+    if (C.doc) C.doc = C.doc.replace(/\D/g,'');
+    if (C.tel) C.tel = C.tel.replace(/\D/g,'');
+    items.forEach(pgRevisarSku);
+    return { C: C, items: items, raros: raros, secciones: secciones, sw: {}, arca: null };
+  }
+  // el SKU tiene que existir (ej. no hay Cassis 830 g): si no, se pregunta el tamaño
+  function pgRevisarSku(x){ if (x.g && !prodBySku(pgSku(x.k, x.g, x.diet))){ x.noHay = pgSabNombre(x.k) + ' ' + (x.g >= 1000 ? String(x.g / 1000).replace('.', ',') + ' kg' : x.g + ' g'); x.faltaTam = true; } else if (x.g) { x.noHay = ''; x.faltaTam = false; } }
+  // ¿ya es cliente? por CUIT/DNI (el DNI está dentro del CUIT), teléfono o mail
+  function pgBuscarCli(C){
+    const d = C.doc || '', tel = (C.tel || '').slice(-10), mail = pgNorm(C.mail || '');
+    return DATOS.clientes.filter(function(c){ const cu = String(c.cuit || '').replace(/\D/g,'');
+      return (d && cu && (cu === d || (d.length <= 8 && cu.slice(2,10).replace(/^0+/,'') === d.replace(/^0+/,'')))) || (tel.length >= 8 && String(c.tel || '').replace(/\D/g,'').slice(-10) === tel) || (mail && pgNorm(c.email || '') === mail); })[0];
+  }
+  const PG_IVAS = ['Resp. Inscripto','Monotributo','Cons. final','Exento'];
+  function pgIvaDe(txt){ const iv = pgNorm(txt || ''); return /inscr/.test(iv) ? 'Resp. Inscripto' : /monotrib/.test(iv) ? 'Monotributo' : /consumidor/.test(iv) ? 'Cons. final' : /exento/.test(iv) ? 'Exento' : ''; }
+  function pgCampos(){
+    const C = PEG.C, A = PEG.arca && PEG.arca.status === 'ok' ? PEG.arca : null;
+    if (!PEG.f){
+      PEG.f = { nombre: [C.nombre, C.apellido].filter(Boolean).join(' '), negocio: C.negocio || C.ref || '', doc: C.doc || '', tel: C.tel || '', mail: C.mail || '', dir: C.dir || '', loc: C.loc || '', prov: C.prov || '', cp: C.cp || '' };
+      PEG.de = {}; Object.keys(PEG.f).forEach(function(k){ if (PEG.f[k]) PEG.de[k] = 'det'; });
+      PEG.iva = pgIvaDe(C.iva);
+    }
+    if (A && !PEG.arcaPuesto){
+      PEG.arcaPuesto = true;
+      if (A.nombre){ PEG.f.nombre = A.nombre; PEG.de.nombre = 'arc'; }
+      if (A.cuit){ PEG.f.doc = A.cuit; PEG.de.doc = 'arc'; }
+      if (A.iva) PEG.iva = A.iva;
+      if (A.localidad && !PEG.f.loc){ PEG.f.loc = A.localidad; PEG.de.loc = 'arc'; }
+      if (A.provincia && !PEG.f.prov){ PEG.f.prov = A.provincia; PEG.de.prov = 'arc'; }
+      if (A.cp && !PEG.f.cp){ PEG.f.cp = A.cp; PEG.de.cp = 'arc'; }
+      if (A.domFiscal && !PEG.f.dir){ PEG.f.dir = A.domFiscal; PEG.de.dir = 'arc'; }
+    }
+  }
+  function pgArca(){
+    const c = String(PEG.C.doc || '').replace(/\D/g, '');
+    if (c.length !== 11 || PEG.arca) return;
+    PEG.arca = { buscando: true };
+    run('consultarCuitVM', c).then(function(r){ if (!PEG) return; PEG.arca = r || { status: 'error', msg: 'No se pudo consultar ARCA' }; pgPintar(); });
+  }
+  function pgPintar(){
+    const C = PEG.C, items = PEG.items, cli = PEG.cli = pgBuscarCli(C);
+    let h = '';
+    if (cli){
+      h += '<div class="v3-ct">✓ Ya es cliente</div><div style="font:800 20px Manrope,sans-serif">' + esc(cli.nombre) + '</div><div class="v3-hint">Lo encontré por ' + (C.doc ? 'el CUIT/DNI' : (C.tel ? 'el teléfono' : 'el mail')) + '. Lista ' + esc(cli.lista) + ' · ' + esc(cli.iva || '') + '</div>';
+      const dif = [], dirMsg = [C.dir, C.loc].filter(Boolean).join(', ') + (C.prov ? ' (' + C.prov + ')' : '');
+      if (C.dir && pgNorm(cli.direccion || '').indexOf(pgNorm(C.dir).slice(0, 8)) < 0) dif.push(['dir', 'Dirección de entrega', cli.direccion, dirMsg]);
+      if (C.mail && pgNorm(C.mail) !== pgNorm(cli.email || '')) dif.push(['mail', 'Mail', cli.email, C.mail]);
+      if (C.tel && String(cli.tel || '').replace(/\D/g,'').slice(-10) !== C.tel.slice(-10)) dif.push(['tel', 'Teléfono', cli.tel, C.tel]);
+      PEG.dif = dif;
+      if (dif.length){
+        h += '<div class="v3-lbl">El mensaje trae datos distintos a los guardados</div>';
+        dif.forEach(function(d){ h += '<div class="pp-cmp"><div><b>' + d[1] + '</b><br><s>' + esc(d[2] || '(vacío)') + '</s><br>→ ' + esc(d[3]) + '</div><button class="pp-sw' + (PEG.sw[d[0]] ? ' on' : '') + '" type="button" data-pgsw="' + d[0] + '" aria-label="Actualizar ' + d[1] + '"></button></div>'; });
+        h += '<div class="v3-hint">Prendé el interruptor para guardarlo en el cliente. Apagado: queda como está' + (dif.some(function(d){ return d[0] === 'dir'; }) ? ' (la dirección nueva se usa solo para este pedido)' : '') + '.</div>';
+      }
+    } else if (Object.keys(C).length){
+      pgCampos(); pgArca();
+      h += '<div class="v3-ct">+ Cliente nuevo</div><div class="v3-hint">No está en GIABA. Revisá los datos: los verdes salieron del mensaje' + (PEG.arca && PEG.arca.status === 'ok' ? ' y los celestes, de ARCA' : '') + '.</div>';
+      if (PEG.arca && PEG.arca.buscando) h += '<div class="pp-arca">🔎 Buscando el CUIT en ARCA…</div>';
+      else if (PEG.arca && PEG.arca.status === 'ok') h += '<div class="pp-arca"><b>✓ ARCA: ' + esc(PEG.arca.nombre) + '</b><span>' + esc([PEG.arca.condicion, PEG.arca.estado].filter(Boolean).join(' · ')) + '</span>'
+        + (PEG.arca.yaExiste ? '<span style="color:var(--warn);font-weight:700">Ya tenés un cliente con ese CUIT: ' + esc(PEG.arca.yaExiste) + '</span>' : '') + '</div>';
+      else if (PEG.arca) h += '<div class="pp-arca err">' + esc(PEG.arca.msg || 'No se pudo consultar ARCA') + ' · completá la condición de IVA a mano.</div>';
+      else if (PEG.f.doc && PEG.f.doc.length <= 8) h += '<div class="v3-hint">Trae DNI, no CUIT: ARCA no se puede consultar. Si no tiene CUIT, va como <b>Consumidor final</b> (factura B).</div>';
+      [['nombre','Nombre y apellido'],['negocio','Negocio'],['doc','CUIT o DNI'],['tel','Teléfono'],['mail','Mail'],['dir','Dirección de entrega'],['loc','Localidad'],['prov','Provincia'],['cp','Código postal']].forEach(function(f){
+        h += '<label class="pp-f' + (PEG.de[f[0]] ? ' ' + PEG.de[f[0]] : '') + '"><span class="label">' + f[1] + '</span><input data-pgf="' + f[0] + '" value="' + esc(PEG.f[f[0]] || '') + '"></label>'; });
+      h += '<span class="label" style="font-size:14px">Condición frente al IVA</span><div class="v3-seg">' + PG_IVAS.map(function(x){ return '<div class="' + (x === PEG.iva ? 'on' : '') + '" data-pgiva="' + x + '" role="button">' + x + '</div>'; }).join('') + '</div>';
+      h += '<button class="v3-btn ol" type="button" data-pgotro>Es otro cliente que ya tengo: elegirlo</button>';
+    } else {
+      h += '<div class="v3-ct">¿Qué cliente?</div><div class="v3-hint">El mensaje no trae datos del cliente: lo elegís en el paso siguiente.</div>';
+    }
+    el('pgCli').innerHTML = h;
+    // productos
+    let p = '<div class="v3-ct">Productos</div>';
+    if (!items.length) p += '<div class="v3-hint">No encontré productos en el mensaje. Los agregás en el paso siguiente, como siempre.</div>';
+    const sinTam = items.filter(function(x){ return x.faltaTam; });
+    if (sinTam.length){
+      p += '<div class="pp-preg"><b>' + (sinTam.length > 1 ? 'Estos ' + sinTam.length + ' no dicen el tamaño (o no lo tenemos): ¿de qué tamaño son?' : 'Este no dice el tamaño (o no lo tenemos): ¿de qué tamaño es?') + '</b><div class="v3-hint" style="color:var(--ink-mid)">'
+        + sinTam.map(function(x){ return esc(x.noHay ? 'No tenemos ' + x.noHay : pgSabNombre(x.k)); }).join(' · ') + '</div><div class="v3-tams">'
+        + [[300,'300 g'],[454,'454 g'],[830,'830 g'],[40,'Mini 40 g'],[3700,'Gigante 3,7 kg'],[4000,'Manga 4 kg']].map(function(z){ return '<div data-pgtam="' + z[0] + '" role="button">' + z[1] + '</div>'; }).join('') + '</div></div>';
+    }
+    const grupos = {}, orden = [];
+    items.forEach(function(x){ if (x.faltaTam) return; const key = (x.diet ? 'Diet ' : '') + (x.g >= 1000 ? (x.g === 3700 ? 'Gigante 3,7 kg' : 'Manga ' + x.g / 1000 + ' kg') : x.g + ' g'); if (!grupos[key]){ grupos[key] = []; orden.push(key); } grupos[key].push(x); });
+    orden.forEach(function(gk){
+      const G = grupos[gk], tot = G.reduce(function(a, x){ return a + (x.q || 0); }, 0), sec = G[0].sec;
+      p += '<div class="pp-sec"><span>' + gk + ' · ' + tot + ' u.</span>' + (sec && sec.esperado ? (sec.esperado === tot ? '<span style="color:var(--good)">✓ el mensaje dice ' + sec.esperado + '</span>' : '<span style="color:var(--warn)">⚠ el mensaje dice ' + sec.esperado + '</span>') : '') + '</div>';
+      G.forEach(function(x){ const i = items.indexOf(x), pr = prodBySku(pgSku(x.k, x.g, x.diet)), nom = pr ? pr.nombre : pgSku(x.k, x.g, x.diet);
+        p += '<div class="pp-it' + (x.faltaQ ? ' y' : '') + '"><div class="n">' + esc(nom) + '<small>' + (x.faltaQ ? '⚠ No dice cuántos: poné la cantidad' : (x.fuzzy ? 'Entendí «' + esc(x.fuzzy) + '» = ' + esc(pgSabNombre(x.k)) : '«' + esc(x.linea) + '»')) + '</small></div><div class="pp-q"><button type="button" data-pgq="' + i + '" data-d="-1">−</button><b>' + (x.q == null ? '?' : x.q) + '</b><button type="button" data-pgq="' + i + '" data-d="1">+</button></div></div>'; });
+    });
+    el('pgProd').innerHTML = p;
+    const rr = el('pgRaro'); rr.hidden = !PEG.raros.length;
+    rr.innerHTML = '<div class="v3-ct">No entendí estas líneas</div><div class="v3-hint">Si alguna es un producto, tocá «Es un producto» y elegí el sabor: GIABA aprende esa palabra para la próxima.</div>'
+      + PEG.raros.map(function(x, i){ return '<div class="pp-raro"><span>' + esc(x) + '</span><button type="button" data-pgign="' + i + '">Ignorar</button><button type="button" data-pges="' + i + '">Es un producto</button>'
+        + (PEG.eligiendo === i ? '<div class="v3-chips" style="flex-basis:100%">' + Object.keys(PEG_SAB).map(function(k){ return '<button class="v3-chip" type="button" data-pgsab="' + k + '">' + esc(pgSabNombre(k)) + '</button>'; }).join('') + '</div>' : '') + '</div>'; }).join('');
+    const listos = items.filter(function(x){ return !x.faltaTam && !x.faltaQ && x.q > 0; }), tu = listos.reduce(function(a, x){ return a + x.q; }, 0), pend = items.filter(function(x){ return x.faltaTam || x.faltaQ; }).length;
+    const b = el('pgSeguir'), nuevo = !cli && Object.keys(C).length;
+    b.textContent = pend ? 'Falta completar ' + pend + (pend > 1 ? ' productos' : ' producto')
+      : nuevo ? '✓ Completar el cliente nuevo y armar el pedido' + (listos.length ? ' (' + tu + ' u.)' : '')
+      : cli ? '✓ Armar el pedido de ' + cli.nombre.split(' - ')[0] + (listos.length ? ' (' + listos.length + ' productos · ' + tu + ' u.)' : '')
+      : '✓ Elegir el cliente' + (listos.length ? ' (' + listos.length + ' productos · ' + tu + ' u.)' : '');
+    b.classList.toggle('off', !!pend);
+  }
+  // los cambios en la pantalla se escuchan una sola vez (delegados)
+  el('pgCli').addEventListener('click', function(e){
+    const sw = e.target.closest('[data-pgsw]'); if (sw){ PEG.sw[sw.dataset.pgsw] = !PEG.sw[sw.dataset.pgsw]; pgPintar(); return; }
+    const iv = e.target.closest('[data-pgiva]'); if (iv){ PEG.iva = iv.dataset.pgiva; pgPintar(); return; }
+    if (e.target.closest('[data-pgotro]')){ PEG_PEND = pgPend(); el('cliBuscar').value = PEG.f && PEG.f.nombre ? PEG.f.nombre.split(' ')[0] : ''; pintarClientes(); show('cli'); toast('Elegí el cliente: los productos del mensaje ya quedan cargados'); }
+  });
+  el('pgCli').addEventListener('input', function(e){ const f = e.target.closest('[data-pgf]'); if (f && PEG && PEG.f){ PEG.f[f.dataset.pgf] = f.value; } });
+  el('pgProd').addEventListener('click', function(e){
+    const t = e.target.closest('[data-pgtam]'); if (t){ const g = +t.dataset.pgtam; PEG.items.forEach(function(x){ if (x.faltaTam){ x.g = g; x.diet = false; pgRevisarSku(x); } }); pgPintar(); return; }
+    const q = e.target.closest('[data-pgq]'); if (q){ const x = PEG.items[+q.dataset.pgq]; x.q = Math.max(0, (x.q || 0) + (+q.dataset.d)); x.faltaQ = false; pgPintar(); }
+  });
+  el('pgRaro').addEventListener('click', function(e){
+    const ig = e.target.closest('[data-pgign]'); if (ig){ PEG.raros.splice(+ig.dataset.pgign, 1); PEG.eligiendo = null; pgPintar(); return; }
+    const es = e.target.closest('[data-pges]'); if (es){ PEG.eligiendo = +es.dataset.pges; pgPintar(); return; }
+    const sb = e.target.closest('[data-pgsab]'); if (sb && PEG.eligiendo != null){
+      const lin = PEG.raros[PEG.eligiendo], w = pgClave(lin);
+      if (!w){ toast('Esa línea no tiene una palabra para aprender', true); return; }
+      PEG_ALIAS = PEG_ALIAS.filter(function(a){ return a.w !== w; }).concat([{ w: w, k: sb.dataset.pgsab }]);
+      run('pegarAliasGuardar', { w: w, k: sb.dataset.pgsab }).then(function(r){ if (!r || r.status !== 'ok') toast('No pude guardar la palabra (igual la uso ahora)', true); });
+      const viejo = PEG; PEG = pgLeer(el('pgTxt').value); PEG.sw = viejo.sw; PEG.arca = viejo.arca; PEG.f = viejo.f; PEG.de = viejo.de; PEG.iva = viejo.iva; PEG.arcaPuesto = viejo.arcaPuesto;
+      toast('Listo: «' + w + '» = ' + pgSabNombre(sb.dataset.pgsab) + ' (ya lo aprendí)'); pgPintar();
+    }
+  });
+  function pgPend(){
+    return { items: PEG.items.filter(function(x){ return !x.faltaTam && !x.faltaQ && x.q > 0; }).map(function(x){ return { sku: pgSku(x.k, x.g, x.diet), q: x.q }; }), dir: '' };
+  }
+  function pegAplicar(pp){
+    let n = 0;
+    (pp.items || []).forEach(function(it){ const p = prodBySku(it.sku); if (!p) return; const pi = precioInfo(p), ya = V.items.filter(function(x){ return x.sku === it.sku; })[0];
+      if (ya) ya.cant += it.q; else enSuLugar(V.items, { sku: p.sku, nombre: p.nombre, cant: it.q, precio: pi.precio, lista: pi.precio, kg: p.kg, pack: pi.pack, min: pi.min }); n += it.q; });
+    if (pp.dir) V.dirPedido = pp.dir;
+    if (n) toast('✓ ' + n + ' u. del mensaje cargadas con el precio de la lista ' + V.cli.lista);
+  }
+  el('cliPegar').addEventListener('click', function(){
+    if (!el('pgTxt').value.trim()) el('pgTxt').value = '';
+    run('getPegarAlias').then(function(r){ if (r && Array.isArray(r.alias)) PEG_ALIAS = r.alias; });
+    show('pegar'); setTimeout(function(){ try { el('pgTxt').focus(); } catch (e) {} }, 60);
+  });
+  el('pgBack').addEventListener('click', function(){ show('cli'); });
+  el('pg2Back').addEventListener('click', function(){ show('pegar'); });
+  el('pgLeer').addEventListener('click', function(){
+    if (!el('pgTxt').value.trim()){ toast('Pegá el mensaje del cliente', true); el('pgTxt').focus(); return; }
+    const seguir = function(){ PEG = pgLeer(el('pgTxt').value); pgPintar(); show('pegar2'); };
+    if (!DATOS){ toast('Cargando los clientes…'); cargarDatos().then(seguir); } else seguir();
+  });
+  el('pgSeguir').addEventListener('click', function(){
+    if (!PEG || el('pgSeguir').classList.contains('off')){ toast('Completá el tamaño o la cantidad de los productos marcados', true); return; }
+    const cli = PEG.cli, C = PEG.C, pp = pgPend();
+    if (cli){
+      const d = (PEG.dif || []).filter(function(x){ return x[0] === 'dir'; })[0];
+      if (d && !PEG.sw.dir) pp.dir = d[3];
+      const cambios = (PEG.dif || []).filter(function(x){ return PEG.sw[x[0]]; });
+      if (cambios.length){
+        const c = cli, nv = { dir: c.direccion, mail: c.email, tel: c.tel };
+        cambios.forEach(function(x){ nv[x[0]] = x[3]; });
+        run('guardarClienteVM', { id: c.id, nombre: c.nombre, cuit: c.cuit || '', tel: nv.tel || '', email: nv.mail || '', iva: c.iva, tipo: c.tipo, zona: c.zona, direccion: nv.dir || '', notaEntrega: c.notaEntrega || '',
+          provincia: c.provincia || '', localidad: c.localidad || '', cp: c.cp || '', domFiscal: c.domFiscal || '', arca: c.arca || '', jurisConv: (c.cm && c.cm.manual === 'cli') ? c.cm.juris : '' }).then(function(r){
+          if (!r || r.status !== 'ok'){ toast((r && r.msg) || 'No pude actualizar el cliente', true); return; }
+          if (r.cliente){ const i = DATOS.clientes.findIndex(function(x){ return x.id === r.cliente.id; }); if (i >= 0) DATOS.clientes[i] = Object.assign({}, DATOS.clientes[i], r.cliente); if (V.cli && V.cli.id === r.cliente.id) V.cli = Object.assign({}, V.cli, r.cliente); }
+          toast('✓ Cliente actualizado: ' + cambios.map(function(x){ return x[1].toLowerCase(); }).join(', '));
+        });
+        cambios.forEach(function(x){ if (x[0] === 'dir') c.direccion = x[3]; if (x[0] === 'mail') c.email = x[3]; if (x[0] === 'tel') c.tel = x[3]; });
+      }
+      PEG_PEND = pp; elegirCliente(cli); return;
+    }
+    if (Object.keys(C).length){
+      // cliente nuevo: se abre el alta de siempre con todo lo del mensaje (y de ARCA) ya puesto; al guardarlo sigue el pedido con los productos
+      const f = PEG.f, A = PEG.arca && PEG.arca.status === 'ok' ? PEG.arca : null, prov = f.prov || '';
+      el('cliNuevo').click();
+      el('cnNombre').value = [f.nombre, f.negocio].filter(Boolean).join(' - ');
+      el('cnCuit').value = f.doc || ''; el('cnTel').value = f.tel || ''; el('cnMail').value = f.mail || '';
+      el('cnDir').value = [f.dir, f.loc && pgNorm(f.dir || '').indexOf(pgNorm(f.loc)) < 0 ? f.loc : ''].filter(Boolean).join(', ');
+      el('cnLoc').value = f.loc || ''; el('cnCp').value = f.cp || '';
+      CN.iva = PEG.iva || (String(f.doc || '').length <= 8 ? 'Cons. final' : 'Monotributo'); CN.zona = PEG_SUR.test(pgNorm(prov)) ? 'Sur' : 'CABA';
+      if (A){ CN.consultado = String(A.cuit || f.doc).replace(/\D/g, ''); CN.arca = A.arca || ''; CN.prov = A.provincia || ''; CN.provManual = !!A.provincia; el('cnDomF').value = A.domFiscal || '';
+        const box = el('cnArcaBox'); box.hidden = false; box.classList.remove('err'); box.innerHTML = '<b>✓ ' + esc(A.nombre) + '</b><span>' + esc([A.condicion, A.estado].filter(Boolean).join(' · ')) + '</span><span>' + esc([A.domFiscal, A.localidad, A.provincia, A.cp ? 'CP ' + A.cp : ''].filter(Boolean).join(', ')) + '</span>'
+          + (A.yaExiste ? '<span class="w">Ya tenés un cliente con ese CUIT: ' + esc(A.yaExiste) + '</span>' : ''); }
+      pintarCN();
+      if (!A && String(f.doc || '').replace(/\D/g, '').length === 11) buscarCuit();   // ARCA no había contestado: lo consulta acá (nombre, IVA, domicilio)
+      PEG_PEND = pp; toast('Revisá el cliente y tocá «Guardar y armar pedido»'); return;
+    }
+    PEG_PEND = pp; el('cliBuscar').value = ''; pintarClientes(); show('cli'); toast('Elegí el cliente: los productos del mensaje ya quedan cargados');
+  });
+
   // ---- pedido ----
   // monotributista: factura Lucas (C, sin IVA) o Abalauquen (A, +IVA; RG 5003: RI a monotributo = A) — se elige en cada pedido (16/10)
   function facturaDe(c){
@@ -2120,11 +2443,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function elegirCliente(c){
     if (!c) return;
     // si volviste atrás y elegís el mismo cliente, se conserva lo cargado
-    if (V.cli && V.cli.id === c.id && V.items && V.items.length){ pintarPedido(); show("ped"); return; }
+    if (!PEG_PEND && V.cli && V.cli.id === c.id && V.items && V.items.length){ pintarPedido(); show("ped"); return; }
     V.cli = c; V.deposito = c.zona === "Sur" ? "Fábrica" : "CABA"; V.items = []; V.env = null; V.cob = null;
     V.sinFact = false; V.ivaManual = undefined; V.ivaKey = undefined; V.fact = undefined;
     V.emisor = emisorDe(c);
     V.fx = facturaDe(c);
+    // 30/12 · 📋 lo que vino del mensaje pegado: los productos y (si no se cambió en el cliente) la dirección de este pedido
+    if (PEG_PEND){ const pp = PEG_PEND; PEG_PEND = null; pegAplicar(pp); }
     pintarPedido(); show("ped");
   }
   function prodBySku(sku){ return DATOS.productos.filter(function(p){ return p.sku === sku; })[0]; }
@@ -2390,7 +2715,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       const bp = bultosPeso(); let bultos = bp.b, peso = bp.kg;
       V.env = { modo: V.cli.zona === "Sur" && V.deposito === "Fábrica" ? "Retira" : "Transporte", transporte: "", dia: fstr(new Date()), franja: "A coordinar",
         quien: V.deposito === "Fábrica" ? "Francisco" : "Luis", paga: "Paga cliente", costo: 0, bultos: bultos, peso: Math.round(peso * 10) / 10,
-        dir: [V.cli.direccion, V.cli.notaEntrega].filter(String).join(" · ") };
+        dir: V.dirPedido || [V.cli.direccion, V.cli.notaEntrega].filter(String).join(" · ") };   // 30/12: dirección del mensaje pegado (solo para este pedido)
     }
     // bultos y peso se recalculan si cambió el pedido (salvo que los hayas tocado a mano)
     { const bp = bultosPeso(); let b = bp.b, kg = bp.kg;

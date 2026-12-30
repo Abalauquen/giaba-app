@@ -647,6 +647,10 @@ input[type=date].txt::-webkit-date-and-time-value{text-align:left}
 a.btn{cursor:pointer}
 .btn[disabled]{cursor:default}
 .r.ret-ir{outline:3px solid var(--accent,#ffd400);outline-offset:2px;box-shadow:0 0 0 6px rgba(255,212,0,.18)}
+/* 30/12: las opciones para elegir no llevan flechita «›» (parece que te lleva a otro lado): circulito vacío que se llena con ✓ al elegirla */
+.fr .go.rad{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:3px solid var(--line-2);font-size:0!important;display:flex;align-items:center;justify-content:center}
+.fr.on .go.rad{background:var(--accent);border-color:var(--accent)}
+.fr.on .go.rad::after{content:"✓";font-size:18px;font-weight:900;color:#111}
 </style>
 </head>
 <body>
@@ -1508,7 +1512,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         + '<div class="sticky"><button class="btn ' + (cgListo(C) && !C.env ? "y" : "off") + '" data-cgok>' + (C.env ? "Guardando…" : (C.modo === "f" ? "✓ Guardar · queda agendado para esa feria" : "✓ Guardar · queda agendado")) + '</button></div>';
     } else {
       const L = (D && D.paraAgendar) || [];
-      h += '<div class="fl"><span class="lbl">📦 O un pedido mayorista <small>· que todavía no es «retira»</small></span><div class="list" id="agPeds">' + (L.length ? L.map(function(p){ const b = Number(p.bultos) || 0, on = M && M.id === p.id; return '<button class="fr' + (on ? " on" : "") + '" data-cgmay="' + esc(p.id) + '"><span class="t"><b>' + esc(p.cliente) + ' · ' + esc(p.id) + '</b><span>' + (b || "?") + ' bulto' + (b === 1 ? "" : "s") + ' · ' + esc(p.deposito) + (p.pagado ? " · cobrado" : "") + '</span></span><span class="go">' + (on ? "✓" : "›") + '</span></button>'; }).join("")
+      h += '<div class="fl"><span class="lbl">📦 O un pedido mayorista <small>· que todavía no es «retira»</small></span><div class="list" id="agPeds">' + (L.length ? L.map(function(p){ const b = Number(p.bultos) || 0, on = M && M.id === p.id; return '<button class="fr' + (on ? " on" : "") + '" data-cgmay="' + esc(p.id) + '"><span class="t"><b>' + esc(p.cliente) + ' · ' + esc(p.id) + '</b><span>' + (b || "?") + ' bulto' + (b === 1 ? "" : "s") + ' · ' + esc(p.deposito) + (p.pagado ? " · cobrado" : "") + '</span></span><span class="go rad"></span></button>'; }).join("")
         : '<div class="empty">No hay pedidos mayoristas sin entregar que no sean «retira».</div>') + '</div></div>';
       if (M){
         const ds = [0,1,2,3,4].map(addD).concat(["Otro día"]), falta = mayFalta(M);

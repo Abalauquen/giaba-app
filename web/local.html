@@ -1666,26 +1666,30 @@ window.PagoComun = (function(){
 
   // ---- proveedor (o varias deudas de Caja): facturas, cuánto y cómo ----
   function provActual(){ var vw = top(); if (!vw) return null; if (vw.v === "f") return vw.prov; return vw.v === "p" ? provDe(vw.nombre) : null; }
-  function selP(p){ return p.impagas.filter(function(c){ return c.aPagarId && S.psel[c.aPagarId]; }); }
+  function selP(p){ return p.impagas.filter(function(c){ return c.aPagarId && !c.nc && S.psel[c.aPagarId]; }); }
+  // 30/12: notas de crédito de este proveedor («se descuenta de lo que le debo»): se descuentan solas del pago
+  function credP(p, tt){ var c = r2(p.impagas.filter(function(x){ return x.nc; }).reduce(function(s, x){ return s - x.resta; }, 0)); return r2(Math.max(0, Math.min(c, tt))); }
   function hP(vw){ if (!S.hub) return '<h2>🏭 ' + esc(vw.nombre) + '</h2>' + estado(); var p = provDe(vw.nombre); return p ? hProv(p, "") : alDia("🏭 " + vw.nombre); }
   function hF(vw){ return hProv(vw.prov, vw.o.ayuda || "", vw.o.icono || "🧾"); }
   function hProv(p, ayuda, ico){
-    var L = p.impagas, conCk = L.filter(function(c){ return c.aPagarId; }), sel = selP(p), tt = r2(sel.reduce(function(s, c){ return s + c.resta; }, 0));
+    var L = p.impagas, conCk = L.filter(function(c){ return c.aPagarId && !c.nc; }), sel = selP(p), tt = r2(sel.reduce(function(s, c){ return s + c.resta; }, 0)), cu = credP(p, tt), net = r2(tt - cu);
     var F = CTAS.concat(OTRAS); if (F.indexOf(S.forma) === -1) S.forma = ctaDef("p", F);
     var h = '<h2>' + (ico || "🏭") + ' ' + esc(p.nombre) + '</h2><div class="pg-card"><span class="pg-k">Le debemos</span><span class="pg-mono pg-big pg-red">' + fm(p.saldo) + '</span></div>'
-      + '<div class="pg-sub">' + pl(L.length, "factura impaga", "facturas impagas") + (p.vencidas ? " · " + pl(p.vencidas, "vencida", "vencidas") : "") + ' · elegí cuáles pagás</div>';
+      + '<div class="pg-sub">' + pl(conCk.length + L.filter(function(c){ return !c.aPagarId; }).length, "factura impaga", "facturas impagas") + (p.vencidas ? " · " + pl(p.vencidas, "vencida", "vencidas") : "") + ' · elegí cuáles pagás</div>';
     if (conCk.length > 1) h += '<button type="button" class="pg-btn2" data-pg="pTodas">' + (sel.length === conCk.length ? "☐ Desmarcar todas" : "☑ Marcar todas") + '</button>';
     h += L.map(function(c){
+      if (c.nc) return '<div class="pg-fe nock"><span class="t">↩️ Nota de crédito ' + esc((c.tipo && c.tipo !== "Sin factura" ? c.tipo + " " : "") + (c.numero || "")) + '<small>a tu favor · se descuenta sola cuando pagues facturas</small></span><span class="m pg-grn">− ' + fm(-c.resta) + '</span></div>';
       var on = !!(c.aPagarId && S.psel[c.aPagarId]), nm = (c.tipo && c.tipo !== "Sin factura" ? (/^[A-Z]$/.test(c.tipo) ? c.tipo + " " : "Fact. " + c.tipo + " ") : "") + (c.numero || "sin número") + (c.vence ? " · " + (c.vencida ? "venció " : "vence ") + d5(c.vence) : "");
       var sub = (c.vencida ? '<small class="w">vencida</small>' : "") + (c.pagado ? '<small>pagado ' + fm(c.pagado) + ' de ' + fm(c.total) + '</small>' : "") + (!c.vence ? '<small>sin vencimiento</small>' : "") + (c.aPagarId ? "" : '<small>esta se paga desde Compras</small>');
       return c.aPagarId ? '<button type="button" class="pg-fe' + (c.vencida ? " w" : "") + '" data-pg="pCk" data-v="' + esc(c.aPagarId) + '"><span class="pg-ck' + (on ? " on" : "") + '">' + (on ? "✓" : "") + '</span><span class="t">' + esc(nm) + sub + '</span><span class="m">' + fm(c.resta) + '</span></button>'
         : '<div class="pg-fe nock' + (c.vencida ? " w" : "") + '"><span class="t">' + esc(nm) + sub + '</span><span class="m">' + fm(c.resta) + '</span></div>';
     }).join("");
     if (!sel.length) return h + (conCk.length ? '<div class="pg-hint">Marcá las facturas que pagás y abajo te aparece cuánto y cómo.</div>' : "") + (ayuda ? '<div class="pg-hint">' + esc(ayuda) + '</div>' : "") + hCta(p);
-    var mp = S.pmonto > 0 && S.pmonto < tt - 0.005 ? S.pmonto : 0;
+    var mp = S.pmonto > 0 && S.pmonto < net - 0.005 ? S.pmonto : 0;
     return h + '<div class="pg-card y" style="gap:8px"><div class="pg-rr"><b>' + pl(sel.length, "factura elegida", "facturas elegidas") + '</b><b class="pg-mono pg-yel" style="font-size:20px">' + fm(tt) + '</b></div>'
-      + '<div class="pg-lbl">¿Cuánto pagás? <small>(si es menos, es un pago parcial: primero la que vence antes)</small></div>'
-      + '<input class="pg-in" id="pgcPMonto" inputmode="decimal" autocomplete="off" placeholder="' + fm(tt) + ' (todo)" value="' + (mp ? String(mp).replace(".", ",") : "") + '">'
+      + (cu > 0 ? '<div class="pg-rr"><span>↩️ Se descuenta la nota de crédito</span><b class="pg-mono pg-grn">− ' + fm(cu) + '</b></div><div class="pg-rr"><b>Pagás</b><b class="pg-mono pg-yel" style="font-size:20px">' + fm(net) + '</b></div>' : '')
+      + (net > 0.005 ? '<div class="pg-lbl">¿Cuánto pagás? <small>(si es menos, es un pago parcial: primero la que vence antes)</small></div>'
+      + '<input class="pg-in" id="pgcPMonto" inputmode="decimal" autocomplete="off" placeholder="' + fm(net) + ' (todo)" value="' + (mp ? String(mp).replace(".", ",") : "") + '">' : '')
       + '<div class="pg-hint" id="pgcPPrev"></div>'
       + '<div class="pg-lbl">¿Cómo las pagamos?</div><div class="pg-chips">' + F.map(function(f){ return '<button type="button" class="pg-chip' + (f === S.forma ? " on" : "") + '" data-pg="pForma" data-v="' + esc(f) + '">' + esc(f) + '</button>'; }).join("") + '</div>'
       + '<button type="button" class="pg-btn" id="pgcPPagar" data-pg="pPagar">' + (S.busy ? "Guardando…" : "") + '</button>'
@@ -1697,20 +1701,20 @@ window.PagoComun = (function(){
     var ver = S.ctaMas === p.nombre ? L : L.slice(0, 5), nro = function(t){ return String(t || "").replace(/^[A-Z]\s+/, ""); };
     return '<div class="pg-card" style="gap:0"><div class="pg-rr" style="margin-bottom:4px"><span class="pg-k">Cómo viene la cuenta</span><small class="pg-sub">del más nuevo al más viejo</small></div>'
       + ver.map(function(m){
-        var pago = m.tipo === "Pago", ic = pago ? "💸" : m.tipo === "Venta" ? "🛒" : "🧾";
+        var pago = m.tipo === "Pago", nc = !pago && m.tipo !== "Venta" && m.monto < 0, ic = pago ? "💸" : nc ? "↩️" : m.tipo === "Venta" ? "🛒" : "🧾";
         var det = pago ? '<span class="pg-sub">' + esc(m.medio || "") + '</span>' + (m.aplic && m.aplic.length ? '<span class="pg-sub">' + m.aplic.map(function(a){ return esc(nro(a.nro)) + (m.aplic.length > 1 ? " (" + fm(a.monto) + ")" : ""); }).join(" · ") + '</span>' : "")
-          : '<span class="pg-sub">' + esc(m.nro || "") + (m.que ? " · " + esc(m.que) : "") + " · " + (m.falta > 0.5 ? '<span class="pg-w">falta ' + fm(m.falta) + '</span>' : '<span class="pg-grn">✓ pagada</span>') + '</span>';
-        return '<div class="pg-mv"><div class="pg-rr"><b>' + ic + ' ' + (pago ? "Pago" : m.tipo === "Venta" ? "Venta avisada" : "Factura") + ' · ' + esc(d5(m.fecha)) + '</b><b class="pg-mono ' + (pago ? "pg-grn" : "pg-red") + '">' + (pago ? "− " : "+ ") + fm(Math.abs(m.monto)) + '</b></div>' + det
+          : nc ? '<span class="pg-sub">' + esc(m.nro || "") + '</span>' : '<span class="pg-sub">' + esc(m.nro || "") + (m.que ? " · " + esc(m.que) : "") + " · " + (m.falta > 0.5 ? '<span class="pg-w">falta ' + fm(m.falta) + '</span>' : '<span class="pg-grn">✓ pagada</span>') + '</span>';
+        return '<div class="pg-mv"><div class="pg-rr"><b>' + ic + ' ' + (pago ? "Pago" : nc ? "Nota de crédito" : m.tipo === "Venta" ? "Venta avisada" : "Factura") + ' · ' + esc(d5(m.fecha)) + '</b><b class="pg-mono ' + (pago || nc ? "pg-grn" : "pg-red") + '">' + (pago || nc ? "− " : "+ ") + fm(Math.abs(m.monto)) + '</b></div>' + det
           + '<span class="pg-sub">' + (m.saldo > 0.5 ? 'Quedó debiendo <b class="pg-mono" style="color:var(--pg-ink)">' + fm(m.saldo) + '</b>' : m.saldo < -0.5 ? 'Quedó a favor nuestro <b class="pg-mono">' + fm(-m.saldo) + '</b>' : 'Quedó al día') + '</span></div>';
       }).join("")
       + (L.length > 5 ? '<button type="button" class="pg-btn2" data-pg="ctaMas" data-v="' + esc(p.nombre) + '" style="margin-top:10px">' + (S.ctaMas === p.nombre ? "Mostrar solo los últimos" : "Ver los movimientos anteriores (" + (L.length - 5) + ")") + '</button>' : "") + '</div>';
   }
   function prevP(){
     var p = provActual(), box = $("pgcPPrev"), b = $("pgcPPagar"); if (!p || !box || !b) return;
-    var sel = selP(p), tt = r2(sel.reduce(function(s, c){ return s + c.resta; }, 0)), mp = S.pmonto > 0 && S.pmonto < tt - 0.005 ? S.pmonto : 0;
-    if (!S.busy) b.textContent = mp ? "Pagar " + fm(mp) + " (pago parcial)" : "Pagar " + (sel.length > 1 ? "las " + sel.length : "la factura") + " · " + fm(tt);
-    if (!mp){ box.innerHTML = S.pmonto >= tt + 0.005 ? '<span class="pg-w">Es más que lo que debés en esas facturas: se pagan completas (' + fm(tt) + ').</span>' : ""; return; }
-    var q = mp;
+    var sel = selP(p), tt = r2(sel.reduce(function(s, c){ return s + c.resta; }, 0)), cu = credP(p, tt), net = r2(tt - cu), mp = S.pmonto > 0 && S.pmonto < net - 0.005 ? S.pmonto : 0;
+    if (!S.busy) b.textContent = net <= 0.005 ? "✓ Descontar con la nota de crédito" : mp ? "Pagar " + fm(mp) + " (pago parcial)" : "Pagar " + (sel.length > 1 ? "las " + sel.length : "la factura") + " · " + fm(net);
+    if (!mp){ box.innerHTML = S.pmonto >= net + 0.005 ? '<span class="pg-w">Es más que lo que debés en esas facturas: se pagan completas (' + fm(net) + ').</span>' : ""; return; }
+    var q = r2(mp + cu);
     box.innerHTML = sel.slice().sort(function(a, c){ return fnum(a.vence) - fnum(c.vence); }).map(function(c){ var ap = Math.min(q, c.resta); q -= ap; var nm = esc(c.numero || "sin número");
       return ap <= 0 ? "⏳ " + nm + ": queda igual (" + fm(c.resta) + ")" : ap >= c.resta - 0.005 ? "✅ " + nm + ": queda <b>pagada</b>" : "🟡 " + nm + ": paga " + fm(ap) + " · <b>queda debiendo " + fm(c.resta - ap) + "</b>"; }).join("<br>");
   }
@@ -1730,7 +1734,7 @@ window.PagoComun = (function(){
         S.busy = false;
         if (x && x.status === "ok") S.pfirma = "";
         if (x && x.status === "ok"){
-          toast(x.dup ? "Ese pago ya estaba cargado" : "Pagado " + fm(x.total) + " · " + x.pagadas + " completa" + (x.pagadas === 1 ? "" : "s") + (x.parciales ? " · " + x.parciales + " parcial" : "") + " · " + forma + " ✓");
+          toast(x.dup ? "Ese pago ya estaba cargado" : "Pagado " + fm(x.total) + (x.credito > 0 ? " + nota de crédito " + fm(x.credito) : "") + " · " + x.pagadas + " completa" + (x.pagadas === 1 ? "" : "s") + (x.parciales ? " · " + x.parciales + " parcial" : "") + " · " + forma + " ✓");
           S.psel = {}; S.pmonto = 0;
           if (C.alCambiar) try { C.alCambiar(); } catch (e) {}
           var raiz = S.pila[0].o;
@@ -1804,7 +1808,7 @@ window.PagoComun = (function(){
     if (a === "pagoCta"){ pagoCta(); return; }
     if (a === "pCk"){ if (S.psel[v]) delete S.psel[v]; else S.psel[v] = 1; guardaP(); pintar(); return; }
     if (a === "ctaMas"){ S.ctaMas = S.ctaMas === v ? "" : v; pintar(); return; }
-    if (a === "pTodas"){ var p = provActual(); if (!p) return; var ck = p.impagas.filter(function(c){ return c.aPagarId; }), tt = ck.every(function(c){ return S.psel[c.aPagarId]; }); S.psel = {}; if (!tt) ck.forEach(function(c){ S.psel[c.aPagarId] = 1; }); guardaP(); pintar(); return; }
+    if (a === "pTodas"){ var p = provActual(); if (!p) return; var ck = p.impagas.filter(function(c){ return c.aPagarId && !c.nc; }), tt = ck.every(function(c){ return S.psel[c.aPagarId]; }); S.psel = {}; if (!tt) ck.forEach(function(c){ S.psel[c.aPagarId] = 1; }); guardaP(); pintar(); return; }
     if (a === "pForma"){ guardaP(); S.forma = v; pintar(); return; }
     if (a === "pPagar"){ pagarP(); return; }
     if (a === "rCta"){ var m = $("pgcRMonto"); if (m) S.rmonto = m.value; var n0 = $("pgcNota"); if (n0) S.nota = n0.value; S.rcta = v; pintar(); return; }

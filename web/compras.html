@@ -853,26 +853,30 @@ window.PagoComun = (function(){
 
   // ---- proveedor (o varias deudas de Caja): facturas, cuánto y cómo ----
   function provActual(){ var vw = top(); if (!vw) return null; if (vw.v === "f") return vw.prov; return vw.v === "p" ? provDe(vw.nombre) : null; }
-  function selP(p){ return p.impagas.filter(function(c){ return c.aPagarId && S.psel[c.aPagarId]; }); }
+  function selP(p){ return p.impagas.filter(function(c){ return c.aPagarId && !c.nc && S.psel[c.aPagarId]; }); }
+  // 30/12: notas de crédito de este proveedor («se descuenta de lo que le debo»): se descuentan solas del pago
+  function credP(p, tt){ var c = r2(p.impagas.filter(function(x){ return x.nc; }).reduce(function(s, x){ return s - x.resta; }, 0)); return r2(Math.max(0, Math.min(c, tt))); }
   function hP(vw){ if (!S.hub) return '<h2>🏭 ' + esc(vw.nombre) + '</h2>' + estado(); var p = provDe(vw.nombre); return p ? hProv(p, "") : alDia("🏭 " + vw.nombre); }
   function hF(vw){ return hProv(vw.prov, vw.o.ayuda || "", vw.o.icono || "🧾"); }
   function hProv(p, ayuda, ico){
-    var L = p.impagas, conCk = L.filter(function(c){ return c.aPagarId; }), sel = selP(p), tt = r2(sel.reduce(function(s, c){ return s + c.resta; }, 0));
+    var L = p.impagas, conCk = L.filter(function(c){ return c.aPagarId && !c.nc; }), sel = selP(p), tt = r2(sel.reduce(function(s, c){ return s + c.resta; }, 0)), cu = credP(p, tt), net = r2(tt - cu);
     var F = CTAS.concat(OTRAS); if (F.indexOf(S.forma) === -1) S.forma = ctaDef("p", F);
     var h = '<h2>' + (ico || "🏭") + ' ' + esc(p.nombre) + '</h2><div class="pg-card"><span class="pg-k">Le debemos</span><span class="pg-mono pg-big pg-red">' + fm(p.saldo) + '</span></div>'
-      + '<div class="pg-sub">' + pl(L.length, "factura impaga", "facturas impagas") + (p.vencidas ? " · " + pl(p.vencidas, "vencida", "vencidas") : "") + ' · elegí cuáles pagás</div>';
+      + '<div class="pg-sub">' + pl(conCk.length + L.filter(function(c){ return !c.aPagarId; }).length, "factura impaga", "facturas impagas") + (p.vencidas ? " · " + pl(p.vencidas, "vencida", "vencidas") : "") + ' · elegí cuáles pagás</div>';
     if (conCk.length > 1) h += '<button type="button" class="pg-btn2" data-pg="pTodas">' + (sel.length === conCk.length ? "☐ Desmarcar todas" : "☑ Marcar todas") + '</button>';
     h += L.map(function(c){
+      if (c.nc) return '<div class="pg-fe nock"><span class="t">↩️ Nota de crédito ' + esc((c.tipo && c.tipo !== "Sin factura" ? c.tipo + " " : "") + (c.numero || "")) + '<small>a tu favor · se descuenta sola cuando pagues facturas</small></span><span class="m pg-grn">− ' + fm(-c.resta) + '</span></div>';
       var on = !!(c.aPagarId && S.psel[c.aPagarId]), nm = (c.tipo && c.tipo !== "Sin factura" ? (/^[A-Z]$/.test(c.tipo) ? c.tipo + " " : "Fact. " + c.tipo + " ") : "") + (c.numero || "sin número") + (c.vence ? " · " + (c.vencida ? "venció " : "vence ") + d5(c.vence) : "");
       var sub = (c.vencida ? '<small class="w">vencida</small>' : "") + (c.pagado ? '<small>pagado ' + fm(c.pagado) + ' de ' + fm(c.total) + '</small>' : "") + (!c.vence ? '<small>sin vencimiento</small>' : "") + (c.aPagarId ? "" : '<small>esta se paga desde Compras</small>');
       return c.aPagarId ? '<button type="button" class="pg-fe' + (c.vencida ? " w" : "") + '" data-pg="pCk" data-v="' + esc(c.aPagarId) + '"><span class="pg-ck' + (on ? " on" : "") + '">' + (on ? "✓" : "") + '</span><span class="t">' + esc(nm) + sub + '</span><span class="m">' + fm(c.resta) + '</span></button>'
         : '<div class="pg-fe nock' + (c.vencida ? " w" : "") + '"><span class="t">' + esc(nm) + sub + '</span><span class="m">' + fm(c.resta) + '</span></div>';
     }).join("");
     if (!sel.length) return h + (conCk.length ? '<div class="pg-hint">Marcá las facturas que pagás y abajo te aparece cuánto y cómo.</div>' : "") + (ayuda ? '<div class="pg-hint">' + esc(ayuda) + '</div>' : "") + hCta(p);
-    var mp = S.pmonto > 0 && S.pmonto < tt - 0.005 ? S.pmonto : 0;
+    var mp = S.pmonto > 0 && S.pmonto < net - 0.005 ? S.pmonto : 0;
     return h + '<div class="pg-card y" style="gap:8px"><div class="pg-rr"><b>' + pl(sel.length, "factura elegida", "facturas elegidas") + '</b><b class="pg-mono pg-yel" style="font-size:20px">' + fm(tt) + '</b></div>'
-      + '<div class="pg-lbl">¿Cuánto pagás? <small>(si es menos, es un pago parcial: primero la que vence antes)</small></div>'
-      + '<input class="pg-in" id="pgcPMonto" inputmode="decimal" autocomplete="off" placeholder="' + fm(tt) + ' (todo)" value="' + (mp ? String(mp).replace(".", ",") : "") + '">'
+      + (cu > 0 ? '<div class="pg-rr"><span>↩️ Se descuenta la nota de crédito</span><b class="pg-mono pg-grn">− ' + fm(cu) + '</b></div><div class="pg-rr"><b>Pagás</b><b class="pg-mono pg-yel" style="font-size:20px">' + fm(net) + '</b></div>' : '')
+      + (net > 0.005 ? '<div class="pg-lbl">¿Cuánto pagás? <small>(si es menos, es un pago parcial: primero la que vence antes)</small></div>'
+      + '<input class="pg-in" id="pgcPMonto" inputmode="decimal" autocomplete="off" placeholder="' + fm(net) + ' (todo)" value="' + (mp ? String(mp).replace(".", ",") : "") + '">' : '')
       + '<div class="pg-hint" id="pgcPPrev"></div>'
       + '<div class="pg-lbl">¿Cómo las pagamos?</div><div class="pg-chips">' + F.map(function(f){ return '<button type="button" class="pg-chip' + (f === S.forma ? " on" : "") + '" data-pg="pForma" data-v="' + esc(f) + '">' + esc(f) + '</button>'; }).join("") + '</div>'
       + '<button type="button" class="pg-btn" id="pgcPPagar" data-pg="pPagar">' + (S.busy ? "Guardando…" : "") + '</button>'
@@ -884,20 +888,20 @@ window.PagoComun = (function(){
     var ver = S.ctaMas === p.nombre ? L : L.slice(0, 5), nro = function(t){ return String(t || "").replace(/^[A-Z]\s+/, ""); };
     return '<div class="pg-card" style="gap:0"><div class="pg-rr" style="margin-bottom:4px"><span class="pg-k">Cómo viene la cuenta</span><small class="pg-sub">del más nuevo al más viejo</small></div>'
       + ver.map(function(m){
-        var pago = m.tipo === "Pago", ic = pago ? "💸" : m.tipo === "Venta" ? "🛒" : "🧾";
+        var pago = m.tipo === "Pago", nc = !pago && m.tipo !== "Venta" && m.monto < 0, ic = pago ? "💸" : nc ? "↩️" : m.tipo === "Venta" ? "🛒" : "🧾";
         var det = pago ? '<span class="pg-sub">' + esc(m.medio || "") + '</span>' + (m.aplic && m.aplic.length ? '<span class="pg-sub">' + m.aplic.map(function(a){ return esc(nro(a.nro)) + (m.aplic.length > 1 ? " (" + fm(a.monto) + ")" : ""); }).join(" · ") + '</span>' : "")
-          : '<span class="pg-sub">' + esc(m.nro || "") + (m.que ? " · " + esc(m.que) : "") + " · " + (m.falta > 0.5 ? '<span class="pg-w">falta ' + fm(m.falta) + '</span>' : '<span class="pg-grn">✓ pagada</span>') + '</span>';
-        return '<div class="pg-mv"><div class="pg-rr"><b>' + ic + ' ' + (pago ? "Pago" : m.tipo === "Venta" ? "Venta avisada" : "Factura") + ' · ' + esc(d5(m.fecha)) + '</b><b class="pg-mono ' + (pago ? "pg-grn" : "pg-red") + '">' + (pago ? "− " : "+ ") + fm(Math.abs(m.monto)) + '</b></div>' + det
+          : nc ? '<span class="pg-sub">' + esc(m.nro || "") + '</span>' : '<span class="pg-sub">' + esc(m.nro || "") + (m.que ? " · " + esc(m.que) : "") + " · " + (m.falta > 0.5 ? '<span class="pg-w">falta ' + fm(m.falta) + '</span>' : '<span class="pg-grn">✓ pagada</span>') + '</span>';
+        return '<div class="pg-mv"><div class="pg-rr"><b>' + ic + ' ' + (pago ? "Pago" : nc ? "Nota de crédito" : m.tipo === "Venta" ? "Venta avisada" : "Factura") + ' · ' + esc(d5(m.fecha)) + '</b><b class="pg-mono ' + (pago || nc ? "pg-grn" : "pg-red") + '">' + (pago || nc ? "− " : "+ ") + fm(Math.abs(m.monto)) + '</b></div>' + det
           + '<span class="pg-sub">' + (m.saldo > 0.5 ? 'Quedó debiendo <b class="pg-mono" style="color:var(--pg-ink)">' + fm(m.saldo) + '</b>' : m.saldo < -0.5 ? 'Quedó a favor nuestro <b class="pg-mono">' + fm(-m.saldo) + '</b>' : 'Quedó al día') + '</span></div>';
       }).join("")
       + (L.length > 5 ? '<button type="button" class="pg-btn2" data-pg="ctaMas" data-v="' + esc(p.nombre) + '" style="margin-top:10px">' + (S.ctaMas === p.nombre ? "Mostrar solo los últimos" : "Ver los movimientos anteriores (" + (L.length - 5) + ")") + '</button>' : "") + '</div>';
   }
   function prevP(){
     var p = provActual(), box = $("pgcPPrev"), b = $("pgcPPagar"); if (!p || !box || !b) return;
-    var sel = selP(p), tt = r2(sel.reduce(function(s, c){ return s + c.resta; }, 0)), mp = S.pmonto > 0 && S.pmonto < tt - 0.005 ? S.pmonto : 0;
-    if (!S.busy) b.textContent = mp ? "Pagar " + fm(mp) + " (pago parcial)" : "Pagar " + (sel.length > 1 ? "las " + sel.length : "la factura") + " · " + fm(tt);
-    if (!mp){ box.innerHTML = S.pmonto >= tt + 0.005 ? '<span class="pg-w">Es más que lo que debés en esas facturas: se pagan completas (' + fm(tt) + ').</span>' : ""; return; }
-    var q = mp;
+    var sel = selP(p), tt = r2(sel.reduce(function(s, c){ return s + c.resta; }, 0)), cu = credP(p, tt), net = r2(tt - cu), mp = S.pmonto > 0 && S.pmonto < net - 0.005 ? S.pmonto : 0;
+    if (!S.busy) b.textContent = net <= 0.005 ? "✓ Descontar con la nota de crédito" : mp ? "Pagar " + fm(mp) + " (pago parcial)" : "Pagar " + (sel.length > 1 ? "las " + sel.length : "la factura") + " · " + fm(net);
+    if (!mp){ box.innerHTML = S.pmonto >= net + 0.005 ? '<span class="pg-w">Es más que lo que debés en esas facturas: se pagan completas (' + fm(net) + ').</span>' : ""; return; }
+    var q = r2(mp + cu);
     box.innerHTML = sel.slice().sort(function(a, c){ return fnum(a.vence) - fnum(c.vence); }).map(function(c){ var ap = Math.min(q, c.resta); q -= ap; var nm = esc(c.numero || "sin número");
       return ap <= 0 ? "⏳ " + nm + ": queda igual (" + fm(c.resta) + ")" : ap >= c.resta - 0.005 ? "✅ " + nm + ": queda <b>pagada</b>" : "🟡 " + nm + ": paga " + fm(ap) + " · <b>queda debiendo " + fm(c.resta - ap) + "</b>"; }).join("<br>");
   }
@@ -917,7 +921,7 @@ window.PagoComun = (function(){
         S.busy = false;
         if (x && x.status === "ok") S.pfirma = "";
         if (x && x.status === "ok"){
-          toast(x.dup ? "Ese pago ya estaba cargado" : "Pagado " + fm(x.total) + " · " + x.pagadas + " completa" + (x.pagadas === 1 ? "" : "s") + (x.parciales ? " · " + x.parciales + " parcial" : "") + " · " + forma + " ✓");
+          toast(x.dup ? "Ese pago ya estaba cargado" : "Pagado " + fm(x.total) + (x.credito > 0 ? " + nota de crédito " + fm(x.credito) : "") + " · " + x.pagadas + " completa" + (x.pagadas === 1 ? "" : "s") + (x.parciales ? " · " + x.parciales + " parcial" : "") + " · " + forma + " ✓");
           S.psel = {}; S.pmonto = 0;
           if (C.alCambiar) try { C.alCambiar(); } catch (e) {}
           var raiz = S.pila[0].o;
@@ -991,7 +995,7 @@ window.PagoComun = (function(){
     if (a === "pagoCta"){ pagoCta(); return; }
     if (a === "pCk"){ if (S.psel[v]) delete S.psel[v]; else S.psel[v] = 1; guardaP(); pintar(); return; }
     if (a === "ctaMas"){ S.ctaMas = S.ctaMas === v ? "" : v; pintar(); return; }
-    if (a === "pTodas"){ var p = provActual(); if (!p) return; var ck = p.impagas.filter(function(c){ return c.aPagarId; }), tt = ck.every(function(c){ return S.psel[c.aPagarId]; }); S.psel = {}; if (!tt) ck.forEach(function(c){ S.psel[c.aPagarId] = 1; }); guardaP(); pintar(); return; }
+    if (a === "pTodas"){ var p = provActual(); if (!p) return; var ck = p.impagas.filter(function(c){ return c.aPagarId && !c.nc; }), tt = ck.every(function(c){ return S.psel[c.aPagarId]; }); S.psel = {}; if (!tt) ck.forEach(function(c){ S.psel[c.aPagarId] = 1; }); guardaP(); pintar(); return; }
     if (a === "pForma"){ guardaP(); S.forma = v; pintar(); return; }
     if (a === "pPagar"){ pagarP(); return; }
     if (a === "rCta"){ var m = $("pgcRMonto"); if (m) S.rmonto = m.value; var n0 = $("pgcNota"); if (n0) S.nota = n0.value; S.rcta = v; pintar(); return; }
@@ -1243,6 +1247,10 @@ input[type=date].txt::-webkit-date-and-time-value{text-align:left}
 .fto .th{width:64px;height:84px;border-radius:10px;background:#ece6dc center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#333}
 .ftl{display:flex;flex-direction:column;gap:8px}
 .lf{display:flex;flex-direction:column;gap:5px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.lf-t{font-weight:800;font-size:14px}.lf-ok{color:var(--good);font-size:13.5px;font-weight:650}.lf-n{color:var(--warn);font-size:13.5px;font-weight:650;background:rgba(255,179,107,.1);border-radius:8px;padding:5px 8px}
+/* 30/12: las opciones para elegir no llevan flechita «›» (parece que te lleva a otro lado): circulito vacío que se llena con ✓ al elegirla */
+.fr .go.rad{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:3px solid var(--line-2);font-size:0!important;display:flex;align-items:center;justify-content:center}
+.fr.on .go.rad{background:var(--accent);border-color:var(--accent)}
+.fr.on .go.rad::after{content:"✓";font-size:18px;font-weight:900;color:#111}
 </style>
 </head>
 <body>
@@ -1532,7 +1540,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     <div class="edban" id="pgEd" hidden></div>
     <div class="card bigsum"><span id="pgProv"></span><b id="pgTotal"></b><span class="hint" id="pgTotSub"></span></div>
     <div class="fl"><span class="lbl">¿Cómo se pagó?</span>
-      <button class="fr" id="pgQAP" data-a="pgModo" data-v="Queda a pagar"><span class="t"><b>⏳ Queda a pagar</b><span>la pagás después desde Cuentas corrientes o Caja</span></span><span class="go" id="pgQAPk"></span></button>
+      <button class="fr" id="pgQAP" data-a="pgModo" data-v="Queda a pagar"><span class="t"><b>⏳ Queda a pagar</b><span>la pagás después desde Cuentas corrientes o Caja</span></span><span class="go rad" id="pgQAPk"></span></button>
       <div class="grp" style="margin-top:4px">Ya la pagué con…</div>
       <div class="chips" id="pgModos"></div>
     </div>
@@ -1913,6 +1921,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   function estadoCompra(c){
     if (c.anulada) return { c: "x", st: '<span class="st x">Anulada</span>', f: "" };
+    if (c.nc) return { c: "", st: '<span class="st g">↩️ Nota de crédito · ' + (c.ncDev ? "devuelta a " + esc(ctaN(c.ncDev)) : c.pago === "Pagada" ? "ya descontada" : "a descontar") + '</span>', f: "pagada" };
     if (c.pago === "Falta factura") return { c: "g", st: '<span class="st w">Falta factura</span>', f: "falta" };
     if (c.pago === "Cargada a mano") return { c: "", st: '<span class="st x">Cargada en la planilla</span>', f: "pagada" };
     if (c.pago === "A pagar" || c.pago === "Pago parcial"){
@@ -2323,7 +2332,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       const sub = x.reventa ? esc(x.sku) + " · " + (u ? "última compra " + esc(dm(u.fecha)) + " (" + esc(u.proveedor) + ") · " : "") + "hay Fábrica " + fq(x.fab) + " · CABA " + fq(x.caba) + " u."
         : (hi && hi.ult ? "le compraste el " + esc(dm(hi.ult)) + " · " : "") + "hay " + fq(x.actual) + " " + esc(uniTxt(x.unidad));
       const nom = q || etis || x.reventa ? String(x.detalle).replace(/\s*\(.*\)\s*$/, "") : nomEn(x, IT.g);
-      return '<button class="fr' + (IT.sku === x.sku ? " on" : "") + '" data-a="imPick" data-v="' + esc(x.sku) + '"><span class="t"><b>' + esc(nom) + (ped[x.sku] ? " 🛒" : "") + '</b><span>' + sub + (ped[x.sku] ? " · está para pedir" : "") + '</span></span><span class="go">' + (IT.sku === x.sku ? "✓" : "›") + '</span></button>';
+      return '<button class="fr' + (IT.sku === x.sku ? " on" : "") + '" data-a="imPick" data-v="' + esc(x.sku) + '"><span class="t"><b>' + esc(nom) + (ped[x.sku] ? " 🛒" : "") + '</b><span>' + sub + (ped[x.sku] ? " · está para pedir" : "") + '</span></span><span class="go rad"></span></button>';
     }).join("") + (IT.sku ? '<button class="btn sm" style="width:100%" data-a="imOtro">↺ Otro producto</button>' : "") || '<div class="empty">No hay nada así.</div>';
     el("imDet").hidden = !IT.sku;
     if (IT.sku) imDet();
@@ -2540,7 +2549,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("pgBack").lastChild.textContent = C.pend ? "Precios" : "La compra";
     el("pgProv").textContent = p.nombre;
     el("pgTotSub").textContent = C.items.length + (C.items.length === 1 ? " producto" : " productos") + (PG.tipo === "A" && k.pc ? " · con percepciones" : "");
-    const qap = PG.modo === "Queda a pagar"; el("pgQAP").classList.toggle("on", qap); el("pgQAPk").textContent = qap ? "✓" : "›";
+    const qap = PG.modo === "Queda a pagar"; el("pgQAP").classList.toggle("on", qap); el("pgQAPk").textContent = "";
     el("pgModos").innerHTML = CUENTAS.concat(OTRAS).map(function(m){ return '<button class="chip' + (PG.modo === m ? " on" : "") + '" data-a="pgModo" data-v="' + esc(m) + '">' + esc(m) + '</button>'; }).join("");
     el("pgVence").hidden = !qap; el("pgVence").innerHTML = venceChips(PG, "pgV");
     el("pgTipo").innerHTML = ["A","B","C","Sin factura"].map(function(v){ return '<button class="' + (PG.tipo === v ? "on" : "") + '" data-a="pgTipo" data-v="' + v + '">' + (v === "Sin factura" ? v : "Factura " + v) + '</button>'; }).join("");
@@ -2738,10 +2747,31 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   let GA = null, GA_BUSY = false;
   // 02/11 · menú: compra o gasto a medio cargar → avisa antes de salir
   if (window.GIABA_NAV){ GIABA_NAV.vigilar(["s-nueva","s-provnew","s-items","s-item","s-pago"], "Tenés una compra a medio cargar", function(){ return C && C.items && C.items.length; }); GIABA_NAV.vigilar("s-gasto", "Tenés un gasto a medio cargar"); }
-  function gaNuevo(){ const m = lsGet("compras_ult_modo_gasto", ""); return { cat: "", prov: "", cuit: "", otro: false, auto: false, det: "", total: "", tipo: "A", iva: "", ivaManual: false, percs: [], otros: "", num: "", fecha: hoyIso(), modo: MODOS_PAGO.indexOf(m) !== -1 ? m : "Tarjeta BNA", vence: "30", otra: "" }; }
+  function gaNuevo(){ const m = lsGet("compras_ult_modo_gasto", ""); return { cat: "", prov: "", cuit: "", otro: false, auto: false, det: "", total: "", tipo: "A", iva: "", ivaManual: false, percs: [], otros: "", num: "", fecha: hoyIso(), modo: MODOS_PAGO.indexOf(m) !== -1 ? m : "Tarjeta BNA", vence: "30", otra: "", nc: false }; }
+  // 30/12: nota de crédito (el proveedor devuelve o descuenta plata): solo «se descuenta de lo que le debo» o a qué cuenta la devolvieron
+  function gaNcPoner(on){ if (!GA) return; GA.nc = !!on && GA.tipo !== "Sin factura"; if (GA.nc && GA.modo !== "Queda a pagar" && CUENTAS.indexOf(GA.modo) === -1) GA.modo = "MP CABA"; if (GA.nc) gaNcDeuda(); }
+  let NC_DEUDA = {};
+  const NC_PIDE = {};
+  function gaNcDeuda(){ if (!GA || !GA.prov || NC_DEUDA[GA.prov] !== undefined || NC_PIDE[GA.prov]) return; const n = GA.prov; NC_PIDE[n] = 1;
+    run("getCtaCteTodo").then(function(r){ const L = (r && r.status === "ok" && r.proveedores && r.proveedores.provs) || []; const p = L.filter(function(x){ return x.nombre === n; })[0]; NC_DEUDA[n] = p ? Number(p.saldo) || 0 : 0; delete NC_PIDE[n]; if (GA && GA.nc && GA.modo === "Queda a pagar") pintarGasto(); }); }
+  ACT.gaNc = function(){ gaNcPoner(!GA.nc); pintarGasto(); };
   el("goGasto").addEventListener("click", function(){ fotoLimpiar("ga"); cuandoD(function(){ GA = gaNuevo(); modoEd(null); pintarGasto(); show("gasto"); }); });
   function gaProvs(){ return ((D.gastoProvCat || {})[GA.cat] || []).slice(); }
   function gaRate(){ return (IVA_RUBRO[GA.cat] !== undefined ? IVA_RUBRO[GA.cat] : 21) / 100; }
+  // nota de crédito: ¿qué pasó con esa plata? (se descuenta de lo que le debo = queda a favor en su cuenta · o me la devolvieron a una cuenta)
+  function gaNcPago(){
+    const des = GA.modo === "Queda a pagar", t = pm(GA.total), d = NC_DEUDA[GA.prov];
+    if (des && GA.prov && d === undefined) setTimeout(gaNcDeuda, 0);
+    let h = '<div class="fl"><span class="lbl">¿Qué pasó con esa plata?</span><button class="fr' + (des ? " on" : "") + '" data-a="gaModo" data-v="Queda a pagar"><span class="t"><b>📉 Se descuenta de lo que le debo</b><span>no entra plata: baja lo que le debés a este proveedor</span></span><span class="go rad"></span></button>';
+    if (des && GA.prov){
+      const q = r2((d || 0) - t);
+      h += '<div class="card">' + (d === undefined ? '<span class="hint">Buscando cuánto le debés a ' + esc(GA.prov) + '…</span>'
+        : '<div class="rr"><span>Hoy le debés a ' + esc(GA.prov) + '</span><b>' + fm(d) + '</b></div><div class="rr"><span>Esta nota de crédito</span><b class="pos">− ' + fm(t) + '</b></div>'
+          + '<div class="rr tt"><span>' + (q > 0.005 ? "Le quedás debiendo" : "Queda a tu favor") + '</span><b class="' + (q > 0.005 ? "neg" : "pos") + '">' + fm(Math.abs(q)) + '</b></div>')
+        + '<span class="hint">Se descuenta sola cuando le pagues facturas a este proveedor.</span></div>';
+    }
+    return h + '<div class="grp" style="margin-top:4px">Me la devolvieron a…</div><div class="chips">' + CUENTAS.map(function(m){ return '<button class="chip' + (GA.modo === m ? " on" : "") + '" data-a="gaModo" data-v="' + esc(m) + '">' + esc(m) + '</button>'; }).join("") + '</div></div>';
+  }
   function pintarGasto(){
     el("gaStep").textContent = GA.edit ? "Editar gasto" : "Nuevo gasto";
     el("gaCats").innerHTML = (D.gastoCats || Object.keys(GICO)).map(function(c){ return '<button class="cat' + (GA.cat === c ? " on" : "") + '" data-a="gaCat" data-v="' + esc(c) + '"><span class="i">' + (GICO[c] || "•") + '</span><b>' + esc(c) + '</b></button>'; }).join("");
@@ -2751,7 +2781,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     h += '<div class="fl"><span class="lbl">¿A quién le pagaste? <small>· ' + (PS.length ? "los que ya usaste para " + esc(GA.cat.toLowerCase()) : "todavía no cargaste nada de " + esc(GA.cat.toLowerCase())) + '</small></span><div class="chips">' + PS.map(function(p){ return '<button class="chip' + (GA.prov === p.nombre && !GA.otro ? " on" : "") + '" data-a="gaProv" data-v="' + esc(p.nombre) + '">' + esc(p.nombre) + ' <small>· ' + p.n + (p.n === 1 ? " vez" : " veces") + '</small></button>'; }).join("") + '<button class="chip dash' + (GA.otro || (GA.prov && !enChips) ? " on" : "") + '" data-a="gaOtro">Otro…</button></div></div>';
     if (GA.otro || (GA.prov && !enChips)) h += '<div class="card"><div class="fl"><span class="lbl">Nombre</span><input class="txt" id="gaPN" list="gaProvList" placeholder="Ej. Gomería Lago Puelo" value="' + esc(GA.prov) + '" data-in="gaPN" data-ch="gaPNc" autocomplete="off"><datalist id="gaProvList">' + D.proveedores.map(function(p){ return '<option value="' + esc(p.nombre) + '">'; }).join("") + '</datalist></div>'
       + '<div class="fl"><span class="lbl">CUIT o DNI <small>· opcional</small></span><div style="display:flex;gap:8px"><input class="txt" id="gaCuit" inputmode="numeric" placeholder="20-12345678-9" value="' + esc(GA.cuit) + '" data-in="gaCuit"><button class="btn ol sm" id="gaArca" data-a="gaArca">Buscar en ARCA</button></div></div><div class="arca" id="gaArcaBox" hidden></div></div>';
-    if (GA.auto && GA.prov) h += '<div class="info">✓ Quedó elegido como la última vez a <b>' + esc(GA.prov) + '</b>: ' + (GA.tipo === "Sin factura" ? "sin factura" : "Factura " + GA.tipo) + ' · ' + esc(GA.modo) + '. Si esta vez es distinto, tocá otra opción.</div>';
+    if (GA.auto && GA.prov && !GA.nc) h += '<div class="info">✓ Quedó elegido como la última vez a <b>' + esc(GA.prov) + '</b>: ' + (GA.tipo === "Sin factura" ? "sin factura" : "Factura " + GA.tipo) + ' · ' + esc(GA.modo) + '. Si esta vez es distinto, tocá otra opción.</div>';
     if (GA.cat === "Combustible"){
       if (!GA.na){ GA.na = naLeer() || { l: 0, t: "", z: "" }; }
       if (!GA.na.zTocada && !(GA.edit && GA.na.z)) GA.na.z = naZonaSug();
@@ -2761,16 +2791,19 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       naDet();
     }
     h += '<div class="fl"><span class="lbl">Detalle <small>· opcional</small></span><input class="txt" id="gaDet" value="' + esc(GA.det) + '" placeholder="Ej. 40 litros nafta" data-in="gaDet" autocomplete="off"></div>'
-      + '<div class="fl"><span class="lbl">Total del ticket</span><input class="bigamt" data-plata="1" inputmode="decimal" placeholder="$ 0,00" value="' + esc(GA.total) + '" data-in="gaTot"></div>'
+      + '<div class="fl"><span class="lbl">' + (GA.nc ? "Total de la nota de crédito" : "Total del ticket") + '</span><input class="bigamt" data-plata="1" inputmode="decimal" placeholder="$ 0,00" value="' + esc(GA.total) + '" data-in="gaTot"></div>'
       + '<div class="fl"><span class="lbl">¿Tiene factura?</span><div class="seg4">' + ["A","B","C","Sin factura"].map(function(v){ return '<button class="' + (GA.tipo === v ? "on" : "") + '" data-a="gaTipo" data-v="' + v + '">' + (v === "Sin factura" ? v : "Factura " + v) + '</button>'; }).join("") + '</div></div>';
-    if (GA.tipo === "A") h += '<div class="card"><div class="card-t">Factura A <span class="st g">el IVA es crédito fiscal</span></div>'
-      + '<div class="fl"><span class="lbl">IVA · crédito fiscal <small>· calculado al ' + fq(gaRate() * 100) + ' % según el rubro · tocalo si la factura dice otro</small></span><input class="txt" id="gaIva" data-plata="1" inputmode="decimal" placeholder="$ 0,00" value="' + esc(GA.iva) + '" data-in="gaIva"></div>'
+    if (GA.tipo === "Sin factura") GA.nc = false;
+    else h += '<div class="card"><button class="swrow" data-a="gaNc" style="width:100%;justify-content:space-between;text-align:left"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;color:var(--ink)">↩️ Es una nota de crédito</span><span style="font-weight:600;font-size:14px;color:var(--ink-soft)">El proveedor te devuelve o te descuenta plata</span></span><span class="sw' + (GA.nc ? " on" : "") + '"></span></button>'
+      + (GA.nc ? '<div class="hint" style="margin-top:6px">📷 Si sacás la foto y el QR dice «Nota de crédito», esto se prende solo.</div>' : '') + '</div>';
+    if (GA.tipo === "A") h += '<div class="card"><div class="card-t">' + (GA.nc ? 'Nota de crédito A <span class="st r">el IVA se RESTA del crédito fiscal</span>' : 'Factura A <span class="st g">el IVA es crédito fiscal</span>') + '</div>'
+      + '<div class="fl"><span class="lbl">' + (GA.nc ? "IVA a restar" : "IVA · crédito fiscal") + ' <small>· calculado al ' + fq(gaRate() * 100) + ' % según el rubro · tocalo si la factura dice otro</small></span><input class="txt" id="gaIva" data-plata="1" inputmode="decimal" placeholder="$ 0,00" value="' + esc(GA.iva) + '" data-in="gaIva"></div>'
       + '<div class="lbl">Percepciones <small>· van dentro del total</small></div><div class="list">' + percsHtml(GA.percs, "ga") + '</div><button class="btn dash sm" style="width:100%" data-a="gaPercAdd">+ Agregar percepción</button>'
       + '<div class="fl"><span class="lbl">Otros impuestos <small>· internos, combustibles, tasas</small></span><input class="txt" data-plata="1" inputmode="decimal" placeholder="$ 0,00" value="' + esc(GA.otros) + '" data-in="gaOtros"></div><div id="gaCalc"></div></div>';
     h += '<div class="row2">' + (GA.tipo === "Sin factura" ? '' : '<div class="fl"><span class="lbl">N° de factura <small>· opcional</small></span><input class="txt" placeholder="A-0012-00045871" value="' + esc(GA.num) + '" data-in="gaNum" autocomplete="off"></div>') + '<div class="fl"><span class="lbl">Fecha</span><input class="txt" type="date" value="' + esc(GA.fecha) + '" data-ch="gaFecha"></div></div><div id="gaDup" hidden></div>'
-      + '<div class="fl"><span class="lbl">¿Cómo se pagó?</span><button class="fr' + (GA.modo === "Queda a pagar" ? " on" : "") + '" data-a="gaModo" data-v="Queda a pagar"><span class="t"><b>⏳ Queda a pagar</b><span>ej. el resumen de un servicio que vence más adelante</span></span><span class="go">' + (GA.modo === "Queda a pagar" ? "✓" : "›") + '</span></button>'
-      + '<div class="grp" style="margin-top:4px">Ya lo pagué con… <small style="text-transform:none;letter-spacing:0;font-weight:600;font-size:14px">(arranca con el último que usaste)</small></div><div class="chips">' + CUENTAS.concat(OTRAS).map(function(m){ return '<button class="chip' + (GA.modo === m ? " on" : "") + '" data-a="gaModo" data-v="' + esc(m) + '">' + esc(m) + '</button>'; }).join("") + '</div></div>';
-    if (GA.modo === "Queda a pagar") h += '<div class="card">' + venceChips(GA, "gaV") + '</div>';
+      + (GA.nc ? gaNcPago() : '<div class="fl"><span class="lbl">¿Cómo se pagó?</span><button class="fr' + (GA.modo === "Queda a pagar" ? " on" : "") + '" data-a="gaModo" data-v="Queda a pagar"><span class="t"><b>⏳ Queda a pagar</b><span>ej. el resumen de un servicio que vence más adelante</span></span><span class="go rad"></span></button>'
+      + '<div class="grp" style="margin-top:4px">Ya lo pagué con… <small style="text-transform:none;letter-spacing:0;font-weight:600;font-size:14px">(arranca con el último que usaste)</small></div><div class="chips">' + CUENTAS.concat(OTRAS).map(function(m){ return '<button class="chip' + (GA.modo === m ? " on" : "") + '" data-a="gaModo" data-v="' + esc(m) + '">' + esc(m) + '</button>'; }).join("") + '</div></div>');
+    if (GA.modo === "Queda a pagar" && !GA.nc) h += '<div class="card">' + venceChips(GA, "gaV") + '</div>';
     h += '<div class="card fto" id="gaFoto"></div><div class="info" id="gaHint"></div><div class="sticky"><button class="btn y" id="gaOk" data-a="gaOk"></button></div>';
     el("gaRest").innerHTML = h; try { fotoPint("ga"); } catch (e) {} try { dupPint("ga"); } catch (e) {} gaNum();
   }
@@ -2794,7 +2827,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   INP.gaOtros = function(v){ GA.otros = v; gaNum(); };
   INP.gaNum = function(v){ GA.num = v; dupBuscar("ga", GA.prov, v, !!GA.edit); };
   CHG.gaFecha = function(v){ GA.fecha = v; };
-  ACT.gaModo = function(v){ GA.modo = v; GA.auto = false; if (v !== "Queda a pagar") lsSet("compras_ult_modo_gasto", v); pintarGasto(); };
+  ACT.gaModo = function(v){ GA.modo = v; GA.auto = false; if (v !== "Queda a pagar" && !GA.nc) lsSet("compras_ult_modo_gasto", v); if (GA.nc && v === "Queda a pagar") gaNcDeuda(); pintarGasto(); };
   ACT.gaV = function(v){ GA.vence = v; pintarGasto(); if (v === "otra" && !GA.otra){ const i = el("gaVOtra"); if (i){ try { i.showPicker(); } catch (e) { i.focus(); } } } };
   CHG.gaVOtra = function(v){ GA.otra = v; gaNum(); };
   ACT.gaPercAdd = function(){ GA.percs.push({ tipo: "IIBB · Chubut", txt: "", abierto: true }); pintarGasto(); };
@@ -2824,10 +2857,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const c = el("gaCalc");
     if (c) setH(c, cu.total ? '<div class="rr tt"><span>Neto gravado</span><b class="' + (cu.neto < 0 ? "neg" : "") + '">' + fm(cu.neto) + '</b></div>' + (cu.neto < 0 ? '<div class="wrb">IVA + percepciones + otros suman más que el total del ticket.</div>' : cu.iva ? '<div class="rr"><span>IVA sobre el neto</span><b class="' + (std ? "pos" : "s-w") + '">' + fq(cu.al) + ' %' + (std ? " ✓" : "") + '</b></div>' + (std ? "" : '<span class="hint">No da 21 %, 27 % ni 10,5 %: revisá el IVA o si hay otro impuesto sin cargar.</span>') : "") : "");
     const li = el("gaLit"); if (li) li.textContent = GA.na && GA.na.l > 0 && cu.total > 0 ? "= " + fm(cu.total / GA.na.l) + " por litro" : "Poné los litros y el tipo: el detalle se completa solo.";
-    const hn = el("gaHint"); if (hn) hn.innerHTML = (GA.modo === "Queda a pagar" ? "⏳ Queda en <b>A pagar</b> hasta que lo pagues." : hintForma(GA.modo, true)) + (esA ? " · El IVA de la factura A es crédito fiscal." : "") + " · No suma al stock.";
+    const hn = el("gaHint"); if (hn) hn.innerHTML = GA.nc ? "↩️ <b>Nota de crédito</b>: " + (GA.modo === "Queda a pagar" ? "no entra plata: quedan <b>" + fm(cu.total) + " a tu favor" + (GA.prov ? " con " + esc(GA.prov) : "") + "</b>" : "entran <b>" + fm(cu.total) + " a " + esc(GA.modo) + "</b>") + (esA ? " · se restan <b>" + fm(cu.iva) + "</b> del IVA crédito fiscal" : "") + " · No toca el stock."
+      : (GA.modo === "Queda a pagar" ? "⏳ Queda en <b>A pagar</b> hasta que lo pagues." : hintForma(GA.modo, true)) + (esA ? " · El IVA de la factura A es crédito fiscal." : "") + " · No suma al stock.";
     const b = el("gaOk"); if (!b) return;
-    const falta = (DUP.ga && !GA.edit) ? "Esta factura ya está cargada" : fotoFalta("ga") ? "Falta la foto de la factura" : !String(GA.prov).trim() ? "Falta a quién le pagaste" : !(cu.total > 0) ? "Falta el total del ticket" : (esA && cu.neto < 0) ? "Revisá el IVA y las percepciones" : (GA.modo === "Queda a pagar" && GA.vence === "otra" && !GA.otra) ? "Elegí la fecha de vencimiento" : "";
-    b.className = "btn " + (falta ? "off" : "y"); if (!GA_BUSY) b.textContent = falta || (GA.edit ? "Guardar cambios · " : "Guardar gasto · ") + fm(cu.total);
+    const falta = (DUP.ga && !GA.edit) ? "Esta factura ya está cargada" : fotoFalta("ga") ? (GA.nc ? "Falta la foto de la nota de crédito" : "Falta la foto de la factura") : !String(GA.prov).trim() ? (GA.nc ? "Falta de qué proveedor es" : "Falta a quién le pagaste") : !(cu.total > 0) ? (GA.nc ? "Falta el total de la nota de crédito" : "Falta el total del ticket") : (esA && cu.neto < 0) ? "Revisá el IVA y las percepciones" : (GA.nc && GA.modo !== "Queda a pagar" && CUENTAS.indexOf(GA.modo) === -1) ? "Elegí qué pasó con esa plata" : (!GA.nc && GA.modo === "Queda a pagar" && GA.vence === "otra" && !GA.otra) ? "Elegí la fecha de vencimiento" : "";
+    b.className = "btn " + (falta ? "off" : "y"); if (!GA_BUSY) b.textContent = falta || (GA.edit ? "Guardar cambios · " : GA.nc ? "✓ Guardar nota de crédito · " : "Guardar gasto · ") + fm(cu.total);
   }
   ACT.gaOk = function(){
     try { numFactAplicar("ga"); } catch (e) {}
@@ -2839,10 +2873,10 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const cu = gaCuadre(), prov = pvC ? pvC.nombre : String(GA.prov).trim(), pv = D.proveedores.filter(function(p){ return p.nombre === prov; })[0], pd = pagoDe(GA.modo), esA = GA.tipo === "A";
     run("registrarGasto", { uid: GA.uid, reemplaza: GA.edit || "", categoria: GA.cat, detalle: String(GA.det || "").trim(), proveedor: prov, cuit: String(GA.cuit || "").trim() || (pv ? pv.cuit : ""),
       tipo: GA.tipo, numero: GA.tipo === "Sin factura" ? "" : String(GA.num || "").trim(), emision: isoToAr(GA.fecha), total: cu.total, iva: esA ? cu.iva : 0, percs: esA ? percsOut(GA.percs) : [], otros: esA ? r2(pm(GA.otros)) : 0,
-      pago: pd.pago, medio: pd.medio, cuenta: pd.cuenta, tarjeta: pd.tarjeta, vence: GA.modo === "Queda a pagar" ? venceTxt(GA.vence, GA.otra) : "" }).then(function(r){
+      pago: pd.pago, medio: pd.medio, cuenta: pd.cuenta, tarjeta: pd.tarjeta, vence: GA.modo === "Queda a pagar" && !GA.nc ? venceTxt(GA.vence, GA.otra) : "", nc: !!GA.nc }).then(function(r){
       GA_BUSY = false;
       if (r && r.status === "ok"){ try { if (!r.dup){ const mt = { id: r.id || GA.edit || ("CMP-" + GA.uid), fecha: isoToAr(GA.fecha), proveedor: prov, tipo: GA.tipo, numero: String(GA.num || "").trim() }; fotoDespAnotar("ga", mt); fotoEncolar("ga", mt); } } catch (e) {}
-        toast(r.corregida ? "Gasto corregido ✓" : (r.dup ? "Ya estaba cargado" : "Gasto guardado ✓")); GA = null; modoEd(null); show("home"); cargar(); }
+        toast(r.corregida ? (GA.nc ? "Nota de crédito corregida ✓" : "Gasto corregido ✓") : (r.dup ? "Ya estaba cargado" : GA.nc ? "Nota de crédito guardada ✓" : "Gasto guardado ✓")); GA = null; NC_DEUDA = {}; modoEd(null); show("home"); cargar(); }
       else { toast((r && r.msg) || "No se pudo guardar", true); gaNum(); }
     });
   };
@@ -2908,19 +2942,21 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   let CCP = null, CP_P = null;
   function abrirCCP(p){
     CCP = p.nombre; CP_P = p;
-    el("cpEy").textContent = (p.saldo > 0.5 ? "Le debés a " : "") + p.nombre;
-    el("cpSaldo").textContent = fm(p.saldo); el("cpSaldo").className = p.saldo > 0.5 ? "neg" : "pos";
-    el("cpSub").textContent = p.impagas.length ? p.impagas.length + " factura" + (p.impagas.length > 1 ? "s impagas" : " impaga") + (p.vencidas ? " · " + p.vencidas + " vencida" + (p.vencidas > 1 ? "s" : "") : "") : "Al día";
+    el("cpEy").textContent = (p.saldo > 0.5 ? "Le debés a " : p.saldo < -0.5 ? "A tu favor con " : "") + p.nombre;
+    el("cpSaldo").textContent = fm(Math.abs(p.saldo) > 0.005 && p.saldo < 0 ? -p.saldo : p.saldo); el("cpSaldo").className = p.saldo > 0.5 ? "neg" : "pos";
+    const nImp = p.impagas.filter(function(c){ return !c.nc; }).length;
+    el("cpSub").textContent = nImp ? nImp + " factura" + (nImp > 1 ? "s impagas" : " impaga") + (p.vencidas ? " · " + p.vencidas + " vencida" + (p.vencidas > 1 ? "s" : "") : "") : "Al día";
     el("cpSus").hidden = true; el("cpSusB").textContent = "📋 Sus compras";
-    const conCk = p.impagas.filter(function(c){ return c.aPagarId; });
+    const conCk = p.impagas.filter(function(c){ return c.aPagarId && !c.nc; });
     el("cpPagarIr").hidden = !conCk.length;
     el("cpImp").innerHTML = p.impagas.map(function(c, i){
+      if (c.nc) return '<div class="ent g" style="flex-direction:row;align-items:center"><span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span class="nm">↩️ Nota de crédito ' + esc((c.tipo && c.tipo !== "Sin factura" ? c.tipo + " " : "") + (c.numero || "")) + '</span><span class="d">a tu favor · se descuenta sola cuando le pagues facturas</span><b style="font-size:18px" class="pos">' + fm(-c.resta) + '</b></span><button class="btn sm" data-a="cpVer" data-v="' + i + '">Ver detalle</button></div>';
       return '<div class="ent ' + (c.vencida ? "o" : "b") + '" style="flex-direction:row;align-items:center">'
         + '<span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span class="nm">' + esc((c.tipo && c.tipo !== "Sin factura" ? "Fact. " + c.tipo + " " : "") + (c.numero || "sin número")) + '</span><span class="d' + (c.vencida ? " s-w" : "") + '">' + (c.vence ? (c.vencida ? "venció " : "vence ") + esc(dm(c.vence)) : "sin vencimiento") + (c.pagado ? " · pagado " + fm(c.pagado) + " de " + fm(c.total) : "") + '</span><b style="font-size:18px">' + fm(c.resta) + '</b></span><button class="btn sm" data-a="cpVer" data-v="' + i + '">Ver ›</button></div>';
     }).join("") || '<div class="empty">No tiene facturas impagas</div>';
     el("cpImpH").hidden = !conCk.length;
     el("cpMov").innerHTML = p.movs.length ? p.movs.map(function(m){
-      return '<div class="hm"><span class="t"><b>' + esc(m.tipo === "Pago" ? ctaN(m.txt) : (m.tipo === "Venta" ? "Venta avisada " : "Factura ") + m.txt) + '</b><span>' + esc(m.fecha ? m.fecha.slice(0, 5) + "/" + m.fecha.slice(8) : "") + '</span></span><span class="m"><b class="' + (m.monto > 0 ? "neg" : "pos") + '">' + (m.monto > 0 ? "+ " : "− ") + fm(Math.abs(m.monto)) + '</b><small>saldo ' + fm(m.saldo) + '</small></span></div>';
+      return '<div class="hm"><span class="t"><b>' + esc(m.tipo === "Pago" ? ctaN(m.txt) : (m.tipo === "Venta" ? "Venta avisada " : /^Nota de crédito/.test(m.txt) ? "↩️ " : "Factura ") + m.txt) + '</b><span>' + esc(m.fecha ? m.fecha.slice(0, 5) + "/" + m.fecha.slice(8) : "") + '</span></span><span class="m"><b class="' + (m.monto > 0 ? "neg" : "pos") + '">' + (m.monto > 0 ? "+ " : "− ") + fm(Math.abs(m.monto)) + '</b><small>saldo ' + fm(m.saldo) + '</small></span></div>';
     }).join("") + '<div class="hint" style="padding-top:8px">' + (p.nombre === "La Teodora" ? "Cada venta de sus productos en tu Tienda Nube o Mercado Libre suma a lo que les debés (a precio de distribuidor); el pago resta. Si un pedido se cancela, sale solo." : "La factura suma a lo que le debés; el pago resta.") + '</div>' : '<div class="empty">Sin movimientos</div>';
     show("ccp");
   }
@@ -2944,17 +2980,18 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   let DC = null, DET_VOLVER = null, DF = "MP Fábrica", DT_BUSY = false;
   function abrirDet(c){
     DC = c; DF = "MP Fábrica";
-    const pend = !c.anulada && !!c.aPagarId && (c.pago === "A pagar" || c.pago === "Pago parcial"), falta = r2(Math.max(0, c.total - (c.pagado || 0)));
+    const pend = !c.anulada && !c.nc && !!c.aPagarId && (c.pago === "A pagar" || c.pago === "Pago parcial"), falta = r2(Math.max(0, c.total - (c.pagado || 0)));
     const venc = c.vence && parseAr(c.vence) < new Date(new Date().toDateString());
     el("dtBackB").lastChild.textContent = DET_VOLVER === "ccp" ? "Su cuenta" : "Compras / gastos";
     const st = el("dtSt");
     if (c.anulada){ st.className = "st x"; st.textContent = "Anulada"; }
+    else if (c.nc){ st.className = "st g"; st.textContent = "↩️ Nota de crédito"; }
     else if (pend){ st.className = "st " + (venc ? "w" : "b"); st.textContent = c.sf ? "A pagar · falta factura" : c.vence ? (venc ? "Venció " : "Vence ") + dm(c.vence) : "A pagar"; }
     else if (c.pago === "Falta factura"){ st.className = "st w"; st.textContent = "Falta factura"; }
     else { st.className = "st g"; st.textContent = c.pago === "Cargada a mano" ? "Cargada en la planilla" : "Pagada"; }
     el("dtEy").textContent = c.proveedor + (c.numero ? " · " + (c.tipo && c.tipo !== "Sin factura" ? "Fact. " + c.tipo + " " : "") + c.numero : (c.tipo && c.tipo !== "Sin factura" ? " · Factura " + c.tipo : ""));
     el("dtTot").textContent = fm(c.total);
-    el("dtSub").textContent = c.anulada ? "Anulada · no cuenta" : pend ? (c.pago === "Pago parcial" ? "Pago parcial · falta " + fm(falta) : "A pagar" + (c.vence ? (venc ? " · venció " : " · vence ") + dm(c.vence) : "")) : (c.pago === "Pagada" ? "Pagada" + (c.como && c.como !== "Queda a pagar" ? " · " + c.como : "") : c.pago || "");
+    el("dtSub").textContent = c.anulada ? "Anulada · no cuenta" : c.nc ? (c.ncDev ? "Te la devolvieron a " + ctaN(c.ncDev) : c.pago === "Pagada" ? "Ya se descontó de un pago" : "Se descuenta cuando le pagues facturas") : pend ? (c.pago === "Pago parcial" ? "Pago parcial · falta " + fm(falta) : "A pagar" + (c.vence ? (venc ? " · venció " : " · vence ") + dm(c.vence) : "")) : (c.pago === "Pagada" ? "Pagada" + (c.como && c.como !== "Queda a pagar" ? " · " + c.como : "") : c.pago || "");
     el("dtPago").hidden = !pend;
     if (pend) pintarDtPago(falta);
     const llega = (c.items.filter(function(it){ return it.llega; })[0] || {}).llega;
@@ -3012,7 +3049,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       const forma = formaDe(o.pago), vence = o.pago && o.pago.vence ? arIso(o.pago.vence) : "";
       if (o.esGasto){
         GA = gaNuevo(); Object.assign(GA, { cat: o.categoria || "Otro", prov: o.proveedor, cuit: o.cuit || "", det: o.detalle || "", total: fm(o.total), tipo: o.tipo || "Sin factura", iva: numTxt(o.iva), ivaManual: true,
-          percs: o.percs.map(function(p){ return { tipo: p.tipo, txt: fm(p.monto), abierto: false }; }), otros: numTxt(o.otros), num: o.numero || "", fecha: arIso(o.emision) || hoyIso(), modo: forma, vence: vence ? "otra" : "30", otra: vence, edit: o.id });
+          percs: o.percs.map(function(p){ return { tipo: p.tipo, txt: fm(p.monto), abierto: false }; }), otros: numTxt(o.otros), num: o.numero || "", fecha: arIso(o.emision) || hoyIso(), modo: forma, vence: vence ? "otra" : "30", otra: vence, edit: o.id, nc: !!o.nc });
         GA.otro = !gaProvs().some(function(p){ return p.nombre === GA.prov; });
         fotoYaCargar("ga", o.id); modoEd(txt); pintarGasto(); show("gasto"); return;
       }
@@ -3195,7 +3232,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function lfAplicar(k, q){ const num = q.pv && q.nro ? (q.tipo ? q.tipo + "-" : "") + String(q.pv).padStart(4, "0") + "-" + String(q.nro).padStart(8, "0") : "";
     if (k === "pg"){ if (!PG) return; if (q.tipo && /^[ABC]$/.test(q.tipo)) PG.tipo = q.tipo; if (num) PG.num = numFact(PG.tipo, num) || num; if (lfIso(q.fecha)) PG.fecha = q.fecha;
       try { el("pgNum").value = PG.num || ""; el("pgFecha").value = PG.fecha || ""; } catch (e) {} }
-    else { if (!GA) return; if (q.tipo && /^[ABC]$/.test(q.tipo)) GA.tipo = q.tipo; if (num) GA.num = numFact(GA.tipo, num) || num; if (lfIso(q.fecha)) GA.fecha = q.fecha;
+    else { if (!GA) return; if (q.tipo && /^[ABC]$/.test(q.tipo)) GA.tipo = q.tipo; if (q.nc) gaNcPoner(true); if (num) GA.num = numFact(GA.tipo, num) || num; if (lfIso(q.fecha)) GA.fecha = q.fecha;
       if (q.total && !(pm(GA.total) > 0)) GA.total = String(q.total).replace(".", ","); if (q.cuit && !String(GA.cuit || "").replace(/\D/g, "")) GA.cuit = lfCuit(q.cuit);
       try { pintarGasto(); } catch (e) {} } }
   // 27/11 🔎 paso 2: el TEXTO de la foto (Tesseract, en el celu, gratis) para lo que no trae el QR: neto, IVA por alícuota, percepciones e impuestos internos.
@@ -3260,7 +3297,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const L = FT[k], pide = fotoPide(k) && !Y.length, desp = pide && !L.length && FT.desp[k];
     box.className = "card fto" + (L.length ? " ok" : desp ? " wait" : pide ? " req" : "");
     const tag = L.length ? '<span class="st g">✓ ' + L.length + ' página' + (L.length > 1 ? "s" : "") + '</span>' : desp ? '<span class="tgw">⏳ la mandan después</span>' : pide ? '<span class="tgy">obligatoria</span>' : "<small>opcional</small>";
-    let h = '<div class="card-t" style="display:flex;justify-content:space-between;align-items:center;gap:8px">📷 Foto de la factura ' + (Y.length && !L.length ? '<span class="st g">✓ ya subida' + (Y.length > 1 ? " · " + Y.length + " páginas" : "") + '</span>' : tag) + '</div>';
+    let h = '<div class="card-t" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📷 Foto de la ' + (k === "ga" && GA && GA.nc ? "nota de crédito" : "factura") + '</span> ' + (Y.length && !L.length ? '<span class="st g">✓ ya subida' + (Y.length > 1 ? " · " + Y.length + " páginas" : "") + '</span>' : tag) + '</div>';
     if (Y.length) h += '<div class="ftl" style="margin-bottom:8px">' + Y.map(function(f, i){ return '<div style="display:flex;align-items:center;gap:8px"><a class="lnkb" href="' + esc(f.url) + '" target="_blank" rel="noopener" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📄 ' + esc(f.nombre || ("Página " + (i + 1))) + '</a><button class="btn r sm" style="min-height:36px;padding:0 12px" data-a="fotoQuitar" data-k="' + k + '" data-v="' + i + '">✕ Quitar</button></div>'; }).join("") + '</div>';
     if (Y.length && !L.length){ h += '<div class="row2"><button class="btn ol sm" style="width:100%" data-a="fotoCam" data-k="' + k + '">📷 Agregar página</button><button class="btn ol sm" style="width:100%" data-a="fotoArch" data-k="' + k + '">📎 Archivo</button></div>'; box.className = "card fto ok"; box.innerHTML = h; return; }
     if (L.length) h += '<div class="ths">' + L.map(function(f, i){ return '<span class="th" style="' + (f.prev ? "background-image:url(" + f.prev + ")" : "") + '">' + (f.prev ? "" : "PDF") + '</span>'; }).join("") + '</div><span class="hint">Se sube sola a Drive › Contabilidad - ABALAUQUEN › carpeta del mes › Facturas de compras, después de guardar.</span>'

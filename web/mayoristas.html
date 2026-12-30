@@ -1202,8 +1202,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <span class="label">Mail</span><input class="inp" id="inMail" inputmode="email">
   <span class="label">Dirección del lugar</span><input class="inp" id="inDir">
   <span class="label">Localidad y provincia</span><input class="inp" id="inLoc">
-  <span class="label">CUIT (opcional)</span><input class="inp" id="inCuit" inputmode="numeric">
-  <span class="label">Condición frente al IVA</span><div class="grid g3" id="inIva"></div>
+  <span class="label">CUIT o DNI (opcional)</span><input class="inp" id="inCuit" inputmode="numeric">
+  <span class="label">Condición frente al IVA</span><div class="grid" id="inIva"></div>
   <span class="label">¿De dónde vino?</span><div class="grid g3" id="inOrigen"></div>
   <div class="spacer"></div>
   <button class="btn" id="inOk">Guardar interesado</button>
@@ -3734,7 +3734,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("goInt").addEventListener("click", intIr);
   el("intDetBack").addEventListener("click", intIr);
   // ARCA: la misma consulta que usa el alta de clientes (vía TusFacturas). Se guarda en el interesado para no consultar cada vez.
-  const IVA_ARCA = { "Responsable inscripto": "Resp. Inscripto", "Monotributista": "Monotributo", "Exento": "Exento" };
+  const IVA_ARCA = { "Responsable inscripto": "Resp. Inscripto", "Monotributista": "Monotributo", "Exento": "Exento", "Todavía no estoy inscripto": "Cons. final" };
   function intArca(it){ const c = String(it.cuit || "").replace(/\D/g, ""); if (c.length !== 11 || it._arcaBusy) return;
     it._arcaBusy = true; intAbrir(it);
     run("consultarCuitVM", c).then(function(r){ it._arcaBusy = false;
@@ -3745,7 +3745,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function intAbrir(it){ if (!it) { intIr(); return; } INT.det = it; show("intdet");
     el("intDetTit").textContent = it.lugar; el("intDetPill").textContent = it.tipo;
     const a = it.arca, ivaOk = a && a.ok && IVA_ARCA[it.iva] === a.iva;
-    const arca = !String(it.cuit || "").replace(/\D/g, "") ? '<div class="hint">Sin CUIT: pedíselo para poder facturarle.</div>'
+    const ndoc = String(it.cuit || "").replace(/\D/g, "").length;
+    const arca = !ndoc ? '<div class="hint">Sin CUIT: pedíselo para poder facturarle.</div>'
+      : ndoc <= 8 ? '<div class="int-w">Dejó DNI (todavía no está inscripto): va como <b>Consumidor final</b>, factura B.</div>'
       : it._arcaBusy ? '<div class="hint">Consultando el CUIT en ARCA…</div>'
       : !a ? '<button class="v3-btn ol" id="intArcaBtn" type="button">Consultar el CUIT en ARCA</button>'
       : !a.ok ? '<div class="int-w">ARCA: ' + esc(a.msg) + '</div>'
@@ -3755,7 +3757,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const wa = intWa(it.whatsapp), msg = "¡Hola " + String(it.nombre || "").split(/\s+/)[0] + "! Soy " + A.nombre + ", de Abalauquen Dulces Regionales 🍓 ";
     el("intDetBox").innerHTML = '<div class="v3-card"><div class="rw" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>' + esc(it.tipo) + '</b>' + intPill(it) + '</div>'
       + '<div class="int-dl"><span>Contacto</span><b>' + esc(it.nombre || "—") + '</b><span>WhatsApp</span><b>' + esc(it.whatsapp || "—") + '</b><span>Mail</span><b>' + esc(it.mail || "—") + '</b>'
-      + '<span>Dirección</span><b>' + esc([it.direccion, it.localidad].filter(Boolean).join(", ") || "—") + '</b><span>CUIT</span><b>' + esc(it.cuit || "—") + '</b><span>IVA</span><b>' + esc(it.iva || "—") + '</b>'
+      + '<span>Dirección</span><b>' + esc([it.direccion, it.localidad].filter(Boolean).join(", ") || "—") + '</b><span>' + (String(it.cuit || "").replace(/\D/g, "").length === 11 ? 'CUIT' : 'CUIT o DNI') + '</span><b>' + esc(it.cuit || "—") + '</b><span>IVA</span><b>' + esc(it.iva || "—") + '</b>'
       + '<span>Vino por</span><b>' + esc(it.origen) + ' · ' + esc(it.creadoTxt) + '</b>' + (it.mandadaTxt ? '<span>Lista</span><b>mandada el ' + esc(it.mandadaTxt) + (it.lista ? ' · ' + esc(it.lista) : '') + (it.como ? ' · por ' + esc(it.como) : '') + '</b>' : '') + '</div></div>'
       + arca
       + (it.est === "Para seguir" ? '<div class="int-w">⏰ Hace ' + it.dias + ' días le mandaste la lista y no hay ninguna venta. Escribile.</div>' : '')
@@ -3788,7 +3790,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // cargar uno a mano
   function intNuevoPintar(){ const N = INT.nuevo;
     opts(el("inTipo"), "o", ["Comercio","Distribuidor","Fabricante"], N.tipo, function(v){ N.tipo = v; intNuevoPintar(); });
-    opts(el("inIva"), "o", ["Responsable inscripto","Monotributista","Exento"], N.iva, function(v){ N.iva = v; intNuevoPintar(); }, function(v){ return esc(v.replace("Responsable inscripto", "Resp. Inscr.")); });
+    opts(el("inIva"), "o", ["Responsable inscripto","Monotributista","Exento","Todavía no estoy inscripto"], N.iva, function(v){ N.iva = v; intNuevoPintar(); }, function(v){ return esc(v.replace("Responsable inscripto", "Resp. Inscr.")); });
     opts(el("inOrigen"), "o", ["WhatsApp","Instagram","Feria","Mail","Recomendado","Otro"], N.origen, function(v){ N.origen = v; intNuevoPintar(); }); }
   el("intNuevo").addEventListener("click", function(){ INT.nuevo = { id: "INT-M" + Date.now() }; ["inLugar","inNombre","inWa","inMail","inDir","inLoc","inCuit"].forEach(function(i){ el(i).value = ""; }); intNuevoPintar(); show("intnew"); });
   el("intNewBack").addEventListener("click", intIr);

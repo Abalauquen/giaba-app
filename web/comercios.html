@@ -65,9 +65,10 @@ input.err{border-color:var(--bordo);background:#fff7f6}
   <label for="lugar">Nombre del lugar</label><input id="lugar">
   <label for="direccion">Dirección del lugar</label><input id="direccion" autocomplete="street-address">
   <label for="localidad">Localidad y provincia</label><input id="localidad" placeholder="Ej. Villa Urquiza, CABA">
-  <label for="cuit">CUIT</label><input id="cuit" inputmode="numeric" placeholder="11 números">
+  <label for="cuit">CUIT o DNI</label><input id="cuit" inputmode="numeric" placeholder="CUIT (11 números) o DNI si no tenés CUIT">
   <label>Condición frente al IVA</label>
-  <div class="op" id="iva"><button type="button">Responsable inscripto</button><button type="button">Monotributista</button><button type="button">Exento</button></div>
+  <div class="op" id="iva"><button type="button">Responsable inscripto</button><button type="button">Monotributista</button><button type="button">Exento</button><button type="button">Todavía no estoy inscripto</button></div>
+  <div class="ay" id="ivaAy" hidden>No pasa nada: te facturamos como consumidor final (factura B). Poné tu DNI arriba.</div>
   <div class="priv" style="background:#F3F1EC;color:#3a3530;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45">🔒 <b>Tus datos están seguros.</b> Los usamos solo para mandarte la lista de precios y contactarte por tu comercio. No los vendemos ni los compartimos con nadie, y podés pedir que los borremos cuando quieras escribiendo a info@abalauquen.com.ar. <a href="https://abalauquen.com.ar/politica-de-privacidad/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Política de privacidad</a></div>
   <div class="eb" id="err" hidden></div>
   <button class="btn off" id="enviar" type="button">Quiero la lista</button>
@@ -85,20 +86,23 @@ input.err{border-color:var(--bordo);background:#fff7f6}
   const AYUDA = { Comercio: "Vendés al público: almacén, dietética, vinoteca…", Distribuidor: "Le vendés a otros comercios.", Fabricante: "Pastelería, alfajores, bombones: usás el dulce para elaborar." };
   const CAMPOS = ["nombre", "whatsapp", "mail", "lugar", "direccion", "localidad", "cuit"];
   const S = { tipo: "", iva: "", mandando: false };
+  // 30/12 (Lucas): emprendedores sin CUIT (todavía sin monotributo) dejan el DNI y van como consumidor final (factura B)
+  const NO_INSC = "Todavía no estoy inscripto";
   // 21/12 (Lucas): contador anónimo de pasos (igual que en visitas): ver si entran y dónde dejan. Sin datos personales.
   const PSID = (function(){ const n = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { let x = sessionStorage.getItem("csid"); if (!x) { x = n(); sessionStorage.setItem("csid", x); } return x; } catch (e) { return n(); } })();
   const PYA = {}, PDE = (function(){ try { const q = new URLSearchParams(location.search).get("de"); if (q) return q; return document.referrer ? new URL(document.referrer).hostname : "directo"; } catch (e) { return ""; } })();
   function paso(p, det){ if (PYA[p] && p !== "error" && p !== "intento") return; PYA[p] = 1; try { if (typeof google !== "undefined" && google.script && google.script.run) google.script.run.withFailureHandler(function(){}).visitasPaso({ pag: "comercios", sid: PSID, paso: p, tipo: S.tipo || "", de: PDE, celu: /Mobi|Android/i.test(navigator.userAgent), det: det || "" }); } catch (e) {} }
   function opciones(id, k){ $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     S[k] = b.textContent; $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $(id).classList.remove("err");
-    if (k === "tipo") $("tipoAy").textContent = AYUDA[S.tipo]; paso(k, S[k]); estado(); })); }
+    if (k === "tipo") $("tipoAy").textContent = AYUDA[S.tipo]; if (k === "iva") $("ivaAy").hidden = S.iva !== NO_INSC; paso(k, S[k]); estado(); })); }
   opciones("tipo", "tipo"); opciones("iva", "iva");
   const dig = v => String(v || "").replace(/\D/g, "");
   function malos(){
     const m = [];
     CAMPOS.forEach(k => { if (!$(k).value.trim()) m.push(k); });
     if ($("mail").value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("mail").value.trim())) m.push("mail");
-    if ($("cuit").value.trim() && dig($("cuit").value).length !== 11) m.push("cuit");
+    const nc = dig($("cuit").value).length;
+    if ($("cuit").value.trim() && nc !== 11 && (nc < 7 || nc > 8)) m.push("cuit");
     if ($("whatsapp").value.trim() && dig($("whatsapp").value).length < 8) m.push("whatsapp");
     return Array.from(new Set(m));
   }
@@ -111,9 +115,12 @@ input.err{border-color:var(--bordo);background:#fff7f6}
     const m = malos(), f = [];
     if (!S.tipo){ f.push("qué sos (comercio, distribuidor o fabricante)"); $("tipo").classList.add("err"); }
     if (!S.iva){ f.push("tu condición frente al IVA"); $("iva").classList.add("err"); }
+    // con DNI no se puede ser inscripto ni monotributista: se le pide el CUIT o que elija «Todavía no estoy inscripto»
+    const ncu = dig($("cuit").value).length;
+    if (S.iva && S.iva !== NO_INSC && ncu >= 7 && ncu <= 8){ f.push("tu CUIT (con DNI solo se puede elegir «Todavía no estoy inscripto»)"); $("iva").classList.add("err"); $("cuit").classList.add("err"); }
     const vac = CAMPOS.filter(k => !$(k).value.trim()).length, malEsc = m.length - vac;
     if (vac) f.push(vac === 1 ? "1 dato vacío" : vac + " datos vacíos");
-    const rev = malEsc > 0 ? m.filter(k => $(k).value.trim()).map(k => k === "mail" ? "el mail" : k === "cuit" ? "el CUIT (son 11 números)" : "el WhatsApp") : [];
+    const rev = malEsc > 0 ? m.filter(k => $(k).value.trim()).map(k => k === "mail" ? "el mail" : k === "cuit" ? "el CUIT (11 números) o el DNI (7 u 8)" : "el WhatsApp") : [];
     CAMPOS.forEach(k => $(k).classList.toggle("err", m.indexOf(k) !== -1));
     if (f.length || rev.length) paso("error", (f.concat(rev)).join(", ").slice(0, 110));
     if (f.length || rev.length){ $("err").textContent = [f.length ? "Para seguir, completá: " + f.join(", ") + "." : "", rev.length ? "Revisá " + rev.join(" y ") + "." : ""].filter(Boolean).join(" "); $("err").hidden = false; return; }

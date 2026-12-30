@@ -2341,10 +2341,13 @@ function ivaPint(){
   /* crédito fiscal */
   h+=`<div class="card" id="crCard" style="scroll-margin-top:80px"><div class="card-t">IVA crédito fiscal <small>${fm(r.compras.iva)}</small></div>`;
   if(cA.length){
+    // 30/12: el mismo proveedor con el nombre escrito distinto (mismo CUIT) va en un solo renglón, con el nombre de su primera factura
+    const PCN={};cA.forEach(x=>{const c=String(x.cuit||"").replace(/\D/g,"");if(c.length===11&&!PCN[c])PCN[c]=x.proveedor||"Sin proveedor";});
+    const provClave=x=>{const c=String(x.cuit||"").replace(/\D/g,"");return (c.length===11&&PCN[c])||x.proveedor||"Sin proveedor";};
     h+=`<div class="seg3">${[["origen","Por origen"],["prov","Por proveedor"],["rubro","Por rubro"]].map(v=>`<button class="${CRV===v[0]?"on":""}" onclick="CRV='${v[0]}';CRO='';ivaPint()">${v[1]}</button>`).join("")}</div>`;
     if(CRV==="rubro"&&!v3)h+=`<div class="empty">${v3===undefined?"Cargando los rubros…":"No se pudieron traer los rubros."}</div>`;
     else{
-      const g={};cA.forEach(x=>{const k=CRV==="origen"?(x.caja?"Pagos de Caja con factura A":"Facturas A cargadas en Compras"):CRV==="prov"?(x.proveedor||"Sin proveedor"):(x.rubro||"Otros");(g[k]=g[k]||{v:0,n:0,it:[]}).v+=x.iva;g[k].n++;g[k].it.push(x);});
+      const g={};cA.forEach(x=>{const k=CRV==="origen"?(x.caja?"Pagos de Caja con factura A":"Facturas A cargadas en Compras"):CRV==="prov"?provClave(x):(x.rubro||"Otros");(g[k]=g[k]||{v:0,n:0,it:[]}).v+=x.iva;g[k].n++;g[k].it.push(x);});
       const ks=Object.keys(g).sort((a,b)=>g[b].v-g[a].v),mx=Math.max(1,g[ks[0]].v);
       h+=`<div class="hbl">${ks.map(k=>{const on=CRO===k||CRO==="__todo",kj=jsq(k);return hbar({lbl:esc(k),sub:g[k].n+" comp. · "+fp(g[k].v/(r.compras.iva||1)*100),val:g[k].v,max:mx,col:"var(--good)",on:on,onclick:`CRO=CRO==='${kj}'?'':'${kj}';ivaPint()`})
         +(on?`<div class="hdet">${g[k].it.map(x=>`<div class="rr"><span>${esc(String(x.fecha).slice(0,5))} · ${esc(x.proveedor)} <small class="note">A ${esc(x.numero)} · ${esc(x.insumo)}${x.caja?" · Caja col. O":""}</small></span><b class="pos">${fm(x.iva)}</b></div>`).join("")}</div>`:"");}).join("")}</div>`;}

@@ -2029,7 +2029,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 
   // ================= 2 ¿QUÉ Y A QUIÉN? =================
   let C = null, NV = { g: "" };
-  el("goNueva").addEventListener("click", function(){ FT.desp.pg = false; FT.ya.pg = []; FT.yaId.pg = ""; cuandoD(nuevaCompra); });
+  el("goNueva").addEventListener("click", function(){ fotoLimpiar("pg"); cuandoD(nuevaCompra); });
   function nuevaCompra(){ C = { prov: null, items: [], stockModo: "todo" }; modoEd(null); NV = { g: "" }; el("nvBus").value = ""; pintarNueva(); show("nueva"); }
   function pintarNueva(){
     el("nvCats").innerHTML = GRUPOS.map(function(g){ return '<button class="cat' + (NV.g === g[0] ? " on" : "") + '" data-a="nvCat" data-v="' + esc(g[0]) + '"><span class="i">' + g[1] + '</span><b>' + esc(gNom(g[0])) + '</b></button>'; }).join("");
@@ -2739,7 +2739,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // 02/11 · menú: compra o gasto a medio cargar → avisa antes de salir
   if (window.GIABA_NAV){ GIABA_NAV.vigilar(["s-nueva","s-provnew","s-items","s-item","s-pago"], "Tenés una compra a medio cargar", function(){ return C && C.items && C.items.length; }); GIABA_NAV.vigilar("s-gasto", "Tenés un gasto a medio cargar"); }
   function gaNuevo(){ const m = lsGet("compras_ult_modo_gasto", ""); return { cat: "", prov: "", cuit: "", otro: false, auto: false, det: "", total: "", tipo: "A", iva: "", ivaManual: false, percs: [], otros: "", num: "", fecha: hoyIso(), modo: MODOS_PAGO.indexOf(m) !== -1 ? m : "Tarjeta BNA", vence: "30", otra: "" }; }
-  el("goGasto").addEventListener("click", function(){ FT.desp.ga = false; FT.ya.ga = []; FT.yaId.ga = ""; cuandoD(function(){ GA = gaNuevo(); modoEd(null); pintarGasto(); show("gasto"); }); });
+  el("goGasto").addEventListener("click", function(){ fotoLimpiar("ga"); cuandoD(function(){ GA = gaNuevo(); modoEd(null); pintarGasto(); show("gasto"); }); });
   function gaProvs(){ return ((D.gastoProvCat || {})[GA.cat] || []).slice(); }
   function gaRate(){ return (IVA_RUBRO[GA.cat] !== undefined ? IVA_RUBRO[GA.cat] : 21) / 100; }
   function pintarGasto(){
@@ -2834,7 +2834,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const b = el("gaOk"); if (GA_BUSY) return; if (b.classList.contains("off")){ toast(b.textContent); return; }
     GA_BUSY = true; b.textContent = "Guardando…";
     if (!GA.uid) GA.uid = String(Date.now());
-    const cu = gaCuadre(), prov = String(GA.prov).trim(), pv = D.proveedores.filter(function(p){ return p.nombre === prov; })[0], pd = pagoDe(GA.modo), esA = GA.tipo === "A";
+    // 30/12 (Contabilidad: «Operadora de Estaciones de Servicios» quedaba en 3 nombres distintos): si el CUIT ya es de un proveedor cargado, va con SU nombre
+    const cuD = String(GA.cuit || "").replace(/\D/g, ""), pvC = cuD.length === 11 ? D.proveedores.filter(function(p){ return String(p.cuit || "").replace(/\D/g, "") === cuD; })[0] : null;
+    const cu = gaCuadre(), prov = pvC ? pvC.nombre : String(GA.prov).trim(), pv = D.proveedores.filter(function(p){ return p.nombre === prov; })[0], pd = pagoDe(GA.modo), esA = GA.tipo === "A";
     run("registrarGasto", { uid: GA.uid, reemplaza: GA.edit || "", categoria: GA.cat, detalle: String(GA.det || "").trim(), proveedor: prov, cuit: String(GA.cuit || "").trim() || (pv ? pv.cuit : ""),
       tipo: GA.tipo, numero: GA.tipo === "Sin factura" ? "" : String(GA.num || "").trim(), emision: isoToAr(GA.fecha), total: cu.total, iva: esA ? cu.iva : 0, percs: esA ? percsOut(GA.percs) : [], otros: esA ? r2(pm(GA.otros)) : 0,
       pago: pd.pago, medio: pd.medio, cuenta: pd.cuenta, tarjeta: pd.tarjeta, vence: GA.modo === "Queda a pagar" ? venceTxt(GA.vence, GA.otra) : "" }).then(function(r){
@@ -3152,6 +3154,11 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // que se marque en el renglón esta info no la leí, para que la completemos nosotros»). Paso 1: el QR de ARCA (fecha, CUIT, tipo, número, total, CAE),
   // leído en el celu (jsQR), sin mandar la foto a ningún lado. Lo que no viene en el QR (neto, IVA, percepciones) queda marcado «no lo leí».
   const LF = { pg: null, ga: null };
+  // 30/12 (Contabilidad: un «Nuevo gasto» traía la percepción, los otros impuestos y el total del ticket anterior, y su foto): la lectura de la
+  // foto (texto, unos segundos) terminaba DESPUÉS de abrir el gasto nuevo y lo completaba con lo del anterior. Al abrir uno nuevo se corta
+  // cualquier lectura en curso y se vacían la foto y lo leído (lo que ya se guardó se sigue subiendo por detrás, por su cola).
+  function fotoLimpiar(k){ FT.desp[k] = false; FT.ya[k] = []; FT.yaId[k] = ""; FT[k] = []; LF[k] = null;
+    try { el("fotoCam").value = ""; el("fotoArch").value = ""; } catch (e) {} }
   const LF_TIPO = { 1: "A", 2: "A", 3: "A", 6: "B", 7: "B", 8: "B", 11: "C", 12: "C", 13: "C", 51: "M", 52: "M", 53: "M", 19: "E", 20: "E", 21: "E" };
   const LF_NC = { 3: 1, 8: 1, 13: 1, 53: 1, 21: 1 };
   function lfLib(){ if (window.jsQR) return Promise.resolve(window.jsQR); if (lfLib.p) return lfLib.p;
@@ -3176,8 +3183,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function lfCuit(c){ c = String(c || "").replace(/\D/g, ""); return c.length === 11 ? c.slice(0, 2) + "-" + c.slice(2, 10) + "-" + c.slice(10) : c; }
   function lfLeer(k, file){
     if (!file || !/^image\//.test(file.type || "image/")) { LF[k] = { pdf: true }; fotoPint(k); return; }
-    LF[k] = { leyendo: true }; fotoPint(k);
-    lfQR(file).then(function(txt){ const q = txt ? lfParse(txt) : null; LF[k] = q ? { q: q } : { sinQR: true, otro: !!txt };
+    const tok = LF[k] = { leyendo: true }; fotoPint(k);
+    lfQR(file).then(function(txt){ if (LF[k] !== tok) return;   // 30/12: ya se abrió otro gasto/compra: lo leído de esta foto no se aplica
+      const q = txt ? lfParse(txt) : null; LF[k] = q ? { q: q } : { sinQR: true, otro: !!txt };
       if (q) lfAplicar(k, q); fotoRepintar(k);
       const tipo = k === "pg" ? (PG && PG.tipo) : (GA && GA.tipo);
       if (tipo === "A" || (q && q.tipo === "A")) { const r = LF[k]; r.ocr = "leyendo"; fotoRepintar(k);

@@ -1313,7 +1313,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   const SC = ["noauth","home","imp","det","nv","fact","tn","ml"];
   function show(n){ SC.forEach(function(s){ el("s-"+s).hidden = s!==n; }); window.scrollTo(0,0); }
   const A = lsGet("giaba_auth", null);
-  const OK = A && A.pin && ["Lucas","Adriana"].indexOf(A.nombre) !== -1;
+  // 30/12: Luis (CABA, sin plata) también entra; el servidor decide qué ve cada uno
+  const OK = A && A.pin && (["Lucas","Adriana"].indexOf(A.nombre) !== -1 || (A.apps || []).indexOf("minoristas") !== -1);
   function run(fn){ const args=[].slice.call(arguments,1); return new Promise(function(ok){
     if (typeof google === "undefined" || !google.script){ ok(null); return; }
     google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){ ok({status:"error", msg:String(e && e.message || e)}); })[fn].apply(null, [A.nombre, A.pin].concat(args)); }); }
@@ -1452,7 +1453,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const quien = function(L){ return L.slice(0, 3).map(function(p){ return (p.canal === "TN" || p.canal === "ML") ? refP(p) : (CANAL[p.canal] || p.canal) + " " + (p.cliente || ""); }).join(" · ") + (L.length > 3 ? " y " + (L.length - 3) + " más" : ""); };
     let ph = "";
     // 15/12: 🏷️ Etiquetas en tanda (ML Flex / Mercado Envíos y TN JM): botón debajo de «para armar»
-    const nEtq = ADM && typeof window.etqHay === "function" ? window.etqHay() : 0;
+    const nEtq = typeof window.etqHay === "function" ? window.etqHay() : 0;   // 30/12: Luis también imprime las etiquetas
     if (arm.length) ph += '<div class="v3-tk2"><span class="t"><b>' + arm.length + ' para armar</b><span>' + esc(quien(arm)) + '</span></span><button class="v3-btn sm ol" data-ph="armar" type="button">Ver ›</button></div>'
       + (nEtq ? '<button class="v3-btn ol" data-ph="etq" type="button">🏷️ Imprimir etiquetas de envío (' + nEtq + ')</button>' : '');
     if (aCob.length) ph += '<div class="v3-tk2 wo"><span class="t"><b>' + aCob.length + ' a cobrar · ' + fm(aCob.reduce(function(a, p){ return a + totalP(p); }, 0)) + '</b><span>' + esc(aCob.slice(0, 3).map(function(p){ return (p.cliente || "Sin nombre") + " (" + (CANAL[p.canal] || p.canal) + ")"; }).join(" · ")) + '</span></span><button class="v3-btn sm ol" data-ph="cobrar" type="button">Ver ›</button></div>';
@@ -2728,6 +2729,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     let PED_IR = ""; try { PED_IR = (new URLSearchParams(location.search).get("ped") || "").replace(/[^\w-]/g, ""); } catch (e) {}
     // 16/12: ?etq=1 (o ?etq=<ids>) desde 📋 Todos los pedidos abre la hoja de 🏷️ Etiquetas (con esos marcados)
     let ETQ_IR = ""; try { ETQ_IR = (new URLSearchParams(location.search).get("etq") || "").replace(/[^\w,-]/g, ""); } catch (e) {}
+    // 30/12: desde una tarjeta del inicio («Armar TN 1235 · Ver más») abre ese pedido
+    if (!PED_IR){ try { const ca = JSON.parse(localStorage.getItem("cm_abrir") || "null"); if (typeof ca === "string" && /^(TN|ML|WA|PER|VMIN)-[\w-]+$/.test(ca)){ PED_IR = ca; localStorage.removeItem("cm_abrir"); } } catch (e) {} }
     cargar().then(function(){ const np = PED_IR && D && D.pedidos ? D.pedidos.filter(function(q){ return q.id === PED_IR; })[0] : null; if (np) abrirDet(np);
       else if (ETQ_IR && typeof window.etqAbrir === "function") window.etqAbrir(ETQ_IR === "1" ? null : ETQ_IR.split(",")); }); }
   document.addEventListener("pointerdown", function(e){

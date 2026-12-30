@@ -1413,7 +1413,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function show(n){ SC.forEach(function(s){ el("s-"+s).hidden = s!==n; }); window.scrollTo(0,0); }
   document.querySelectorAll("[data-home]").forEach(function(b){ b.addEventListener("click", function(){ show("home"); pintarHome(); }); });
   const A = lsGet("giaba_auth", null);
-  const OK = A && A.pin && ["Lucas","Adriana","Francisco"].indexOf(A.nombre) !== -1;
+  // 30/12: Luis (CABA) también; el servidor le da solo el depósito de CABA
+  const OK = A && A.pin && (["Lucas","Adriana","Francisco"].indexOf(A.nombre) !== -1 || (A.apps || []).indexOf("stock") !== -1);
   function run(fn){ const args=[].slice.call(arguments,1); return new Promise(function(ok){
     if (typeof google === "undefined" || !google.script){ ok(null); return; }
     google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){ ok({status:"error", msg:String(e && e.message || e)}); })[fn].apply(null, [A.nombre, A.pin].concat(args)); }); }

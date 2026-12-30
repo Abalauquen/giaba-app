@@ -1287,6 +1287,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   aplicarRol();
   el("nuevoCaba").hidden = YO === "Francisco";   // 10/11: Fran arma los que salen de Fábrica (los de CABA los arman Lucas o Luis)
+  el("nuevoFab").hidden = YO === "Luis";   // 30/12: Luis está en CABA: recibe lo de Fábrica y manda lo de CABA
 
   // lo guardado en el celu es de quien lo cargó (así Fran nunca ve la plata que trajo Lucas en el mismo celu)
   let DATA = (function(){ const c = lsGet("mv_cache", null); return c && c.yo === YO ? c : null; })();
@@ -1862,6 +1863,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function renderPrep(){
     const L = pedidos().map(nPed), desp = (DATA.pendientes || []).filter(porDespachar);
     el("nuevoCaba").hidden = YO === "Francisco";   // Fran: sus envíos salen de Fábrica
+    el("nuevoFab").hidden = YO === "Luis";
     const n = L.length + desp.length + BZ_LIST.length;
     el("pedTitulo").textContent = "En preparación" + (n ? " · " + n : "");
     const box = el("pedLista"); box.innerHTML = "";

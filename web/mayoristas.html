@@ -2928,7 +2928,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     return fx.vende === "Lucas" ? "MP Lucas" : "MP Abalauquen";
   }
   function abrirCobro(){
-    if (!V.cob) V.cob = { estado: "A cobrar", medio: "Transferencia", plazo: "7 días", sena: 0 };
+    if (!V.cob) V.cob = { estado: "A cobrar", medio: "Transferencia", plazo: "Pago adelantado", sena: 0 };   // 31/12 (Lucas): casi siempre pagan por adelantado
     if (!V.cob.cuenta) V.cob.cuenta = cuentaAuto(V.cob.medio, V.cli, V.fx); // si ya la elegiste, se respeta al volver
     el("cbTotal").textContent = fm(totalFinal());
     el("cbSena").value = fmV(V.cob.sena);
@@ -2977,7 +2977,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       el("cbSena").hidden = true;
       opts(el("cbMedio"), "o", ["Transferencia","Efectivo","Echeq"], C.medio, function(v){ C.medio = v; pintarCobro(); });
       el("cbCuando").hidden = !(falta > 0.5);
-      opts(el("cbVence"), "chip", ["Igual que antes","Al entregar","7 días","10 días","15 días","20 días","📅 Otra fecha"], C.plazo, function(v){ C.plazo = v; pintarCobro(); });
+      opts(el("cbVence"), "chip", ["Igual que antes","Pago adelantado","Al entregar","7 días","10 días","15 días","20 días","📅 Otra fecha"], C.plazo, function(v){ C.plazo = v; pintarCobro(); }, function(v){ return v === "Pago adelantado" ? "💰 Pago anticipado" : esc(v); });
     el("cbFecha").hidden = C.plazo !== "📅 Otra fecha";
       el("cbHint").innerHTML = falta > 0.5 ? "Quedan <b>" + fm(falta) + "</b> a cobrar" + (C.plazo === "Igual que antes" ? (C.vence ? ", vence el <b>" + esc(C.vence) + "</b>." : ".") : ", vence el <b>" + venceDe(C.plazo) + "</b>.") + " Los cobros nuevos se cargan desde el pedido." : (totalFinal() < V.cobrado - 0.5 ? "⚠ Ya te pagó " + fm(V.cobrado - totalFinal()) + " de más: queda a favor del cliente (anotalo en observaciones)." : "Queda todo cobrado.");
       el("cbOk").classList.remove("off");
@@ -2987,12 +2987,12 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("cbSena").hidden = C.estado !== "Seña / parcial";
     opts(el("cbMedio"), "o", ["Transferencia","Efectivo","Echeq"], C.medio, function(v){ C.medio = v; C.cuenta = cuentaAuto(v, V.cli, V.fx); pintarCobro(); });
     el("cbCuando").hidden = C.estado === "Cobrado";
-    opts(el("cbVence"), "chip", ["Al entregar","7 días","10 días","15 días","20 días","📅 Otra fecha"], C.plazo, function(v){ C.plazo = v; pintarCobro(); });
+    opts(el("cbVence"), "chip", ["Pago adelantado","Al entregar","7 días","10 días","15 días","20 días","📅 Otra fecha"], C.plazo, function(v){ C.plazo = v; pintarCobro(); }, function(v){ return v === "Pago adelantado" ? "💰 Pago anticipado" : esc(v); });
     el("cbFecha").hidden = C.plazo !== "📅 Otra fecha" || C.estado === "Cobrado";
     opts(el("cbCuenta"), "chip", CUENTAS, C.cuenta, function(v){ C.cuenta = v; pintarCobro(); }, function(v){ return esc(ctaN(v)); });
     const falta = C.estado === "Cobrado" ? 0 : totalFinal() - (C.estado === "Seña / parcial" ? C.sena : 0);
     el("cbHint").innerHTML = (C.estado === "Cobrado" ? "Entra ya a <b>" + esc(ctaN(C.cuenta)) + "</b>." :
-      (C.estado === "Seña / parcial" ? "La seña entra ya a <b>" + esc(ctaN(C.cuenta)) + "</b>. " : "") + "Quedan <b>" + fm(falta) + "</b> a cobrar, vence el <b>" + venceDe(C.plazo) + "</b>. Aparece en Pendientes hasta que lo cobres.")
+      (C.estado === "Seña / parcial" ? "La seña entra ya a <b>" + esc(ctaN(C.cuenta)) + "</b>. " : "") + "Quedan <b>" + fm(falta) + "</b> a cobrar" + (C.plazo === "Pago adelantado" ? " <b>antes de mandarlo</b> (pago anticipado)." : ", vence el <b>" + venceDe(C.plazo) + "</b>.") + " Aparece en Pendientes hasta que lo cobres.")
       + (C.medio === "Echeq" ? " El echeq queda en cartera (Banco) para endosar." : "");
     el("cbOk").classList.toggle("off", (C.estado === "Seña / parcial" && !(C.sena > 0 && C.sena < totalFinal())) || (C.estado !== "Cobrado" && C.plazo === "📅 Otra fecha" && !el("cbFecha").value));
   }
@@ -3281,7 +3281,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       ivaPct: V.fx.iva || 0, factura: V.fx.f, vende: V.fx.vende,
       envio: E.modo ? (E.modo === "Transporte" ? "Transporte" + (E.transporte ? " " + E.transporte : "") + (E.prov ? " a " + (E.ciudad ? E.ciudad + ", " : "") + E.prov : "") : (E.modo === "Retira" ? "Retira en depósito" : (E.modo === "Feria" ? "Retira en la feria · " + feriaTxtVM(E.feria) : (E.modo === "Logística propia" ? "Lo llevamos nosotros" : E.modo)))) : "",
       envioPaga: envPagaTxt(E), costoEnvio: E.costo || 0,
-      pago: (C.plazo === "Pago adelantado" || !C.plazo ? "Pago adelantado" : (C.plazo === "Al entregar" ? "Al entregar" : "A " + C.plazo)) + (C.medio ? " · " + C.medio : ""), obs: el("cbNota") ? el("cbNota").value.trim() : "" };
+      pago: (C.plazo === "Pago adelantado" || !C.plazo ? "Pago anticipado" : (C.plazo === "Al entregar" ? "Al entregar" : "A " + C.plazo)) + (C.medio ? " · " + C.medio : ""), obs: el("cbNota") ? el("cbNota").value.trim() : "" };
   }
   function bajarOCompartir(b64, nombre){
     const bin = atob(b64), u = new Uint8Array(bin.length);

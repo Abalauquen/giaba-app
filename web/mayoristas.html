@@ -350,6 +350,16 @@ input[type=date]:not([data-nodt])::-webkit-date-and-time-value{text-align:left}
 #pdItems .pbox .lis{font-size:13px}#pdItems .pbox .lis b{font-size:15px}
 #pdItems .pbox .pq{height:48px;font-size:16px;border-width:2px;border-color:var(--line-2)}
 #pdItems .pbox .ptag{font-size:13px!important;max-width:none!important}
+/* 31/12 (Lucas, mockup-descuento-pedido v2 aprobado): % de descuento en la fila de cada producto + «mismo % a todos» */
+.pbox .dbox{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pbox .dbox .l{font-size:12px;color:var(--ink-soft);font-weight:700;white-space:nowrap}
+.pbox .dq{width:76px;height:48px;border-radius:12px;border:2px solid #7ee2a8;background:#000;color:#7ee2a8;font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:18px;text-align:center;outline:none}
+.pbox .dq.cero{border-color:var(--line-2);color:var(--ink-mid)}
+@media (max-width:640px){.pbox .dq{width:64px;font-size:16px}}
+.dtoT{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 4px}
+.dtoT .t{width:100%;font-weight:800;font-size:15px;color:var(--ink)}
+.dtoT button{min-height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--line-2);background:var(--bg);color:var(--ink);font:800 17px Manrope,sans-serif;cursor:pointer}
+.dtoT button.on{border-color:var(--accent);color:var(--accent);background:rgba(255,209,0,.12)}
 #pdItems .qbox .sb{width:48px!important;height:48px;font-size:22px;border-width:2px}
 #pdItems .qbox .qn{width:52px!important;height:48px;font-size:18px}
 #pdItems .del{width:46px;height:46px}
@@ -1219,6 +1229,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="v3-lbl">¿De dónde sale?</div>
   <div class="v3-seg" id="pdDep"></div>
   <div class="v3-hint" id="pdArma"></div>
+  <div class="dtoT" id="pdDtoT" hidden></div>
   <div class="card" style="padding:2px 14px;gap:0" id="pdItems"></div>
   <div class="warn" id="pdMin" hidden></div>
   <div class="v3-card"><div class="v3-ct">+ Agregar producto</div><div class="v3-chips" id="pqSab"></div><div class="v3-tams" id="pqTams"></div>
@@ -2506,7 +2517,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       if (it.cant > hay) warns.push("hay " + Math.max(0,hay) + " en " + V.deposito + " → el resto va a elaborar");
       return gh + '<div class="li itq" data-i="'+i+'">'+mvHtml(i, V.items.length)+'<span class="t"><span class="h">'+esc(it.nombre)+'</span><span class="sub">subtotal <b class="stt">'+fm(it.cant*it.precio)+'</b></span>'
         + (warns.length ? '<span style="color:var(--warn)">⚠ '+esc(warns.join(" · "))+'</span>' : '') + '</span>'
-        + '<span class="pbox"><span class="lis">'+(it.lista ? 'lista<b>'+fm(it.lista)+'</b>' : 'sin<b>lista</b>')+'</span><span class="pw"><input class="pq'+(it.lista && Math.round(it.precio) !== Math.round(it.lista) ? ' man' : '')+'" inputmode="decimal" value="'+esc(fmIn(String(it.precio).replace(".", ",")))+'" aria-label="Precio c/u sin IVA de '+esc(it.nombre)+'"><span class="ptag"'+(it.lista && Math.round(it.precio) !== Math.round(it.lista) ? '' : ' hidden')+'>'+ptagTxt(it)+'</span></span></span>'
+        + '<span class="pbox"><span class="lis">'+(it.lista ? 'lista<b>'+fm(it.lista)+'</b>' : 'sin<b>lista</b>')+'</span>'
+        + (it.lista ? '<span class="dbox"><span class="l">% desc.</span><input class="dq'+(pctDe(it) > 0 ? '' : ' cero')+'" inputmode="decimal" value="'+(pctDe(it) > 0 ? pctTxt(pctDe(it)) : '')+'" placeholder="0" aria-label="% de descuento de '+esc(it.nombre)+'"></span>' : '')
+        + '<span class="pw"><input class="pq'+(it.lista && Math.round(it.precio) !== Math.round(it.lista) ? ' man' : '')+'" inputmode="decimal" value="'+esc(fmIn(String(it.precio).replace(".", ",")))+'" aria-label="Precio c/u sin IVA de '+esc(it.nombre)+'"><span class="ptag"'+(it.lista && Math.round(it.precio) !== Math.round(it.lista) ? '' : ' hidden')+'>'+ptagTxt(it)+'</span></span></span>'
         + '<span class="qbox"><button class="sb" type="button" data-d="-1" aria-label="Uno menos">−</button><input class="qn" inputmode="numeric" value="'+it.cant+'" aria-label="Cantidad de '+esc(it.nombre)+'"><button class="sb" type="button" data-d="1" aria-label="Uno más">+</button><button class="del" type="button" aria-label="Quitar '+esc(it.nombre)+'">'+ICON_TACHO+'</button></span></div>';
     }).join("") : '<div class="empty">Agregá el primer producto.</div>';
     Array.prototype.forEach.call(el("pdItems").querySelectorAll(".li"), function(d){
@@ -2517,8 +2530,16 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       d.querySelector(".del").addEventListener("click", function(){ V.items.splice(V.items.indexOf(it), 1); pintarPedido(); });
       Array.prototype.forEach.call(d.querySelectorAll(".sb"), function(b){ b.addEventListener("click", function(e){ e.stopPropagation();
         it.cant = Math.max(1, (Number(it.cant) || 0) + Number(b.dataset.d)); d.querySelector(".qn").value = it.cant; d.querySelector(".stt").textContent = fm(it.cant * it.precio); pintarMinimos(); pintarTotPed(); }); });
-      const pq = d.querySelector(".pq"), ptag = d.querySelector(".ptag");
-      function pFin(){ const dif = it.lista && Math.round(it.precio) !== Math.round(it.lista); pq.classList.toggle("man", !!dif); ptag.hidden = !dif; ptag.textContent = ptagTxt(it); d.querySelector(".stt").textContent = fm(it.cant * it.precio); pintarTotPed(); }
+      const pq = d.querySelector(".pq"), ptag = d.querySelector(".ptag"), dq = d.querySelector(".dq");
+      function pFin(desdeDq){ const dif = it.lista && Math.round(it.precio * 100) !== Math.round(it.lista * 100); pq.classList.toggle("man", !!dif); ptag.hidden = !dif; ptag.textContent = ptagTxt(it); d.querySelector(".stt").textContent = fm(it.cant * it.precio);
+        if (dq && !desdeDq){ const k = pctDe(it); dq.value = k > 0 ? pctTxt(k) : ""; dq.classList.toggle("cero", !(k > 0)); }
+        pintarTotPed(); pintarDtoT(); }
+      if (dq){
+        dq.addEventListener("click", function(e){ e.stopPropagation(); });
+        dq.addEventListener("focus", function(){ dq.select(); });
+        dq.addEventListener("input", function(){ dq.value = dq.value.replace(/[^\d,.]/g, "").replace(".", ","); const k = Math.min(100, Math.max(0, parseFloat(dq.value.replace(",", ".")) || 0));
+          it.precio = precioCon(it.lista, k); pq.value = fmIn(String(it.precio).replace(".", ",")); dq.classList.toggle("cero", !(k > 0)); pFin(true); });
+      }
       pq.addEventListener("click", function(e){ e.stopPropagation(); });
       pq.addEventListener("focus", function(){ pq.select(); });
       moneyInput(pq, function(v){ it.precio = v > 0 ? v : 0; pFin(); });
@@ -2528,8 +2549,22 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     });
     pintarMinimos();
     pintarTotPed();
+    pintarDtoT();
   }
-  function ptagTxt(it){ if (!it.lista) return ""; const p = Math.round((it.precio / it.lista - 1) * 100); return (p > 0 ? "+" : (p < 0 ? "−" : "")) + Math.abs(p) + " % · volver a lista"; }
+  function ptagTxt(it){ if (!it.lista) return ""; const p = Math.round((it.precio / it.lista - 1) * 10000) / 100; return (p > 0 ? "+" : (p < 0 ? "−" : "")) + pctTxt(Math.abs(p)) + " % · volver a lista"; }
+  // 31/12 (Lucas, mockup aprobado): el % exacto (5 % de $ 48.300 = $ 45.885,00), sin redondear a $ 100
+  function precioCon(lista, k){ return Math.round(lista * (1 - k / 100) * 100) / 100; }
+  function pctDe(it){ return it.lista > 0 ? Math.round((1 - it.precio / it.lista) * 10000) / 100 : 0; }
+  function pctTxt(k){ return String(Math.round(k * 100) / 100).replace(".", ","); }
+  function pintarDtoT(){
+    const box = el("pdDtoT"); if (!box) return;
+    const L = V.items.filter(function(it){ return it.lista > 0; }); box.hidden = !L.length; if (!L.length){ box.innerHTML = ""; return; }
+    const k0 = pctDe(L[0]), igual = L.every(function(it){ return pctDe(it) === k0; });
+    box.innerHTML = '<span class="t">Mismo % a todos los productos <span style="font-weight:500;color:var(--ink-soft)">(después podés cambiar uno solo en su fila)</span></span>'
+      + [0,5,10,15].map(function(k){ return '<button type="button" data-k="'+k+'" class="'+(igual && k0 === k ? "on" : "")+'">'+(k ? k + " %" : "Sin descuento")+'</button>'; }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("button"), function(b){ b.addEventListener("click", function(){ const k = +b.dataset.k;
+      V.items.forEach(function(it){ if (it.lista > 0) it.precio = precioCon(it.lista, k); }); pintarPedido(); toast(k ? "−" + k + " % en todos los productos ✓" : "Todos a precio de lista ✓"); }); });
+  }
   // Regla mayorista: mínimo por tamaño sumando sabores (36 u. en Comercio, o el de la lista) y no menos de 4 u. por sabor. Solo avisa: puede haber excepciones.
   const TAM_MIN_SABOR = [300, 454, 210, 830], MIN_SABOR = 4;
   function pintarMinimos(){
@@ -2636,9 +2671,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       el("prStock").innerHTML = (PR.modo === "Packs" ? "<b>" + PR.cant + " u.</b> · " : "") + "hay <b>" + Math.max(0,hay) + "</b> en " + V.deposito + (seDe(p) ? " · 🏷️ " + seDe(p) + " sin etiquetar (apartados: no se mandan hasta etiquetarlos)" : "") + (TAM_MIN_SABOR.indexOf(p.tam) !== -1 ? " · mínimo " + (pi.min || 36) + " u. de este tamaño (sumando sabores) y " + MIN_SABOR + " por sabor" : (pi.min ? " · mínimo " + pi.min + " u." : "")) + (pi.obs ? " · " + esc(pi.obs) : "");
       el("prLista").textContent = pi.precio ? fm(pi.precio) : "sin lista";
       if (document.activeElement !== el("prPrecio")) el("prPrecio").value = fmV(PR.precio);
-      const pct = pi.precio ? [0,5,10,15].filter(function(k){ return PR.precio === (k ? Math.ceil(pi.precio * (1 - k/100) / 100) * 100 : pi.precio); })[0] : 0;
+      const pct = pi.precio ? [0,5,10,15].filter(function(k){ return PR.precio === precioCon(pi.precio, k); })[0] : 0;
       opts(el("prDesc"), "chip", ["Lista","−5%","−10%","−15%"], pct === 0 ? "Lista" : ("−"+pct+"%"), function(v){
-        const k = v === "Lista" ? 0 : parseInt(v.replace(/\D/g,""),10); PR.precio = k ? Math.ceil(pi.precio * (1 - k/100) / 100) * 100 : pi.precio; pintarProducto();
+        const k = v === "Lista" ? 0 : parseInt(v.replace(/\D/g,""),10); PR.precio = precioCon(pi.precio, k); pintarProducto();
       }, function(v){ return v === "Lista" ? "Precio de lista" : "Descuento " + v; });
       el("prSubLbl").textContent = "Subtotal sin IVA · " + PR.cant + " u.";
       el("prSub").textContent = fm(PR.cant * PR.precio);

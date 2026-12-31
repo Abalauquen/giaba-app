@@ -1081,7 +1081,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <div class="top"><button class="back" id="liBack" onclick="liVolver()">Interesados</button><span class="step">Mandar la lista</span><span class="who" data-yo></span></div>
   <div class="narrow" style="display:flex;flex-direction:column;gap:14px">
     <h1 id="liTit">Lista</h1>
-    <div id="liBody"><div class="load"><div class="spin"></div><span>Armando la lista…</span></div></div>
+    <div id="liBody" style="display:flex;flex-direction:column;gap:14px"><div class="load"><div class="spin"></div><span>Armando la lista…</span></div></div>
   </div>
 </div>
 
@@ -2012,7 +2012,8 @@ function lpGuardar(){ if (LP.solo) return Promise.resolve();
     return lpFuentes().then(function(){ return lpPdfArmar(); });
   }
   function lpPdfArmar(){
-    const box = el("lpHoja"); box.innerHTML = lpHojaHtml();
+    const box = el("lpHoja"); if (box.parentNode !== document.body) document.body.appendChild(box);   // 31/12: desde «Lista para…» la pantalla de la lista está oculta → hoja vacía
+    box.innerHTML = lpHojaHtml();
     const hoja = el("lpA4"); hoja.style.height = "auto"; hoja.style.minHeight = "1123px";
     // si no entra, achica la letra un poco hasta que entre
     // si no entra en la hoja, achica un poco (2 niveles); si igual no entra, al armar el PDF se escala entera a la hoja
@@ -2023,6 +2024,7 @@ function lpGuardar(){ if (LP.solo) return Promise.resolve();
       return window.html2canvas(hoja, { scale: 2, backgroundColor: "#F5EFE8", useCORS: true, logging: false });
     }).then(function(cv){
       const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      if (!cv || !cv.width || !cv.height) throw new Error("la hoja salió vacía, probá de nuevo");
       const r = cv.height / cv.width, w = r > 297 / 210 ? 297 / r : 210, h = w * r;
       pdf.setFillColor(245, 239, 232); pdf.rect(0, 0, 210, 297, "F");
       pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", (210 - w) / 2, 0, w, h);
@@ -2098,7 +2100,7 @@ function liPint(){ if (!LP.data) return; const it = LI.it;
   if (LI.hecho){ liHecho(); return; }
   const tams = LP.data.tams, sabs = liSabores(), nT = tams.filter(T => !LI.tamOff[T.k]).length, nS = sabs.filter(s => !LI.sabOff[s]).length;
   const btn = (on, tx, oc) => `<button class="chip${on ? " on" : ""}" style="${on ? "" : "opacity:.55;text-decoration:line-through"}" onclick="${oc}">${on ? "✓ " : ""}${esc(tx)}</button>`;
-  const preg = LI.preg ? `<div class="wrb"><b>¿Sacar «${esc(LI.preg.tx)}» siempre o solo esta vez?</b><div class="row2" style="margin-top:10px"><button class="btn y" onclick="liSacarSiempre()">Siempre</button><button class="btn gol" onclick="LI.preg=null;liPint()">Solo esta vez</button></div></div>` : "";
+  const preg = LI.preg ? `<div class="wrb"><b>Sacaste «${esc(LI.preg.tx)}». ¿Lo saco solo de esta lista o de todas las que mandes?</b><div class="row2" style="margin-top:10px"><button class="btn gol" onclick="LI.preg=null;liPint()">Solo de esta lista</button><button class="btn y" onclick="liSacarSiempre()">De todas las listas</button></div></div>` : "";
   $("liBody").innerHTML = `<div class="card"><div class="card-t"><span>${esc(it.lugar)}</span><small>${esc(it.tipo)} · ${esc(it.localidad || "")}</small></div><span class="hint">${esc(it.nombre || "")}${it.mail ? " · ✉️ " + esc(it.mail) : ""}${it.whatsapp ? " · 💬 " + esc(it.whatsapp) : ""}</span></div>
     <div class="card"><span class="lbl">¿Qué lista?</span><div class="seg3">${["Comercio","Distribuidor","Fabricante"].map(x => `<button class="${LI.tipo === x ? "on" : ""}" onclick="liTipo('${x}')">${x}</button>`).join("")}</div>
       <span class="lbl" style="margin-top:6px">¿Desde dónde?</span><div class="seg2">${[["CABA","Desde CABA"],["Sur","Desde Fábrica"]].map(x => `<button class="${LI.zona === x[0] ? "on" : ""}" onclick="liZona('${x[0]}')">${x[1]}</button>`).join("")}</div>
@@ -2107,7 +2109,7 @@ function liPint(){ if (!LP.data) return; const it = LI.it;
     <div class="card"><div class="card-t"><span>Tamaños</span><small>${nT} de ${tams.length}</small></div><div style="display:flex;flex-wrap:wrap;gap:8px">${tams.map((T, i) => btn(!LI.tamOff[T.k], T.tit + (T.tag ? " " + T.tag.toLowerCase() : ""), `liTam(${i})`)).join("")}</div></div>
     <div class="card"><div class="card-t"><span>Sabores</span><small>${nS} de ${sabs.length}</small></div><div style="display:flex;flex-wrap:wrap;gap:8px">${sabs.map((s, i) => btn(!LI.sabOff[s], s, `liSabT(${i})`)).join("")}</div>
       <span class="hint">Los que no tienen stock se mandan igual: se elaboran a pedido.</span></div>
-    <div class="card"><span class="lbl">Siempre lo sacás <small>· GIABA lo recuerda</small></span>${LI.sacar.length ? LI.sacar.map((x, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px"><span>🚫 ${esc(liSacarTx(x))}</span><button class="btn gol" style="width:auto;min-height:44px;padding:0 14px" onclick="liMostrar(${i})">Volver a mostrar</button></div>`).join("") : `<span class="hint">Nada todavía. Lo que destildes te lo pregunto: «¿sacarlo siempre o solo esta vez?»</span>`}</div>
+    ${LI.sacar.length ? `<div class="card"><span class="lbl">🚫 Nunca va en las listas que mandás</span><span class="hint">Viene destildado en todas las listas. Si querés volver a mandarlo, tocá «Volver a mostrar».</span>${LI.sacar.length ? LI.sacar.map((x, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px"><span>🚫 ${esc(liSacarTx(x))}</span><button class="btn gol" style="width:auto;min-height:44px;padding:0 14px" onclick="liMostrar(${i})">Volver a mostrar</button></div>`).join("") : ""}</div>` : ""}
     <div class="card"><span class="lbl">¿Cómo la mando?</span><div class="seg3">${["Mail","WhatsApp","Los dos"].map(x => { const no = (x !== "WhatsApp" && !it.mail) || (x !== "Mail" && !it.whatsapp); return `<button class="${LI.como === x ? "on" : ""}" ${no ? 'disabled style="opacity:.4"' : ""} onclick="LI.como='${x}';liPint()">${x}</button>`; }).join("")}</div>
       <span class="hint">${LI.como !== "WhatsApp" ? "El mail sale desde info@abalauquen.com.ar con el PDF adjunto. " : ""}${LI.como !== "Mail" ? "Por WhatsApp va el link a la lista." : ""}</span></div>
     <button class="btn gol" id="liVer" onclick="liVer(this)">👁 Ver el PDF</button>

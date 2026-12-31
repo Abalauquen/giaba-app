@@ -1230,6 +1230,7 @@ button.stt.on{border-color:var(--accent);background:var(--accent-soft)}
 .mnav{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center}
 .mnav button{height:56px;border-radius:14px;border:2px solid var(--line-2);background:var(--surface);font-size:24px;font-weight:800}
 .mnav h1{text-align:center;margin:0;font-size:24px}
+.mnav b{text-align:center;font-size:20px}.btn.bigy{min-height:64px;font-size:18px}
 /* alícuotas IIBB */
 .jr{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--bg);border:2px solid var(--line)}
 .jr .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -1715,7 +1716,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 </div></div>
 <div class="scr" id="s-c4" hidden><div class="narrow">
   <div class="top"><button class="back" onclick="ir('home')">Contabilidad</button><span class="who" data-yo></span></div>
-  <h1>🔎 Conciliación MP <span class="nv">nueva</span></h1>
+  <h1>🔎 Conciliación MP</h1>
   <div id="c4Body"><div class="card"><div class="hint">Cargando…</div></div></div>
 </div></div>
 <div class="scr" id="s-cmes" hidden><div class="narrow">
@@ -1839,7 +1840,7 @@ function ir(s){if(!OK&&s!=="noauth")s="noauth";CUR=s;if(s!=="cmes")cdBodyA($("cd
 
 /* ===== 15/12 · Conciliación MP v4.3 (mockup aprobado) ===== */
 const c4m=n=>fmE(Math.round(Number(n)||0));
-const C4={f:null,ab:{},sel:{},busy:false,res:null};
+const C4={f:null,ab:{},sel:{},loc:{},busy:false,res:null,paso2:null,conf:false};
 
 // ===== 15/12 · 📊 Números (mockup claude/mockup-numeros.html aprobado por Lucas): Canales · Productos · Ferias =====
 // Desde octubre. Canales: barras por mes o semana, se tocan para comparar (hasta 2). Productos: tarjetas con «escalerita» en el celu, tabla en la compu.
@@ -1935,72 +1936,99 @@ function c4Ir(f){C4.f=f;C4.ab={};C4.sel={};C4.camb={};C4.res=null;c4Pint();const
 function c4Mover(k){const p=c4Fecha().split("/").map(Number),d=new Date(p[2],p[1]-1,p[0]+k);const f=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
   const hoy=HOY_MES&&AYER?null:null;c4Ir(f);}
 function c4Combo(L,obj){const n=Math.min(L.length,14);for(let m=1;m<(1<<n);m++){let s=0,u=[];for(let i=0;i<n;i++)if(m&(1<<i)){s+=L[i].monto;u.push(L[i]);}if(Math.abs(s-obj)<1)return u;}return null;}
+// 31/12 (Lucas: «Conciliación MP y Conciliación MP nueva, unificalo, es confuso» · mockup-conciliacion-mp-unica v2 aprobado 13:12):
+// una sola conciliación. Paso 1: respondés día por día (se guarda solo, no factura). Paso 2: aparece cuando no queda nada por responder
+// (o el último día del mes, con lo ya respondido) y es un solo botón con el resultado: lo que falta facturar menos lo que no se cobró,
+// compensado día por día (contadora 01/12). Usa lo que ya existe: cierreGuardar, responderCuadraMP, cierreCompensar y cierreConfirmar.
+const C4OPM=[["fac","🧾","Venta","se factura"],["fe","🎪","Venta de feria","se factura"],["no","🚫","No es venta","no se factura"],["tr","🔁","Entre cuentas","plata mía"]];
+const C4OPA=[["enc","💳","Entró a otra cuenta","o lo encontré · queda así"],["ncp","↩️","No se cobró","nota de crédito al cerrar"]];
+function c4Mes(k){const p=c4Fecha().split("/").map(Number),d=new Date(p[2],p[1]-1+k,1);
+  if(d.getFullYear()*12+d.getMonth()>HOYD.getFullYear()*12+HOYD.getMonth())return;
+  const esHoy=d.getFullYear()===HOYD.getFullYear()&&d.getMonth()===HOYD.getMonth();
+  C4.paso2=null;C4.conf=false;c4Ir(esHoy?(HOYD.getDate()===1?dmy(HOYD):AYER):dmy(new Date(d.getFullYear(),d.getMonth()+1,0)));window.scrollTo(0,0);}
+function c4PendDia(c){return c?(c.preg||0)+(c.fer||0):0;}
 function c4Pint(){const f=c4Fecha(),r=dat("getConcV4",f),b=$("c4Body");if(!b)return;
   if(!r){b.innerHTML='<div class="card"><div class="hint">Cargando la conciliación…</div></div>';return;}
-  if(r.status!=="ok"){b.innerHTML='<div class="card"><div class="wrb">'+esc(r.msg||"No se pudo cargar")+'</div></div>';return;}
-  const M=r.mes||{},D=r.dia||{},pend=D.pend||[],noMP=D.appNoMP||[];
-  const nPend=Object.values(M.cal||{}).reduce((a,c)=>a+(c.preg||0)+(c.fac||0),0);
-  let h='<div class="card"><div class="ct">'+esc(M.nombre||"")+' · cuadre del mes</div><div class="c4-q">'
-   +'<div class="c4-k"><span>Entró a MP Fábrica</span><b>'+c4m(M.cobrado||0)+'</b><small>ventas, sin pasajes entre cuentas</small></div>'
-   +'<div class="c4-k"><span>Falta facturar</span><b>'+c4m(M.falta||0)+'</b><small>'+(M.n||0)+' cobros</small></div></div>'
-   +(M.sobra>0?'<div class="c4-r wr"><span>⚠</span><div class="tx"><b>Regla 1 · facturado de más: '+c4m(M.sobra)+'.</b> Hay cobros cargados y facturados que no entraron a MP.</div></div>':'<div class="c4-r ok"><span>✓</span><div class="tx"><b>Regla 1 · nada facturado de más.</b> Todo lo facturado entró a MP.</div></div>')
-   +(M.falta>0?'<div class="c4-r wr"><span>⚠</span><div class="tx"><b>Regla 2 · falta cargar o facturar '+c4m(M.falta)+'.</b> Entraron a MP y nadie los cargó: los ves día por día (días en naranja).</div></div>':'<div class="c4-r ok"><span>✓</span><div class="tx"><b>Regla 2 · todo lo que entró está facturado.</b></div></div>')
-   +'<div class="hint">Se empareja por monto en todo el día (y hasta 3 días): si una vendedora cargó todo junto a la noche, igual se encuentra.</div></div>';
-  // calendario
-  const p=f.split("/").map(Number),y=p[2],mo=p[1],ini=(new Date(y,mo-1,1).getDay()+6)%7,nd=new Date(y,mo,0).getDate(),hoyD=r.hoy;
-  let g="";for(let i=0;i<ini;i++)g+="<span></span>";
-  for(let d=1;d<=nd;d++){const k=String(d).padStart(2,"0")+"/"+String(mo).padStart(2,"0")+"/"+y,c=(M.cal||{})[k],fut=g4fut(k,hoyD),n=c?(c.preg||0)+(c.fac||0)+(c.fer||0):0;
-    g+='<button class="c4-d'+(fut?" fut":c?(n?" wr":" ok"):"")+(k===f?" sel":"")+'" onclick="'+(fut?"":"c4Ir(\'"+k+"\')")+'">'+d+'<small>'+(c?(n||"✓"):"")+'</small></button>';}
-  h+='<div class="card"><div class="c4-dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="c4-g">'+g+'</div></div>';
-  // día
-  h+='<div class="c4-dia" id="c4Dia"><button onclick="c4Mover(-1)" aria-label="Día anterior">‹</button><h2>'+esc(D.dia||f)+'<small>'+(pend.length?pend.length+" sin cargar":"todo cuadra")+'</small></h2><button onclick="c4Mover(1)" aria-label="Día siguiente">›</button></div>';
-  const sinTot=pend.reduce((a,x)=>a+x.monto,0);
-  h+='<div class="card"><div class="ct">Cuadre del día</div><div class="c4-q"><div class="c4-k"><span>Entró a MP este día</span><b>'+c4m(D.entro||0)+'</b><small>'+(D.nMP||0)+' movimientos</small></div>'
-   +'<div class="c4-k"><span>Cargado en la app este día</span><b>'+c4m(D.appDig||0)+'</b><small>cobros digitales</small></div></div>'
-   +(noMP.length?'<div class="c4-r wr"><span>⚠</span><div class="tx"><b>'+noMP.length+' cargado'+(noMP.length>1?"s":"")+' en la app no entr'+(noMP.length>1?"aron":"ó")+' a MP ('+c4m(D.appNoMPTotal||0)+').</b> Abajo.</div></div>':'<div class="c4-r ok"><span>✓</span><div class="tx">Todo lo cargado en la app está en MP.</div></div>')
-   +(pend.length?'<div class="c4-r wr"><span>⚠</span><div class="tx"><b>'+pend.length+' cobro'+(pend.length>1?"s":"")+' · '+c4m(sinTot)+'</b> entraron a MP y nadie los cargó (abajo).</div></div>':'')
-   +(Math.abs((D.entro||0)-(D.appDig||0))>1&&!pend.length&&!noMP.length?'<div class="hint">Los totales del día no son iguales porque hay cobros cargados otro día (igual quedan emparejados ✓).</div>':'')+'</div>';
-  if(C4.res)h+=C4.res;
-  // ferias
+  if(r.status!=="ok"){b.innerHTML='<div class="card"><div class="wrb">'+esc(r.msg||"No se pudo cargar")+'</div><button class="btn ol" onclick="olvidar(/^getConcV4/);c4Pint()">Probar de nuevo</button></div>';return;}
+  const M=r.mes||{},D=r.dia||{},pend=D.pend||[],noMP=D.appNoMP||[],C=M.cal||{},L=C4.loc||(C4.loc={});
+  const p=f.split("/").map(Number),y=p[2],mo=p[1],mesN=String(M.nombre||"").toLowerCase(),esHoyMes=HOYD.getFullYear()===y&&HOYD.getMonth()+1===mo;
+  const faltaResp=Object.keys(C).reduce((a,k)=>a+c4PendDia(C[k]),0);
+  let h='<div class="mnav"><button aria-label="Mes anterior" onclick="c4Mes(-1)">‹</button><b>'+esc(M.nombre||"")+' '+y+'</b><button aria-label="Mes siguiente" '+(esHoyMes?'style="visibility:hidden"':'onclick="c4Mes(1)"')+'>›</button></div>';
+  if(M.esUltimo)h+='<div class="wrb">Hoy es el <b>último día del mes</b>: las facturas de '+esc(mesN)+' se hacen <b>antes de las 24 h</b>.</div>';
+  h+='<div class="card"><div class="ct">Cierre de '+esc(mesN)+'</div><div class="c4-q">'
+   +'<div class="c4-k"><span>Entró a MP Fábrica</span><b>'+fm(M.cobrado||0)+'</b><small>todo lo que entró de verdad en el mes</small></div>'
+   +'<div class="c4-k"><span>Ya facturado</span><b>'+fm(Math.max(0,(M.cobrado||0)-(M.falta||0)))+'</b><small>de lo que entró</small></div></div>'
+   +(faltaResp?'<div class="c4-r wr"><span>✋</span><div class="tx"><b>Te falta'+(faltaResp===1?"":"n")+' responder '+faltaResp+' cosa'+(faltaResp===1?"":"s")+'</b> en los días naranja. Cuando no quede ninguna, abajo aparece el Paso 2 con lo que hay que facturar.</div></div>'
+     :'<div class="c4-r ok"><span>✓</span><div class="tx"><b>Respondiste todo.</b> Abajo está el Paso 2.</div></div>')+'</div>';
+  // Paso 1: calendario
+  const ini=(new Date(y,mo-1,1).getDay()+6)%7,nd=new Date(y,mo,0).getDate(),hoyD=r.hoy;let g="";for(let i=0;i<ini;i++)g+="<span></span>";
+  for(let d=1;d<=nd;d++){const k=String(d).padStart(2,"0")+"/"+String(mo).padStart(2,"0")+"/"+y,c=C[k],fut=g4fut(k,hoyD),n=c4PendDia(c),fac=c?(c.fac||0):0;
+    g+='<button class="c4-d'+(fut?" fut":c?(n?" wr":" ok"):"")+(k===f?" sel":"")+'" '+(fut?"disabled":'onclick="c4Ir(\''+k+'\')"')+'>'+d+'<small>'+(c?(n?n+" ✋":fac?"🧾":"✓"):"")+'</small></button>';}
+  h+='<div class="c4-s">Paso 1 · Respondé día por día</div><div class="card"><div class="c4-dow"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="c4-g">'+g+'</div>'
+   +'<div class="hint">El número naranja es <b>cuántas cosas te faltan responder</b> ese día. 🧾 = respondido, falta facturar (va en el Paso 2). ✓ = día listo.</div></div>';
+  // el día
+  const dw=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][new Date(y,mo-1,p[0]).getDay()];
+  const nPend=pend.filter(x=>!(L["mp"+x.id]||x.sel)).length+noMP.filter(x=>!(L["ap"+x.ref]||(x.resp&&x.resp!=="desp"))).length;
+  h+='<div class="c4-dia" id="c4Dia"><button onclick="c4Mover(-1)" aria-label="Día anterior">‹</button><h2>'+esc(dw.charAt(0).toUpperCase()+dw.slice(1))+' '+esc(f.slice(0,5))+'<small>'+(nPend?nPend+" por responder":"listo ✓")+'</small></h2><button onclick="c4Mover(1)" aria-label="Día siguiente">›</button></div>';
   const F=r.ferias||[];
-  if(F.length){h+='<div class="c4-s">🎪 Ferias del día</div><div style="display:flex;flex-direction:column;gap:12px">';
-    F.forEach((x,i)=>{const dif=x.contado==null?null:Math.round(x.contado-x.esperado),ab=!!C4.ab[i];
-      const ch=['<span class="c4-t g">'+x.ndig+' digitales · '+c4m(x.dig)+'</span>'];
-      const rev=x.rev&&x.rev.e==="ok";
-      if(dif===null)ch.push('<span class="c4-t '+(rev?"g":"w")+'">caja sin contar'+(rev?" ✓":"")+'</span>');else if(dif)ch.push('<span class="c4-t '+(rev?"g":"w")+'">caja '+(dif>0?"+":"−")+c4m(Math.abs(dif))+(rev?" ✓":"")+'</span>');else ch.push('<span class="c4-t g">caja ✓</span>');
-      let det="";
-      if(ab){det='<div class="c4-c"><div class="rr"><span>Tenía que haber</span><b>'+c4m(x.esperado)+'</b></div><div class="rr"><span>Se contó</span><b>'+(x.contado==null?"no se contó":c4m(x.contado))+'</b></div>';
-        if(dif!==null)det+='<div class="rr"><span>Diferencia</span><b>'+(dif?(dif>0?"+":"−")+c4m(Math.abs(dif)):"$ 0 ✓")+'</b></div>';
-        if(dif<0){const cand=pend.filter(z=>!x.desde||!z.hora||(z.hora>=x.desde&&z.hora<=(x.hasta||"23:59"))),u=c4Combo(cand,-dif);
-          det+=u?'<p><b>Falta efectivo y apareció en MP:</b> '+u.map(z=>'<b>'+esc(z.hora)+' '+c4m(z.monto)+'</b>').join(" + ")+' entraron a MP sin cargar mientras la feria estaba abierta y suman exacto lo que falta. Puede ser una venta cobrada por transferencia que se cargó como efectivo: revisalo con '+esc(x.quien||"la vendedora")+'.</p>'
-            :'<p><b>Falta efectivo.</b> Busqué en MP lo que entró sin cargar mientras la feria estaba abierta'+(cand.length?' ('+cand.map(z=>esc(z.hora)+' '+c4m(z.monto)).join(", ")+')':'')+' algo que dé exacto '+c4m(-dif)+': <b>no hay.</b> Queda revisar un cambio mal dado o una venta cargada en efectivo que no era.</p>';}
-        else if(dif>0)det+='<p>Sobra efectivo: no se busca en MP.</p>';
-        // 16/12 00:14 (Lucas: «la diferencia de efectivo no me deja hacer nada, ni desestimar»)
-        if(dif!==0&&x.id){if(rev)det+='<div class="c4-r ok"><span>✓</span><div class="tx"><b>Revisada'+(x.rev.q?' por '+esc(x.rev.q):'')+'.</b>'+(x.rev.nota?' '+esc(x.rev.nota):' Queda así.')+'</div></div><button class="btn sm ol" onclick="c4Caja('+i+',\'\')">Deshacer</button>';
-          else det+='<input class="txt" id="c4cn'+i+'" placeholder="¿Qué pasó? (opcional) · ej. cambio mal dado" style="margin-top:6px"><button class="btn y" '+(C4.busy?"disabled":"")+' onclick="c4Caja('+i+',\'ok\')">✓ Está bien, dejarla así</button>';}
-        det+='</div>';}
-      h+='<div class="c4-l '+(dif===0||rev?"ok":"wr")+'"><div class="c4-lh" onclick="C4.ab['+i+']=!C4.ab['+i+'];c4Pint()"><div><b>'+esc(x.ub||x.org)+'</b><small>'+esc(x.org)+(x.quien?' · '+esc(x.quien):'')+'</small></div><span style="font-size:18px;color:var(--ink-soft);font-weight:800">'+(ab?"▾":"›")+'</span><div class="chips">'+ch.join("")+'</div></div>'+det+'</div>';});
-    h+='</div>';}
-  // MP sin cargar
-  h+='<div class="c4-s">💸 Entró a MP Fábrica y nadie lo cargó</div>';
-  if(pend.length){const OP=[["fac","🧾","Venta · facturar"],["fe","🎪","Venta de feria"],["no","🚫","No es venta"],["tr","🔁","Entre cuentas"]];
-    // 15/12 23:43 (Lucas: «guardé y volvió atrás como si no se hubiera facturado»): lo ya respondido queda en una línea plegada (✓ y «Cambiar»)
-    // y arriba se dice cuánto quedó para facturar, con el botón para ir al Cierre del día de esa fecha.
-    const resp=pend.filter(x=>x.sel&&!C4.sel[x.id]&&!(C4.camb||{})[x.id]),abiertos=pend.filter(x=>resp.indexOf(x)===-1),aFac=pend.filter(x=>(C4.sel[x.id]||x.sel)==="fac"||(C4.sel[x.id]||x.sel)==="fe");
-    if(resp.length){const tf=resp.filter(x=>x.sel==="fac"||x.sel==="fe");
-      h+='<div class="c4-r ok"><span>✓</span><div class="tx"><b>'+resp.length+' ya respondido'+(resp.length===1?"":"s")+'.</b>'+(tf.length?' '+tf.length+' venta'+(tf.length===1?"":"s")+' por '+c4m(tf.reduce((a,x)=>a+x.monto,0))+' sin factura todavía.':'')+'</div></div>'
-        +(tf.length?'<button class="btn y" '+(C4.busy?"disabled":"")+' onclick="c4Facturar()">'+(C4.busy==="fac"?"Facturando…":"🧾 Facturar "+(tf.length===1?"esta venta":"estas "+tf.length+" ventas")+" · "+c4m(tf.reduce((a,x)=>a+x.monto,0)))+'</button>':'')
-        +'<div style="display:flex;flex-direction:column;gap:6px">'+resp.map(x=>'<div class="rr"><span>✓ '+c4m(x.monto)+' · '+esc(x.quien)+'<small>'+esc((OP.find(o=>o[0]===x.sel)||["","",x.sel])[2])+'</small></span><button class="btn sm ol" style="width:auto" onclick="(C4.camb=C4.camb||{})[\''+x.id+'\']=1;c4Pint()">Cambiar</button></div>').join("")+'</div>';}
-    if(abiertos.length)h+='<div class="c4-mg">'+abiertos.map(x=>{const s=C4.sel[x.id]||x.sel;
-      return '<div class="c4-mp'+(s?" done":"")+'"><div class="hd"><span class="m">'+c4m(x.monto)+'</span><span class="hr">'+(s?"✓ "+(OP.find(o=>o[0]===s)||["","",""])[2]:"🕐 "+esc(x.hora))+'</span></div><div class="de">'+esc(x.quien)+'</div><div class="w">'+esc(x.tipo)+(x.w?' · '+esc(x.w):'')+'</div><div class="c4-o">'
-       +OP.map(o=>'<button class="'+(s===o[0]?"on":"")+'" onclick="C4.sel[\''+x.id+'\']=\''+o[0]+'\';c4Pint()">'+o[1]+' '+o[2]+'</button>').join("")+'</div></div>';}).join("")+'</div>';
-    const n=pend.filter(x=>C4.sel[x.id]&&C4.sel[x.id]!==x.sel).length,nf=pend.filter(x=>C4.sel[x.id]&&C4.sel[x.id]!==x.sel&&(C4.sel[x.id]==="fac"||C4.sel[x.id]==="fe")).length;
-    if(abiertos.length)h+='<div class="row2" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="flex:1 1 180px" onclick="pend4Todos(\'fac\')">🧾 Todos son venta</button><button class="btn y" style="flex:1 1 180px" '+(n&&!C4.busy?"":"disabled")+' onclick="c4Guardar()">'+(C4.busy?"Guardando…":nf?"🧾 Guardar y facturar"+(nf===n?"":" ("+n+" respuestas, "+nf+" facturas)"):"Guardar "+n+" respuesta"+(n===1?"":"s"))+'</button></div>'
-     +'<div class="hint">Lo marcado como venta se factura en el momento (factura B a Consumidor Final, con la fecha del cobro). Lo demás solo se anota.</div>';}
-  else h+='<div class="c4-ok">✓ Ninguno este día</div>';
-  h+='<div class="c4-s">📝 Cargado en la app y no entró a MP</div>';
-  h+=noMP.length?'<div style="display:flex;flex-direction:column;gap:6px">'+noMP.map(x=>'<div class="rr"><span>'+esc(x.hora)+' · '+esc(x.que)+(x.fac?'<small>facturado '+esc(x.fac)+'</small>':'')+'</span><b>'+c4m(x.monto)+'</b></div>').join("")+'</div><div class="hint">Regla 1: si está facturado y no entró, va con nota de crédito (desde el Cierre del día).</div>':'<div class="c4-ok">✓ Ninguno este día</div>';
+  h+='<div class="card"><div class="c4-q"><div class="c4-k"><span>Entró a MP</span><b>'+fm(D.entro||0)+'</b><small>'+(D.nMP||0)+' movimientos</small></div><div class="c4-k"><span>Cargado en la app</span><b>'+fm(D.appDig||0)+'</b><small>'+(F.length?F.map(x=>esc(x.ub||x.org)).join(", "):"cobros digitales")+'</small></div></div></div>';
+  if(C4.res)h+=C4.res;
+  if(pend.length){h+='<div class="c4-s">💸 Entró a MP y nadie lo cargó · ¿qué es?</div><div class="c4-mg">'+pend.map(x=>{const s=L["mp"+x.id]||x.sel,ml=/@/.test(x.quien||"");
+    return '<div class="c4-mp'+(s?" done":"")+'"><div class="hd"><span class="m">'+fm(x.monto)+'</span><span class="hr">'+(s?"✓ ":"🕐 ")+esc(x.hora)+'</span></div><div class="de">'+esc(ml||!/^Transferencia desde/.test(x.quien||"")?x.quien:"Transferencia desde otro banco")+'</div><div class="w">'+(ml?"el mail de quien pagó (lo da Mercado Pago)":/^Transferencia desde/.test(x.quien||"")?"Mercado Pago no dice quién la mandó":esc(x.tipo||""))+'</div><div class="c4-o">'
+     +C4OPM.map(o=>'<button class="'+(s===o[0]?"on":"")+'" '+(C4.busy?"disabled":"")+' onclick="c4Resp(\''+jsq(String(x.id))+'\',\''+o[0]+'\')">'+o[1]+' '+o[2]+'<small style="display:block;font-weight:600;opacity:.75">'+o[3]+'</small></button>').join("")+'</div></div>';}).join("")+'</div>';}
+  if(noMP.length){h+='<div class="c4-s">📝 Cargado en la app y no entró a MP · ¿qué pasó?</div><div class="c4-mg">'+noMP.map(x=>{const s=L["ap"+x.ref]||(x.resp&&x.resp!=="desp"?x.resp:""),ok=x.org==="cob";
+    return '<div class="c4-mp'+(s?" done":"")+'"><div class="hd"><span class="m">'+fm(x.monto)+'</span><span class="hr">'+(s?"✓ ":"🕐 ")+esc(x.hora||"")+'</span></div><div class="de">'+esc(x.que)+'</div><div class="w">'+(x.fac?"facturado "+esc(x.fac):"sin factura")+'</div>'
+     +(ok?'<div class="c4-o">'+C4OPA.map(o=>'<button class="'+(s===o[0]||(o[0]==="ncp"&&(s==="mas"||s==="rep"))?"on":"")+'" '+(C4.busy?"disabled":"")+' onclick="c4App(\''+jsq(x.ref)+'\',\''+o[0]+'\')">'+o[1]+' '+o[2]+'<small style="display:block;font-weight:600;opacity:.75">'+o[3]+'</small></button>').join("")+'</div>'
+       :'<div class="hint">Es de un pedido: se corrige en Ventas o Mayoristas.</div>')+'</div>';}).join("")+'</div>';}
+  if(!pend.length&&!noMP.length)h+='<div class="c4-ok">✓ Este día está todo bien</div>';
+  else h+='<div class="hint">Lo que respondés se guarda solo. No se factura nada hasta el Paso 2.</div>';
+  // ferias del día: solo si la caja no cerró (lo de antes, igual)
+  F.forEach((x,i)=>{const dif=x.contado==null?null:Math.round(x.contado-x.esperado),rev=x.rev&&x.rev.e==="ok";if(!dif||!x.id)return;
+    h+='<div class="c4-l '+(rev?"ok":"wr")+'"><div class="c4-lh"><div><b>🎪 '+esc(x.ub||x.org)+' · caja '+(dif>0?"+":"−")+fm(Math.abs(dif))+'</b><small>'+esc(x.org)+(x.quien?' · '+esc(x.quien):'')+'</small></div></div>'
+     +(rev?'<div class="c4-r ok"><span>✓</span><div class="tx"><b>Revisada.</b>'+(x.rev.nota?' '+esc(x.rev.nota):'')+'</div></div><button class="btn sm ol" onclick="c4Caja('+i+',\'\')">Deshacer</button>'
+       :'<input class="txt" id="c4cn'+i+'" placeholder="¿Qué pasó? (opcional)" style="margin-top:6px"><button class="btn y" '+(C4.busy?"disabled":"")+' onclick="c4Caja('+i+',\'ok\')">✓ Está bien, dejarla así</button>')+'</div>';});
+  // Paso 2
+  const LI=M.listos||[],NC=(M.ncp||[]),fac=LI.reduce((a,x)=>a+x.monto,0),nc=NC.reduce((a,x)=>a+x.monto,0),neto=Math.round((fac-nc)*100)/100;
+  if(C4.paso2)h+='<div class="c4-s">Paso 2 · Cerrar '+esc(mesN)+'</div>'+C4.paso2;
+  else if((!faltaResp||M.esUltimo)&&(LI.length||NC.length)){
+    const det=LI.length+" venta"+(LI.length===1?"":"s")+" sin factura "+fm(fac)+(NC.length?" · menos "+NC.length+" que no se cobr"+(NC.length===1?"ó":"aron")+" "+fm(nc):"");
+    const txt=neto>0?'Facturar '+fm(neto):neto<0?'Hacer nota de crédito '+fm(-neto):'Cerrar sin comprobantes (se compensan justo)';
+    h+='<div class="c4-s">Paso 2 · Cerrar '+esc(mesN)+'</div><div class="card hl"><div style="font-size:17px;font-weight:800">Con tus respuestas: '+(neto>0?'facturar '+fm(neto):neto<0?'nota de crédito por '+fm(-neto):'se compensan justo')+'</div>'
+     +'<div class="hint">'+det+(NC.length&&LI.length?' · se compensan en el mismo día (como dijo la contadora)':'')+(faltaResp?' · <b>quedan '+faltaResp+' sin responder</b>: esos no entran (hoy es el último día del mes)':'')+'</div>'
+     +(C4.conf?'<div class="info">Las facturas salen B a Consumidor Final con la fecha de cada cobro; si ARCA no acepta esa fecha, con la más cercana que acepta (hasta 5 días para atrás). Nada se emite hasta que toques «Sí, hacerlo».</div><div class="row2"><button class="btn" onclick="C4.conf=false;c4Pint()">Volver</button><button class="btn y" '+(C4.busy?"disabled":"")+' onclick="c4Paso2()">'+(C4.busy==="p2"?"Haciendo… (no cierres)":"Sí, hacerlo")+'</button></div>'
+       :'<button class="btn y bigy" onclick="C4.conf=true;c4Pint()">'+(neto<0?"↩️ ":"🧾 ")+txt+'</button>')+'</div>';}
+  else if(!faltaResp&&!LI.length&&!NC.length&&Object.keys(C).length)h+='<div class="c4-ok">✓ '+esc(M.nombre||"")+' cerrado: todo lo que entró está facturado.</div>';
+  h+='<button class="btn ol" style="margin-top:12px" onclick="MES=\''+jsq(String(M.mes||HOY_MES))+'\';salto(\'con\')">📄 Excel para las contadoras y facturas genéricas ›</button>';
   b.innerHTML=h;}
+// una respuesta de un cobro de MP: se ve al toque y se guarda sola (no factura)
+async function c4Resp(id,op){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.dia||C4.busy)return;const x=(r.dia.pend||[]).find(z=>String(z.id)===id);if(!x)return;
+  C4.loc["mp"+id]=op;C4.busy=true;c4Pint();
+  const q=await run("cierreGuardar",[{id:x.id,op:op==="fe"?"fac":op,acl:op==="fe"?"Venta de una feria (no estaba cargada)":"",nom:x.quien,clave:x.clave,monto:x.monto,fs:x.fs}]);C4.busy=false;
+  if(q&&q.status==="ok"){olvidar(/^(getConcV4|getCierre|getConciliacion)/);t("Guardado ✓");}else{delete C4.loc["mp"+id];t((q&&q.msg)||"No se pudo guardar",true);}
+  c4Pint();}
+async function c4App(ref,op){const f=c4Fecha();if(C4.busy)return;C4.loc["ap"+ref]=op;C4.busy=true;c4Pint();
+  const q=await run("responderCuadraMP",{ref:ref,fecha:f,resp:op,real:0,confirmar:true});C4.busy=false;
+  if(q&&q.status==="ok"){olvidar(/^(getConcV4|getCierre|getConciliacion)/);t(op==="ncp"?"Anotado: la nota de crédito sale en el Paso 2 ✓":"Guardado ✓");}else{delete C4.loc["ap"+ref];t((q&&q.msg)||"No se pudo guardar",true);}
+  c4Pint();}
+// Paso 2: por día, compensa (cierreCompensar) si hay ventas sin factura y cobros que no se cobraron; lo demás factura (cierreConfirmar) o hace la nota de crédito
+async function c4Paso2(){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.mes||C4.busy)return;const M=r.mes,LI=(M.listos||[]).slice(),NC=(M.ncp||[]).slice();
+  C4.busy="p2";c4Pint();const ok=[],mal=[],usL={},usN={};
+  const dias=[...new Set(NC.filter(x=>x.fac).map(x=>x.fecha))];
+  for(const d of dias){const Ld=LI.filter(x=>x.k==="mp"&&x.fs===d),Nd=NC.filter(x=>x.fac&&x.fecha===d);if(!Ld.length)continue;
+    const q=await run("cierreCompensar",{fecha:d,cobros:Nd.map(x=>x.ref),movs:Ld.map(x=>String(x.id)),confirmar:true});
+    if(q&&q.status==="ok"){ok.push(d.slice(0,5)+" · "+esc(q.hecho||"compensado"));Ld.forEach(x=>usL[x.id]=1);Nd.forEach(x=>usN[x.ref]=1);(q.mal||[]).forEach(z=>mal.push(esc(z)));}
+    else mal.push(d.slice(0,5)+" · no se pudo compensar ("+esc((q&&q.msg)||"sin respuesta")+"): va por separado");}
+  const resto=LI.filter(x=>!usL[x.id]);
+  if(resto.length){const dec=resto.filter(x=>x.k==="mp").map(x=>({id:x.id,op:"fac",nom:x.nom,clave:x.clave,monto:x.monto,fs:x.fs}));
+    const q=await run("cierreConfirmar",dec,resto.map(x=>x.k==="mp"?{k:"mp",id:x.id}:{k:"app",origen:x.origen,ref:x.ref}));
+    if(q&&q.status==="ok"){if(q.hechas)ok.push(q.hechas+" factura"+(q.hechas===1?"":"s")+" hecha"+(q.hechas===1?"":"s"));(q.errores||[]).forEach(e=>mal.push(esc(e.msg||"una factura no salió")));if(q.quedan)mal.push("Quedaron "+q.quedan+" sin hacer (se cortó por tiempo): tocá el botón de nuevo");}
+    else mal.push("Facturas: "+esc((q&&q.msg)||"no se pudo facturar"));}
+  for(const x of NC.filter(z=>!usN[z.ref])){const q=await run("responderCuadraMP",{ref:x.ref,fecha:x.fecha,resp:"mas",confirmar:true});
+    if(q&&q.status==="ok")ok.push(fm(x.monto)+" · "+esc(q.hecho||"listo"));else mal.push(fm(x.monto)+" · "+esc((q&&q.msg)||"no se pudo"));}
+  C4.busy=false;C4.conf=false;
+  C4.paso2='<div class="card '+(mal.length?"wr":"ok")+'"><div class="ct">'+(mal.length?"⚠ Hecho con problemas":"✓ Listo")+'</div>'+ok.map(z=>'<div class="note">✓ '+z+'</div>').join("")+mal.map(z=>'<div class="wrb">'+z+'</div>').join("")
+    +'<button class="btn ol" onclick="C4.paso2=null;olvidar(/^getConcV4/);c4Pint()">Ver cómo quedó ›</button></div>';
+  olvidar(/^(getConcV4|getCierre|getConciliacion|getFacturas|getSinFacturar)/);t(mal.length?"Hubo problemas: mirá el detalle":"Listo ✓",!!mal.length);c4Pint();}
 function g4fut(k,hoy){const a=k.split("/"),b=String(hoy||"").split("/");if(b.length<3)return false;return (a[2]+a[1]+a[0])>(b[2]+b[1]+b[0]);}
 function pend4Todos(op){const r=dat("getConcV4",c4Fecha());if(!r||!r.dia)return;(r.dia.pend||[]).forEach(x=>{if(!x.sel||(C4.camb||{})[x.id])C4.sel[x.id]=op;});c4Pint();}
 async function c4Guardar(){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.dia||C4.busy)return;
@@ -2062,8 +2090,7 @@ function home(){
   const T=[["Caja","caja","🧾","Caja","Saldos, pagos, retiros, a pagar y echeqs",badgeCaja()],["Fact","fact","📄","Facturación","Todo lo emitido · filtros · descargas"],["SF","sf","✍️","Sin facturar","Cobrado sin factura desde el "+desde,sf&&sfNo.length?String(sfNo.length):""],
     ["Imp","imp","🧮","¿Cuánto da a pagar?","IVA + Ingresos Brutos · monotributo"],["Iva","iva","%","IVA del mes","Ventas vs compras · fin de mes"],["Rep","rep","⬇","Reportes y descargas","Libros IVA, resumen PDF, facturas ZIP"],
     ["Pat","pat","📈","Patrimonio neto","Plata + stock + nos deben − debemos"],["Ret","ret","👤","Retiros de socios","Lo que sacó cada uno vs. su sueldo"],["Cos","cos","⚖️","Gastos fijos y equilibrio","¿Cubrimos los fijos? (en Costos)"],
-    ["Cmes","cmes","🔎","Conciliación MP","Calendario · tocás un día y lo resolvés ahí",AVC&&AVC.n?AVC.n+" preg.":""],
-    ["C4","c4","🆕","Conciliación MP nueva","Cuadre del mes y del día · ferias · lo que entró sin cargar"],
+    ["Cmes","c4","🔎","Conciliación MP","Respondés día por día · al final un solo botón",AVC&&AVC.n?AVC.n+" preg.":""],   // 31/12 (Lucas): una sola conciliación (la de antes y la «nueva» juntas)
     ["Num","num","📊","Números","Canales · productos · puestos de feria"]];   // 15/12 (Lucas aprobó el mockup de Números)   // 15/12 (Lucas aprobó el mockup v4.3): convive con la de antes hasta que la apruebe andando   // 01/12 (Lucas): Conciliación, Cierre del día y Cierre de mes en una sola pantalla
   T.splice(1,0,["CC","cc","📒","Cuentas corrientes",ccTileSub()]);   // 06/11 (cuentas corrientes): tile nuevo, segundo (solo acá, no en el menú)
   $("hTiles").innerHTML=T.map(x=>{const inner=`<span class="i">${x[2]}</span><span class="x"><b>${x[3]}</b><small>${esc(x[4])}</small></span>${x[5]?`<span class="badge">${esc(x[5])}</span>`:""}`;
@@ -2712,9 +2739,15 @@ let AVCI=lsGet("cierre_aviso",[]);
 function avisoCierre(){const b=$("hAvisoC");if(!b)return;
   const r=dat("getCierreAviso");if(r){AVCI=r.items||[];lsSet("cierre_aviso",AVCI);}
   b.innerHTML=(AVCI||[]).map(x=>{const mes=/^cierre-mes/.test(x.abrir);return `<button class="urg${x.rojo?" r":""}" onclick="ciAbrir('${jsq(x.abrir)}')"><span class="i">${mes?"📅":"🧾"}</span><span class="t"><b>${esc(x.titulo)}</b><small>${esc(x.txt)}</small></span><span class="n">${esc(x.n)}</span></button>`;}).join("");}
-function ciAbrir(v){const p=String(v).split("|");
+// el Cierre del día / Conciliación de antes (siguen existiendo por dentro: sus pruebas y los links viejos)
+function ciAbrirViejo(v){const p=String(v).split("|");
   if(p[0]==="cierre-mes"){CM_IR=/^\d{4}-\d{2}$/.test(p[1]||"")?p[1]:HOY_MES;salto("cmes");return;}
-  const f=/^\d{2}\/\d{2}\/\d{4}$/.test(p[1]||"")?p[1]:AYER;CM_IR=f.slice(6)+"-"+f.slice(3,5);salto("cmes");cmDiaAca(f);}   // 01/12: el día se abre dentro de la Conciliación MP
+  const f=/^\d{2}\/\d{2}\/\d{4}$/.test(p[1]||"")?p[1]:AYER;CM_IR=f.slice(6)+"-"+f.slice(3,5);salto("cmes");cmDiaAca(f);}
+// 31/12 (Lucas: una sola conciliación): los avisos «Cierre del mes» / «Cierre del día» abren la Conciliación MP en ese mes o ese día
+function ciAbrir(v){const p=String(v).split("|");let f;
+  if(p[0]==="cierre-mes"){const m=/^\d{4}-\d{2}$/.test(p[1]||"")?p[1]:HOY_MES;f=m===HOY_MES?(HOYD.getDate()===1?dmy(HOYD):AYER):dmy(new Date(+m.slice(0,4),+m.slice(5,7),0));}
+  else f=/^\d{2}\/\d{2}\/\d{4}$/.test(p[1]||"")?p[1]:AYER;
+  C4.f=f;C4.ab={};C4.sel={};C4.loc={};C4.res=null;C4.paso2=null;C4.conf=false;ir("c4");}
 let CM_IR="";   // 01/12: el día se abre dentro de la Conciliación MP
 function cdDat(){return dat("getCierreDia",CDIA);}
 /* 22/11 (Lucas, mockup-cierre-dia-v3): Point, QR y tarjetas son venta sí o sí → vienen marcados «venta»; solo se preguntan las transferencias */

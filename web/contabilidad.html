@@ -1990,6 +1990,7 @@ function c4Pint(){const f=c4Fecha(),r=dat("getConcV4",f),b=$("c4Body");if(!b)ret
   // Paso 2
   const LI=M.listos||[],NC=(M.ncp||[]),fac=LI.reduce((a,x)=>a+x.monto,0),nc=NC.reduce((a,x)=>a+x.monto,0),neto=Math.round((fac-nc)*100)/100;
   if(C4.paso2)h+='<div class="c4-s">Paso 2 · Cerrar '+esc(mesN)+'</div>'+C4.paso2;
+  else if(r.enCola>0){h+='<div class="c4-s">Paso 2 · Cerrar '+esc(mesN)+'</div><div class="card hl"><div style="font-size:17px;font-weight:800">🧾 Se están haciendo '+r.enCola+' factura'+(r.enCola===1?"":"s")+'</div><div class="hint">Salen solas, de a una, en unos minutos. No hace falta tocar nada ni dejar la app abierta.</div></div>';c4Cola();}
   else if((!faltaResp||M.esUltimo)&&(LI.length||NC.length)){
     const det=LI.length+" venta"+(LI.length===1?"":"s")+" sin factura "+fm(fac)+(NC.length?" · menos "+NC.length+" que no se cobr"+(NC.length===1?"ó":"aron")+" "+fm(nc):"");
     const txt=neto>0?'Facturar '+fm(neto):neto<0?'Hacer nota de crédito '+fm(-neto):'Cerrar sin comprobantes (se compensan justo)';
@@ -2022,6 +2023,8 @@ async function c4App(ref,op){const f=c4Fecha();if(C4.busy)return;C4.loc["ap"+ref
   if(q&&q.status==="ok"){const r=dat("getConcV4",f),x=r&&r.dia&&(r.dia.appNoMP||[]).find(z=>z.ref===ref);if(x)c4Local(r,"ap",x,op);else olvidar(/^(getConcV4|getCierre|getConciliacion)/);t(op==="ncp"?"Anotado: la nota de crédito sale en el Paso 2 ✓":"Guardado ✓");}else{delete C4.loc["ap"+ref];t((q&&q.msg)||"No se pudo guardar",true);}
   c4Pint();}
 // Paso 2: por día, compensa (cierreCompensar) si hay ventas sin factura y cobros que no se cobraron; lo demás factura (cierreConfirmar) o hace la nota de crédito
+// 31/12: mientras haya facturas en la cola, cada 30 s se trae de nuevo sin «Cargando»
+function c4Cola(){if(C4.tCola)return;C4.tCola=setTimeout(()=>{C4.tCola=null;if(CUR!=="c4")return;const k=Object.keys(TV).filter(z=>/^getConcV4/.test(z));k.forEach(z=>TV[z]=0);c4Pint();},30000);}
 async function c4Paso2(){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.mes||C4.busy)return;const M=r.mes,LI=(M.listos||[]).slice(),NC=(M.ncp||[]).slice();
   C4.busy="p2";c4Pint();const ok=[],mal=[],usL={},usN={};
   const dias=[...new Set(NC.filter(x=>x.fac).map(x=>x.fecha))];
@@ -2031,9 +2034,10 @@ async function c4Paso2(){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.mes||C
     else mal.push(d.slice(0,5)+" · no se pudo compensar ("+esc((q&&q.msg)||"sin respuesta")+"): va por separado");}
   const resto=LI.filter(x=>!usL[x.id]);
   if(resto.length){const dec=resto.filter(x=>x.k==="mp").map(x=>({id:x.id,op:"fac",nom:x.nom,clave:x.clave,monto:x.monto,fs:x.fs}));
-    const q=await run("cierreConfirmar",dec,resto.map(x=>x.k==="mp"?{k:"mp",id:x.id}:{k:"app",origen:x.origen,ref:x.ref}));
-    if(q&&q.status==="ok"){if(q.hechas)ok.push(q.hechas+" factura"+(q.hechas===1?"":"s")+" hecha"+(q.hechas===1?"":"s"));(q.errores||[]).forEach(e=>mal.push(esc(e.msg||"una factura no salió")));if(q.quedan)mal.push("Quedaron "+q.quedan+" sin hacer (se cortó por tiempo): tocá el botón de nuevo");}
-    else mal.push("Facturas: "+esc((q&&q.msg)||"no se pudo facturar"));}
+    // 31/12 (Lucas: «que facture solo cuando aprieto el botón, como la de un mayorista»): quedan en la cola y el servidor las hace solas, de a una
+    const q=await run("cierreEncolar",{items:resto.map(x=>x.k==="mp"?{k:"mp",id:x.id}:{k:"app",origen:x.origen,ref:x.ref})});
+    if(q&&q.status==="ok"){C4.cola=Date.now();ok.push((q.n||resto.length)+" factura"+((q.n||resto.length)===1?"":"s")+" en camino: salen solas en unos minutos (podés cerrar la app)");}
+    else mal.push("Facturas: "+esc((q&&q.msg)||"no se pudo mandar a facturar"));}
   for(const x of NC.filter(z=>!usN[z.ref])){const q=await run("responderCuadraMP",{ref:x.ref,fecha:x.fecha,resp:"mas",confirmar:true});
     if(q&&q.status==="ok")ok.push(fm(x.monto)+" · "+esc(q.hecho||"listo"));else mal.push(fm(x.monto)+" · "+esc((q&&q.msg)||"no se pudo"));}
   C4.busy=false;C4.conf=false;

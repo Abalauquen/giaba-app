@@ -2004,11 +2004,22 @@ function c4Pint(){const f=c4Fecha(),r=dat("getConcV4",f),b=$("c4Body");if(!b)ret
 async function c4Resp(id,op){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.dia||C4.busy)return;const x=(r.dia.pend||[]).find(z=>String(z.id)===id);if(!x)return;
   C4.loc["mp"+id]=op;C4.busy=true;c4Pint();
   const q=await run("cierreGuardar",[{id:x.id,op:op==="fe"?"fac":op,acl:op==="fe"?"Venta de una feria (no estaba cargada)":"",nom:x.quien,clave:x.clave,monto:x.monto,fs:x.fs}]);C4.busy=false;
-  if(q&&q.status==="ok"){olvidar(/^(getConcV4|getCierre|getConciliacion)/);t("Guardado ✓");}else{delete C4.loc["mp"+id];t((q&&q.msg)||"No se pudo guardar",true);}
+  if(q&&q.status==="ok"){c4Local(r,"mp",x,op);t("Guardado ✓");}else{delete C4.loc["mp"+id];t((q&&q.msg)||"No se pudo guardar",true);}
   c4Pint();}
+// 31/12 (Lucas: «cada vez que aprieto una respuesta se actualiza toda la pantalla»): la respuesta se aplica acá mismo (calendario,
+// Paso 2) y la conciliación se vuelve a pedir por detrás, sin «Cargando» ni saltar arriba.
+function c4Local(r,k,x,op){const M=r.mes||{},f=c4Fecha(),c=(M.cal||(M.cal={}))[f]||(M.cal[f]={mov:0,fac:0,preg:0,fer:0});
+  if(k==="mp"){const antes=x.sel;x.sel=op;if(!antes&&c.preg>0)c.preg--;
+    const es=o=>o==="fac"||o==="fe",L=M.listos||(M.listos=[]);
+    if(es(op)&&!es(antes)){c.fac++;L.push({k:"mp",id:x.id,fs:x.fs||f,monto:x.monto,nom:x.quien,clave:x.clave,t:x.tipo||""});M.listosTotal=(M.listosTotal||0)+x.monto;}
+    if(!es(op)&&es(antes)){const i=L.findIndex(z=>String(z.id)===String(x.id));if(i!==-1){M.listosTotal=(M.listosTotal||0)-L[i].monto;L.splice(i,1);}if(c.fac>0)c.fac--;}}
+  else{const antes=x.resp&&x.resp!=="desp"?x.resp:"";x.resp=op;if(!antes&&c.fer>0)c.fer--;const N=M.ncp||(M.ncp=[]);
+    if(op==="ncp"&&antes!=="ncp")N.push({ref:x.ref,fecha:f,monto:x.monto,fac:x.fac||"",que:x.que});
+    if(op!=="ncp"&&antes==="ncp"){const i=N.findIndex(z=>z.ref===x.ref);if(i!==-1)N.splice(i,1);}}
+  Object.keys(V).forEach(z=>{if(/^getConcV4/.test(z))TV[z]=0;});olvidar(/^(getCierre|getConciliacion)/);}
 async function c4App(ref,op){const f=c4Fecha();if(C4.busy)return;C4.loc["ap"+ref]=op;C4.busy=true;c4Pint();
   const q=await run("responderCuadraMP",{ref:ref,fecha:f,resp:op,real:0,confirmar:true});C4.busy=false;
-  if(q&&q.status==="ok"){olvidar(/^(getConcV4|getCierre|getConciliacion)/);t(op==="ncp"?"Anotado: la nota de crédito sale en el Paso 2 ✓":"Guardado ✓");}else{delete C4.loc["ap"+ref];t((q&&q.msg)||"No se pudo guardar",true);}
+  if(q&&q.status==="ok"){const r=dat("getConcV4",f),x=r&&r.dia&&(r.dia.appNoMP||[]).find(z=>z.ref===ref);if(x)c4Local(r,"ap",x,op);else olvidar(/^(getConcV4|getCierre|getConciliacion)/);t(op==="ncp"?"Anotado: la nota de crédito sale en el Paso 2 ✓":"Guardado ✓");}else{delete C4.loc["ap"+ref];t((q&&q.msg)||"No se pudo guardar",true);}
   c4Pint();}
 // Paso 2: por día, compensa (cierreCompensar) si hay ventas sin factura y cobros que no se cobraron; lo demás factura (cierreConfirmar) o hace la nota de crédito
 async function c4Paso2(){const f=c4Fecha(),r=dat("getConcV4",f);if(!r||!r.mes||C4.busy)return;const M=r.mes,LI=(M.listos||[]).slice(),NC=(M.ncp||[]).slice();

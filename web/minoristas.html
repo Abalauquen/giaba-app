@@ -2752,6 +2752,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (p.canal === "ML"){ if (/flex/i.test(e)) return "Flex"; if (/mercado env/i.test(e)) return "Mercado Envíos"; return ""; }
     // 22/12 (Lucas): Envío Nube (Andreani) en stand-by: Tienda Nube no le da a GIABA ese PDF; se imprimen desde Tienda Nube
     if (p.canal === "TN"){ if (/env[ií]o nube|andreani/i.test(e)) return ""; if (/correo|retir|local/i.test(e)) return ""; if (/llega|flex|jm|moto|envío a domicilio|domicilio/i.test(e)) return "JM"; return ""; }
+    // 31/12 (Lucas: reenvío de un reclamo por envío propio): las ventas por WhatsApp / en persona que llevamos nosotros también tienen rótulo
+    if ((p.canal === "WA" || p.canal === "PER") && /moto|lo llevo/i.test(e)) return "JM";
     return "";
   }
   // 18/12 (Lucas: «siguen apareciendo pedidos para imprimir que no son para entregar hoy»): los de ML que se despachan otro día
@@ -2762,7 +2764,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   }
   function todos(){
     if (typeof D === "undefined" || !D || !D.pedidos) return [];
-    return D.pedidos.filter(function(p){ return ["A preparar","A coordinar","Armado"].indexOf(p.estado) !== -1 && (p.canal === "ML" || p.canal === "TN") && tipo(p); });
+    return D.pedidos.filter(function(p){ return ["A preparar","A coordinar","Armado"].indexOf(p.estado) !== -1 && ["ML","TN","WA","PER"].indexOf(p.canal) !== -1 && tipo(p); });
   }
   function lista(){ return todos().filter(function(p){ return !otroDia(p); }); }
   function itemsTxt(p){ return (p.items || []).map(function(i){ return (Number(i.cant) > 1 ? i.cant + " " : "") + (i.producto || i.sku || ""); }).join(" · "); }
@@ -2776,7 +2778,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const L = lista(), n = L.filter(function(p){ return E.sel[p.id]; }).length;
     const fila = function(p){ const on = !!E.sel[p.id], ml = p.canal === "ML";
       return '<button type="button" class="p' + (on ? " on" : "") + '" data-etq="' + es(p.id) + '" aria-pressed="' + on + '"><span class="ck">' + (on ? "✓" : "") + '</span><span><b>' + es(p.cliente || "Sin nombre") + '</b><small><span class="tag' + (ml ? " ml" : "") + '">' + (ml ? "ML " + es(tipo(p)) : "TN #" + es(p.numero) + " · " + (tipo(p) === "Andreani" ? "Andreani" : "JM")) + '</span>' + es(p.dir || "") + '</small><small>🫙 ' + es(itemsTxt(p)) + '</small></span></button>'; };
-    const ml = L.filter(function(p){ return p.canal === "ML"; }), tn = L.filter(function(p){ return p.canal === "TN" && tipo(p) === "JM"; }), an = L.filter(function(p){ return p.canal === "TN" && tipo(p) === "Andreani"; });
+    const ml = L.filter(function(p){ return p.canal === "ML"; }), tn = L.filter(function(p){ return tipo(p) === "JM"; }), an = L.filter(function(p){ return p.canal === "TN" && tipo(p) === "Andreani"; });
     let h = '<h2>🏷️ Etiquetas</h2><div class="hint">Marcá los envíos que salen. Térmica: un PDF de 10×15, una etiqueta por página, en el orden de armado. A4 (respaldo): cada columna es 1 etiqueta de ML o 2 de TN (JM). Las de Envío Nube (Andreani) se imprimen desde Tienda Nube.</div>';
     if (!L.length) h += '<div class="ok">No hay envíos de ML ni de Tienda Nube (JM) para armar.</div>';
     if (ml.length) h += '<div class="lb">Mercado Libre · Flex y Mercado Envíos</div>' + ml.map(fila).join("");
@@ -2828,7 +2830,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
           const fn = F[0], fb = F[1], lg = F[2], hechos = [], faltan = [];
           let cad = Promise.resolve();
           S.forEach(function(p){ cad = cad.then(function(){
-            if (p.canal === "TN" && tipo(p) === "JM"){ const pg = doc.addPage([W, H]); cajaTN(Lb, fn, fb, pg, p, 0, 0, W, H, true, lg); hechos.push(p); return; }
+            if (tipo(p) === "JM"){ const pg = doc.addPage([W, H]); cajaTN(Lb, fn, fb, pg, p, 0, 0, W, H, true, lg); hechos.push(p); return; }
             const b = pdfDe(p); if (!b){ faltan.push(p); return; }
             return Lb.PDFDocument.load(bytes(b)).then(function(src){
               const pages = src.getPages(); if (!pages.length){ faltan.push(p); return; }
@@ -2902,7 +2904,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function armarA4(S){
     if (!S.length || E.ocup) return;
     E.ocup = true; E.res = ""; pintar();
-    const ml = S.filter(function(p){ return p.canal === "ML"; }), tn = S.filter(function(p){ return p.canal === "TN" && tipo(p) === "JM"; }), an = S.filter(function(p){ return p.canal === "TN" && tipo(p) === "Andreani"; });
+    const ml = S.filter(function(p){ return p.canal === "ML"; }), tn = S.filter(function(p){ return tipo(p) === "JM"; }), an = S.filter(function(p){ return p.canal === "TN" && tipo(p) === "Andreani"; });
     const pide = ml.length ? run("etiquetasMlTanda", ml.map(function(p){ return String(p.numero); }), true) : Promise.resolve({ status: "ok", porNum: {}, sin: [] });
     const pideA = an.length ? run("etiquetasTnTanda", an.map(function(p){ return String(p.numero); })) : Promise.resolve({ status: "ok", pdfs: [], sin: [] });
     Promise.all([lib(), pide, pideA]).then(function(R){

@@ -3231,6 +3231,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   <span class="ssv-hint">Frascos que salen del stock sin cobrarse. No es una venta.</span>
   <div class="ssv-ey">¿Por qué sale?</div>
   <div class="ssv-mot" id="ssvMot"></div>
+  <div id="ssvParaW" hidden><div class="ssv-ey">¿A quién?</div><div class="ssv-mot" id="ssvPara"></div><span class="ssv-hint">Es un regalo: no se le descuenta nada.</span></div>
   <div id="ssvDepW"><div class="ssv-ey">¿De qué depósito?</div><div class="ssv-dep" id="ssvDep"></div></div>
   <div class="ssv-ey">¿Qué sale?</div>
   <input class="ssv-in" id="ssvQ" placeholder="Buscar producto… ej. mini mosqueta" autocomplete="off">
@@ -3246,8 +3247,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 window.SSV = (function(){
   "use strict";
   const $ = function(id){ return document.getElementById(id); };
-  const ICO = { "Degustación":"🍯", "Familia / amigos":"👪", "Regalo a cliente":"🎁", "Se rompió":"💥", "Me lo llevo yo":"🙋" };   // 19/11: faltaba (decía «undefined»)
-  const LBL = { "Degustación":"Degustaciones", "Familia / amigos":"Familia / amigos", "Regalo a cliente":"Regalos a clientes", "Se rompió":"Roturas", "Me lo llevo yo":"Se descuenta del pago (no es pérdida)" };
+  const ICO = { "Degustación":"🍯", "Familia / amigos":"👪", "Regalo a cliente":"🎁", "Regalo a empleado":"🎀", "Se rompió":"💥", "Me lo llevo yo":"🙋" };   // 19/11: faltaba (decía «undefined»)
+  const LBL = { "Regalo a empleado":"Regalos a empleados", "Degustación":"Degustaciones", "Familia / amigos":"Familia / amigos", "Regalo a cliente":"Regalos a clientes", "Se rompió":"Roturas", "Me lo llevo yo":"Se descuenta del pago (no es pérdida)" };
   let S = null, D = null, busy = false;
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function plata(n){ return "$ " + Number(n||0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -3279,6 +3280,9 @@ window.SSV = (function(){
   function costoDe(p){ return p.costo ? (p.costo[S.dep] || 0) : 0; }
   function pintar(){
     $("ssvMot").innerHTML = D.motivos.map(function(m){ return '<div data-m="'+esc(m)+'" class="'+(S.motivo===m?"on":"")+'">'+(ICO[m]||"•")+' '+esc(m)+'</div>'; }).join("");
+    // 31/12 (mockup-salida-regalo-empleado, Lucas OK): a qué empleado va el regalo
+    const esReg = S.motivo === "Regalo a empleado"; $("ssvParaW").hidden = !esReg;
+    if (esReg) $("ssvPara").innerHTML = (D.personas || []).map(function(n){ return '<div data-pa="'+esc(n)+'" class="'+(S.para===n?"on":"")+'">'+esc(n)+'</div>'; }).join("");
     $("ssvDepW").hidden = D.depositos.length < 2;
     $("ssvDep").innerHTML = D.depositos.map(function(d){ return '<div data-d="'+esc(d)+'" class="'+(S.dep===d?"on":"")+'">'+esc(d)+'</div>'; }).join("");
     const q = sinAc($("ssvQ").value).trim().split(/\s+/).filter(String);
@@ -3293,14 +3297,14 @@ window.SSV = (function(){
         + '<div class="ssv-stp"><div data-mn="'+i+'">−</div><input inputmode="numeric" data-in="'+i+'" value="'+it.cant+'"><div data-ms="'+i+'">+</div></div></div>';
     }).join("");
     const n = S.items.reduce(function(t, it){ return t + (Number(it.cant)||0); }, 0), np = S.items.filter(function(it){ return Number(it.cant) > 0; }).length;
-    const ok = !!(S.motivo && S.dep && n > 0);
+    const ok = !!(S.motivo && S.dep && n > 0 && (S.motivo !== "Regalo a empleado" || S.para));
     $("ssvOk").classList.toggle("off", !ok || busy);
-    $("ssvOk").textContent = busy ? "Guardando…" : (n ? "Guardar salida (" + np + (np === 1 ? " producto)" : " productos)") : "Guardar salida");
+    $("ssvOk").textContent = busy ? "Guardando…" : esReg ? (S.para ? "Guardar regalo para " + S.para + (n ? " (" + np + (np === 1 ? " producto)" : " productos)") : "") : "Elegí a quién va el regalo") : (n ? "Guardar salida (" + np + (np === 1 ? " producto)" : " productos)") : "Guardar salida");
     $("ssvSum").hidden = !n;
     if (n){
       let h = '<span>Salen del stock de <b>' + esc(S.dep) + '</b>: ' + esc(presTxt(S.items)) + '</span>';
       if (D.admin){ const c = S.items.reduce(function(t, it){ const p = D.productos.filter(function(x){ return x.sku === it.sku; })[0]; return t + (p ? costoDe(p) : 0) * (Number(it.cant)||0); }, 0);
-        h += '<span>Costo (va a "' + esc(LBL[S.motivo] || "Salidas") + '" en la rentabilidad del mes): <b>' + plata(c) + '</b></span>'; }
+        h += '<span>Costo (va a "' + esc(LBL[S.motivo] || "Salidas") + '" en la rentabilidad del mes' + (esReg && S.para ? " · a " + esc(S.para) : "") + '): <b>' + plata(c) + '</b></span>'; }
       $("ssvSum").innerHTML = h;
     }
     const ult = D.ultimas || [];
@@ -3315,6 +3319,7 @@ window.SSV = (function(){
       const t = e.target, g = function(a){ const z = t.closest("[" + a + "]"); return z ? z.getAttribute(a) : null; };
       let v;
       if ((v = g("data-m")) !== null){ S.motivo = v; pintar(); return; }
+      if ((v = g("data-pa")) !== null){ S.para = v; pintar(); return; }
       if ((v = g("data-d")) !== null){ S.dep = v; pintar(); return; }
       if ((v = g("data-s")) !== null){ const p = D.productos.filter(function(x){ return x.sku === v; })[0]; if (p){ S.items.push({ sku: p.sku, nombre: p.nombre, cant: 1 }); $("ssvQ").value = ""; pintar(); } return; }
       if ((v = g("data-x")) !== null){ S.items.splice(+v, 1); pintar(); return; }
@@ -3342,7 +3347,7 @@ window.SSV = (function(){
   function guardar(){
     if (busy || $("ssvOk").classList.contains("off")) return;
     busy = true; pintar();
-    const p = { dep: S.dep, motivo: S.motivo, items: S.items.map(function(it){ return { sku: it.sku, cant: it.cant }; }), desde: S.desde, feria: S.feria || "", ubicacion: S.ubicacion || "", fecha: S.fecha || "", nota: $("ssvNota").value.trim() };
+    const p = { para: S.motivo === "Regalo a empleado" ? (S.para || "") : "", dep: S.dep, motivo: S.motivo, items: S.items.map(function(it){ return { sku: it.sku, cant: it.cant }; }), desde: S.desde, feria: S.feria || "", ubicacion: S.ubicacion || "", fecha: S.fecha || "", nota: $("ssvNota").value.trim() };
     run("guardarSalidaSinVenta", [p]).then(function(r){
       busy = false;
       if (r && r.status === "ok"){ aviso("Salida guardada · " + p.items.length + (p.items.length === 1 ? " producto" : " productos") + " menos en " + r.dep + teoTxt(r)); S.items = []; $("ssvNota").value = ""; recargar(); if (typeof S.listo === "function") S.listo(r); }

@@ -492,6 +492,8 @@ html,body{background:var(--bg)}
     return "";
   }
   NAV.sucio = sucio;
+  // GIABA_NAV.limpio(): la página guardó lo que se estaba cargando (y la pantalla queda abierta para cargar otro): ya no hay nada a medio hacer
+  NAV.limpio = function(){ VIG.forEach(function(w){ w.sucio = false; }); };
   function observar(w){
     if (!window.MutationObserver) return;
     w.ids.forEach(function(id){ var n = nodo(id); if (!n) return;

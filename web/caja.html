@@ -222,6 +222,8 @@ html,body{background:var(--bg)}
     return "";
   }
   NAV.sucio = sucio;
+  // GIABA_NAV.limpio(): la página guardó lo que se estaba cargando (y la pantalla queda abierta para cargar otro): ya no hay nada a medio hacer
+  NAV.limpio = function(){ VIG.forEach(function(w){ w.sucio = false; }); };
   function observar(w){
     if (!window.MutationObserver) return;
     w.ids.forEach(function(id){ var n = nodo(id); if (!n) return;
@@ -1817,9 +1819,13 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 
   const A = lsGet("giaba_auth", null);
   const ADMIN = A && A.pin && (A.nombre === "Lucas" || A.nombre === "Adriana");
+  // 31/12 (Lucas: registró el pago de puesto, no quedaba nada cargado y al irse igual saltó «Tenés un pago o retiro a medio cargar»):
+  // cuando algo se guarda bien, la pantalla queda limpia para el aviso de «a medio cargar»
+  const RUN_GUARDA = /^(agregar|ajustar|borrar|editar|facturaPagar|pagar|registrar|teodoraCompensar|transferir)/;
   function run(fn){ const args=[].slice.call(arguments,1); return new Promise(function(ok){
     if (typeof google === "undefined" || !google.script){ ok(null); return; }
-    google.script.run.withSuccessHandler(ok).withFailureHandler(function(){ ok(null); })[fn].apply(null, [A.nombre, A.pin].concat(args)); }); }
+    const fin = function(r){ if (r && r.status === "ok" && RUN_GUARDA.test(fn) && window.GIABA_NAV && GIABA_NAV.limpio) try { GIABA_NAV.limpio(); } catch (e) {} ok(r); };
+    google.script.run.withSuccessHandler(fin).withFailureHandler(function(){ ok(null); })[fn].apply(null, [A.nombre, A.pin].concat(args)); }); }
 
   let D = null;
   // nombres de cuentas unificados en toda la app (16/10): en la planilla siguen con el nombre interno

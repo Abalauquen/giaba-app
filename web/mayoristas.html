@@ -1533,6 +1533,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     });
   }
   function pendCobro(p){ return p.estado !== "Anulado" && p.total - p.cobrado > 0.5; }
+  // 31/12 (Lucas): pago anticipado (vence el mismo día del pedido) que todavía no se cobró → «💰 Esperando el pago». Avisa, NO frena: se arma igual y se despacha cuando paga
+  function espPago(p){ const v = fD(p.vence), f = fD(p.fecha); return pendCobro(p) && pendEntrega(p) && v && f && v <= f; }
   function pendEntrega(p){ return p.estado !== "Anulado" && p.estadoEntrega !== "Entregado"; }
   function pintarCsp(){
     const l = PEDS.comandasSinPedido || [];
@@ -1629,7 +1631,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (p.estado === "Anulado") return ["Anulado", "wx"];
     if (pendEntrega(p)){
       const t = p.estadoEntrega === "A preparar" ? "Para armar" : p.estadoEntrega === "Listo" ? "Armado · a entregar" : p.estadoEntrega;
-      return [t + (pendCobro(p) && p.cobrado > 0 ? " · seña" : ""), p.estadoEntrega === "A preparar" ? "" : "wb"];
+      return [t + (espPago(p) ? " · 💰 esperando el pago" : pendCobro(p) && p.cobrado > 0 ? " · seña" : ""), espPago(p) ? "wo" : p.estadoEntrega === "A preparar" ? "" : "wb"];
     }
     if (pendCobro(p)) return [vencido(p) ? "Vencido hace " + Math.round((hoy0() - fD(p.vence)) / 864e5) + " días" : "A cobrar" + (p.vence ? " · vence " + dm(p.vence) : ""), "wo"];
     return ["Listo", "wg"];
@@ -3424,6 +3426,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const p = DP, an = p.estado === "Anulado", A2 = [], nx = sigEntrega(p), falta = p.total - p.cobrado > 0.5;
     const cli = DATOS ? DATOS.clientes.filter(function(c){ return c.id === p.clienteId; })[0] : null, tel = cli ? telWa(cli.tel) : "";
     // 06/11 (Lucas): un solo botón que avanza el pedido (se arma → sale → se entrega, o se arma → se entrega directo); sin el botón «Entrega»
+    if (nx && espPago(p)) A2.push('<div class="warn" style="grid-column:1/-1;min-height:0;display:block;font-size:15px;font-weight:600;text-align:left;border-color:var(--warn);background:var(--warn-soft);color:var(--warn)">💰 <b>Esperando el pago</b> (pago anticipado). Lo podés armar igual; ' + (nx[1] === "Armado" ? 'despachalo cuando pague.' : 'todavía no pagó: mandalo cuando pague.') + '</div>');
     if (nx) A2.push('<button class="wy" data-a="sig" type="button"><span class="i">' + nx[0] + '</span>' + nx[1] + '</button>');
     if (!an && falta) A2.push('<button class="' + (nx ? "" : "wy") + '" data-a="cobrar" type="button"><span class="i">💵</span>Cobrar</button>');
     if (!an) A2.push('<button data-a="remito" type="button"><span class="i">📄</span>Remito</button>');

@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Abalauquen · Vení a la chacra</title>
+<meta name="description" content="Visita guiada gratis: plantaciones, elaboración y degustación de dulces. Reservá tu lugar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Abalauquen">
+<meta property="og:title" content="Visitá la chacra Abalauquen · Lago Puelo">
+<meta property="og:description" content="Visita guiada gratis: plantaciones, elaboración y degustación de dulces. Reservá tu lugar.">
+<meta property="og:image" content="https://abalauquen.github.io/giaba-app/mail/videos/chacra-poster.jpg">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="540">
+<meta property="og:url" content="https://abalauquen.github.io/giaba-app/web/visitas.html">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1b1c">
 <link rel="icon" href="../icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icono-192.png">
@@ -513,7 +523,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   // 20/12 (Lucas: «no estoy teniendo reservas, pero sí he pasado links»): contador anónimo de pasos, para ver dónde abandonan.
   // Sin datos personales: un número al azar de esta visita, el paso, de dónde vino y si es celu. Nunca frena la página.
   const PSID = (function(){ try { let s = sessionStorage.getItem("vsid"); if (!s) { s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem("vsid", s); } return s; } catch (e) { return Math.random().toString(36).slice(2, 12) + Date.now().toString(36); } })();
-  const PYA = {}, PDE = (function(){ try { const q = new URLSearchParams(location.search).get("de"); if (q) return q; return document.referrer ? new URL(document.referrer).hostname : "directo"; } catch (e) { return ""; } })();
+  const PYA = {}, PDE = (function(){ try { const u = new URLSearchParams(location.search), q = u.get("o") || u.get("de"); if (q) return String(q).toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 40); /* 31/12 (Marketing): ?o= = de dónde vino (wa, ig, tienda, turismo, maps, qr, mail) */ return document.referrer ? new URL(document.referrer).hostname : "directo"; } catch (e) { return ""; } })();
   function paso(p, det){ if (PYA[p] && p !== "error" && p !== "intento") return; PYA[p] = 1; try { if (gs()) google.script.run.withFailureHandler(function(){}).visitasPaso({ sid: PSID, paso: p, tipo: (typeof R !== "undefined" && R.tipo) || "", de: PDE, celu: /Mobi|Android/i.test(navigator.userAgent), det: det || "" }); } catch (e) {} }
   const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
@@ -601,7 +611,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       if (r && r.status === "ok"){ RES = r; paso("ok"); pintarOk(); show("ok"); }
       else { el("resErr").textContent = (r && r.msg) || "No se pudo reservar"; if (r && /disponible/.test(r.msg || "")){ R.fecha = ""; cargar(pintarRes); } }
     }).withFailureHandler(function(){ enviando = false; el("resOk").classList.remove("off"); pintarRes(); el("resErr").textContent = "Sin conexión. Probá de nuevo."; })
-      .reservarChacra({ tipo: R.tipo, fecha: R.fecha, hora: R.hora, may: R.may, men: R.men, nombre: nom, tel: tel, email: mail, novedades: R.nov });
+      .reservarChacra({ tipo: R.tipo, fecha: R.fecha, hora: R.hora, may: R.may, men: R.men, nombre: nom, tel: tel, email: mail, novedades: R.nov, origen: PDE });
   });
   function pintarOk(){
     el("okCuando").textContent = fTxt(RES.fecha, RES.hora);

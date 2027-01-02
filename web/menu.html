@@ -1397,9 +1397,9 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
       const p = PS.ed, nueva = !PS.orig, C = psCat(), cp = psPlata(p);
       h = (p.bloq ? '<div class="ps-card" style="border:2px solid #f08a80"><div class="ps-err" style="margin:0 0 10px">🔒 ' + psEsc(p.n) + ' quedó <b>bloqueado</b> por 5 PIN equivocados seguidos. No puede entrar en un celu nuevo hasta que lo desbloquees (en los celus donde ya había entrado sigue andando).</div><button class="ps-bt" data-ps="desbloq">🔓 Desbloquear a ' + psEsc(p.n) + '</button></div>' : '')
         + '<div class="ps-card">'
-        + '<label class="ps-f">Nombre (con el que entra)<input class="ps-in" id="psN" value="' + psEsc(p.n) + '" placeholder="Ej: Camila" maxlength="40"' + (nueva ? "" : " disabled") + '></label>'
+        + '<label class="ps-f">Nombre (con el que entra)<input class="ps-in" id="psN" name="giaba-persona-nombre" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore value="' + psEsc(p.n) + '" placeholder="Ej: Camila" maxlength="40"' + (nueva ? "" : " disabled") + '></label>'
         + (nueva ? "" : '<span class="lbl3">El nombre no se cambia: con ese nombre están sus cobros, horas y sueldos.</span>')
-        + '<label class="ps-f">PIN de 4 números<span class="ps-row"><input class="ps-in" id="psP" value="' + psEsc(p.pin) + '" inputmode="numeric" maxlength="4" placeholder="' + (nueva ? "" : "no cambia") + '"><button class="ps-bt ch" data-ps="genpin">🎲 Inventar</button></span></label>'
+        + '<label class="ps-f">PIN de 4 números<span class="ps-row"><input class="ps-in" id="psP" name="giaba-persona-pin" type="text" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore value="' + psEsc(p.pin) + '" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="' + (nueva ? "" : "no cambia") + '"><button class="ps-bt ch" data-ps="genpin">🎲 Inventar</button></span></label>'
         + (nueva ? "" : '<span class="lbl3">El PIN actual no se muestra. Para cambiarlo, escribí uno nuevo o tocá 🎲.</span>')
         + '<label class="ps-f">Teléfono (WhatsApp)<input class="ps-in" id="psT" value="' + psEsc(p.tel) + '" inputmode="tel" placeholder="Ej: 11 5555-1234"></label>'
         + '<label class="ps-f">Email<input class="ps-in" id="psM" value="' + psEsc(p.mail) + '" inputmode="email" placeholder="opcional"></label>'
@@ -1438,7 +1438,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function psWa(t){ let d = String(t || "").replace(/\D/g, ""); if (d.indexOf("549") === 0) return d; if (d.indexOf("54") === 0) d = d.slice(2); if (d.charAt(0) === "0") d = d.slice(1); d = d.replace(/^(\d{2,4})15(\d{6,8})$/, "$1$2"); return "549" + d; }
   function psLeerCampos(){ const p = PS.ed; if (!p) return; [["psN","n"],["psP","pin"],["psT","tel"],["psM","mail"],["psC","cuit"]].forEach(function(x){ const i = el(x[0]); if (i && !i.disabled) p[x[1]] = x[1] === "pin" ? i.value.replace(/\D/g, "").slice(0, 4) : i.value; }); }
   el("psBack").addEventListener("click", function(){ if (PS.vista !== "lista"){ PS.vista = "lista"; PS.err = ""; psPintar(); window.scrollTo(0, 0); return; } showScreen("menu"); });
-  el("psIn").addEventListener("input", function(e){ if (e.target.id === "psP") e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); psLeerCampos(); });
+  el("psIn").addEventListener("input", function(e){ if (e.target.id === "psP"){ e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); if (/^\d{4}$/.test(e.target.value)) PS.genPin = e.target.value; } psLeerCampos(); });
   el("psIn").addEventListener("click", function(e){
     const t = e.target.closest("[data-ps],[data-pi],[data-pz],[data-pc],[data-pa],[data-ps2]"); if (!t) return;
     psLeerCampos();
@@ -1450,8 +1450,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const a = t.dataset.ps, au = psAuth();
     if (a === "recargar"){ PS.err = ""; psPintar(); psCargar(); return; }
     if (a === "volver"){ PS.vista = "lista"; psPintar(); window.scrollTo(0, 0); return; }
-    if (a === "nueva"){ PS.orig = ""; PS.ed = { n: "", pin: psPin(), tel: "", mail: "", cuit: "", z: "caba", apps: { cobros: ["usar"] } }; PS.vista = "ed"; PS.err = ""; psPintar(); window.scrollTo(0, 0); return; }
-    if (a === "genpin"){ PS.ed.pin = psPin(); psPintar(); return; }
+    if (a === "nueva"){ PS.orig = ""; PS.genPin = psPin(); PS.ed = { n: "", pin: PS.genPin, tel: "", mail: "", cuit: "", z: "caba", apps: { cobros: ["usar"] } }; PS.vista = "ed"; PS.err = ""; psPintar(); window.scrollTo(0, 0); return; }
+    if (a === "genpin"){ PS.ed.pin = PS.genPin = psPin(); psPintar(); return; }
     if (PS.ocupado) return;
     if (a === "desbloq"){   // 22/12 (Lucas): solo Lucas desbloquea
       PS.ocupado = true; psPintar();
@@ -1462,7 +1462,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     if (a === "guardar"){
       const p = PS.ed, nueva = !PS.orig;
       if (nueva && !String(p.n).trim()){ PS.err = "Poné el nombre"; psPintar(); return; }
-      if ((nueva || p.pin) && !/^\d{4}$/.test(p.pin)){ PS.err = "El PIN tiene que ser de 4 números"; psPintar(); return; }
+      if (nueva && PS.genPin && !/^\d{4}$/.test(p.pin)){ p.pin = PS.genPin; }   // 02/01: el celu lo pisó con otra cosa (autocompletar) → vale el que inventó GIABA
+      if ((nueva || p.pin) && !/^\d{4}$/.test(p.pin)){ PS.err = "El PIN tiene que ser de 4 números" + (p.pin ? " (ahora dice «" + p.pin + "»)" : " (el casillero está vacío)") + ". Tocá 🎲 Inventar o escribí 4 números."; psPintar(); return; }
       PS.ocupado = true; PS.err = ""; psPintar();
       google.script.run.withSuccessHandler(function(r){
         PS.ocupado = false;

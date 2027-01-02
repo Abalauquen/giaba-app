@@ -681,7 +681,8 @@ body.v3f .graf2>[hidden]{display:none!important}
 .keypad.calc{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .keypad.calc .key.op{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink,#1a1305)!important;font-size:26px;font-weight:800}
 .keypad.calc .key.del,.keypad.calc .key.clr{background:#e9443b!important;border-color:#e9443b!important;color:#fff!important}
-.lp-sum{padding:10px 0;font-weight:700;font-size:14px}
+.lp-sum{padding:10px 0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 01/01: una sola línea, así no empuja la grilla al tocar */
+#lpList{min-height:44px}
 .lp-search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:8px 11px;background:var(--surface);width:100%}
 .lp-search input{border:0;background:transparent;font:inherit;color:var(--ink);flex:1;min-width:0;outline:0;font-size:16px}
 .lp-tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;width:100%}.lp-tabs .chip{flex:0 0 auto}
@@ -5386,7 +5387,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   function lpTraer(){
     if (!gs()){ LP.sinLista = !LP.prods; pintarLp(); return; }
     google.script.run.withSuccessHandler(function(r){
-      if (r && r.status === 'ok'){ LP.prods = r.productos; LP.sinLista = false; lsSet(lpCacheKey(), r.productos); lsSet(lpCacheKey() + "_t", Date.now()); }
+      // 01/01: si la lista que llega es igual a la guardada, no se vuelve a dibujar (si no, la pantalla saltaba mientras tocaban)
+      if (r && r.status === 'ok'){ const igual = !!LP.prods && JSON.stringify(LP.prods) === JSON.stringify(r.productos); LP.prods = r.productos; LP.sinLista = false; lsSet(lpCacheKey(), r.productos); lsSet(lpCacheKey() + "_t", Date.now()); if (igual) return; }
       else LP.sinLista = !LP.prods;
       pintarLp();
     }).withFailureHandler(function(){ if (!LP.prods && !LP.reint){ LP.reint = true; setTimeout(lpTraer, 1200); return; }   // 25/11 (Fran): si tardó, se prueba una vez más antes de decir «sin señal»
@@ -5468,13 +5470,29 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   document.addEventListener("click", function(e){
     const t = e.target.closest && e.target.closest("[data-lpt]"); if (t){ LP.t = t.dataset.lpt; pintarLp(); return; }
     const m = e.target.closest && e.target.closest("[data-lpm]");
-    if (m){ const it = LP.items.filter(function(x){ return x.sku === m.dataset.lpm; })[0]; if (it){ it.cant--; if (it.cant <= 0) LP.items.splice(LP.items.indexOf(it), 1); } pintarLp(); return; }
+    if (m){ const it = LP.items.filter(function(x){ return x.sku === m.dataset.lpm; })[0]; if (it){ it.cant--; if (it.cant <= 0) LP.items.splice(LP.items.indexOf(it), 1); } lpTocar(m.dataset.lpm); return; }
     const b = e.target.closest && e.target.closest("[data-lps]"); if (!b) return;
     const p = (LP.prods || []).filter(function(x){ return x.sku === b.dataset.lps; })[0]; if (!p) return;
     const ya = LP.items.filter(function(x){ return x.sku === p.sku; })[0];
     if (ya) ya.cant++; else insertarOrdenado(LP.items, { sku: p.sku, nombre: lpCorto(p).join(" "), cant: 1, ref: p.precio || 0 });
-    pintarLp();
+    lpTocar(p.sku);
   });
+  // 01/01 (Lucas: «apretás un producto y salta la pantalla, tiembla»): al tocar ya no se vuelve a dibujar toda la grilla (las fotos se recargaban y
+  // la pantalla saltaba): solo cambia ese botón (número y «− Quitar 1»), el resumen de arriba y el botón Listo.
+  function lpTocar(sku){
+    const it = LP.items.filter(function(x){ return x.sku === sku; })[0], n = it ? it.cant : 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#lpTams [data-lps]'), function(c){ if (c.dataset.lps !== sku) return;
+      c.classList.toggle("on", !!n);
+      let b = c.querySelector(".lp-n"), q = c.querySelector(".lp-menos");
+      if (n){ if (!b){ b = document.createElement("span"); b.className = "lp-n"; c.insertBefore(b, c.firstChild); } b.textContent = n;
+        if (!q){ q = document.createElement("div"); q.className = "lp-menos"; q.dataset.lpm = sku; q.textContent = "− Quitar 1"; c.appendChild(q); } }
+      else { if (b) b.remove(); if (q) q.remove(); } });
+    const tot = LP.items.reduce(function(a, x){ return a + x.cant; }, 0);
+    el("lpList").innerHTML = tot ? '<div class="lp-sum">🫙 ' + ordenar(LP.items.slice()).map(function(x){ return esc(x.nombre) + " ×" + x.cant; }).join(" · ") + '</div>'
+      : '<div class="empty">Tocá los productos que se llevó</div>';
+    el("lpOk").style.opacity = (LP.items.length || (LP.sinLista && el("lpNota").value.trim())) ? 1 : .45;
+    el("lpOk").textContent = LP.edit ? "Guardar productos" : (tot ? "Listo · " + tot + (tot > 1 ? " productos" : " producto") : "Listo");
+  }
   function precioAR(v){ let t = String(v || "").replace(/[$\s]/g, ""); if (t.indexOf(",") !== -1) t = t.replace(/\./g, "").replace(",", "."); else if (/^\d{1,3}(\.\d{3,})+$/.test(t)) t = t.replace(/\./g, ""); const n = parseFloat(t); return isNaN(n) ? 0 : Math.round(n * 100) / 100; }
   el("lpNota").addEventListener("input", function(){ pintarLp(); });
   el("lpOk").addEventListener("click", function(){

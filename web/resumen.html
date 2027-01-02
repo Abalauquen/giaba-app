@@ -518,11 +518,11 @@ html,body{background:var(--bg)}
     roberto: { label: "Roberto", q: "roberto" }, stock: { label: "Stock", q: "stock" },
     movimientos: { label: "Envíos", q: "movimientos" }, compras: { label: "Compras / gastos", q: "compras" },
     cajaapp: { label: "Caja", q: "caja" }, caja: { label: "Contabilidad", q: "contabilidad" }, numeros: { label: "Números", q: "menu&s=semana" }, costos: { label: "Costos y precios", q: "costos" },
-    chacra: { label: "Chacra", q: "chacra" }, mant: { label: "Mantenimiento", q: "mant" }, incidentes: { label: "Incidentes", q: "incidentes" }
+    chacra: { label: "Chacra", q: "chacra" }, mant: { label: "Mantenimiento", q: "mant" }, club: { label: "Club MermeLover", q: "clubadm" }, incidentes: { label: "Incidentes", q: "incidentes" }
   };
   var CORTO = { cobros: "Ferias", local: "Local", produccion: "Producción", horas: "Empleados", movimientos: "Envíos", stock: "Stock", cajaapp: "Caja", caja: "Contabilidad", costos: "Costos", numeros: "Números" };
-  var GRUPOS = [{ key: "g_ventas", label: "Ventas", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar"] }, { key: "g_stock", label: "Producción y stock", apps: ["produccion","stock","movimientos","comandas","roberto"] }, { key: "g_plata", label: "Plata", apps: ["cajaapp","caja","costos","compras"] }, { key: "g_equipo", label: "Empleados y chacra", apps: ["horas","chacra","mant"] }];   // 25/11: los mismos grupos y nombres del Inicio
-  var EMO = { cobros: "🎪", local: "🏪", mayoristas: "📦", revendedores: "🤝", minoristas: "🛍️", retirar: "📦", produccion: "🍯", comandas: "📋", horas: "⏱️", roberto: "👨‍🌾", stock: "📦", movimientos: "🚛", compras: "🧾", cajaapp: "💰", caja: "📒", numeros: "📊", costos: "💲", chacra: "🏡", mant: "🛠️", incidentes: "⚠️", g_ventas: "🛒", g_stock: "📦", g_plata: "💰", g_equipo: "👥" };
+  var GRUPOS = [{ key: "g_ventas", label: "Ventas", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar","club"] }, { key: "g_stock", label: "Producción y stock", apps: ["produccion","stock","movimientos","comandas","roberto"] }, { key: "g_plata", label: "Plata", apps: ["cajaapp","caja","costos","compras"] }, { key: "g_equipo", label: "Empleados y chacra", apps: ["horas","chacra","mant"] }];   // 25/11: los mismos grupos y nombres del Inicio
+  var EMO = { club: "⭐", cobros: "🎪", local: "🏪", mayoristas: "📦", revendedores: "🤝", minoristas: "🛍️", retirar: "📦", produccion: "🍯", comandas: "📋", horas: "⏱️", roberto: "👨‍🌾", stock: "📦", movimientos: "🚛", compras: "🧾", cajaapp: "💰", caja: "📒", numeros: "📊", costos: "💲", chacra: "🏡", mant: "🛠️", incidentes: "⚠️", g_ventas: "🛒", g_stock: "📦", g_plata: "💰", g_equipo: "👥" };
   // atajos: [texto, a qué botón entra (giaba_ir) o «@app» para otra pantalla]
   var SUBS = {
     cobros:     [["Mi feria de hoy (en curso o arrancar)","#homeSeguir,#homeArrancar"],["Dejar lista la de mañana","#homePrep"],["Resumen de ferias","#homeMis"],["Calendario de ferias","#homeCal"]],
@@ -538,7 +538,7 @@ html,body{background:var(--bg)}
     costos:     [["¿Cuánto sale?","[data-go=cuanto]"],["Calculadora","[data-go=calc]"],["Lista de precios para mandar","[data-go=lpre]"],["¿Cubrimos los fijos?","[data-go=cubrimos]"]],
     stock:      [["Productos","#goProds"],["Contar stock","#goContar"],["Salida sin venta","#goSalida"],["Hacer pedido de insumo","#goAP"]]
   };
-  var ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","g_stock","produccion","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","horas","chacra","mant","numeros","incidentes"];
+  var ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","club","g_stock","produccion","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","horas","chacra","mant","numeros","incidentes"];
   var ALIAS = { retiros: "caja", ventas: "cobros", ferias: "cobros", retirosadmin: "retirar" };
   var SV_HB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
   var SV_DN = '<svg class="gn-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';

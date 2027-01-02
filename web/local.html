@@ -1062,11 +1062,11 @@ html,body{background:var(--bg)}
     roberto: { label: "Roberto", q: "roberto" }, stock: { label: "Stock", q: "stock" },
     movimientos: { label: "Envíos", q: "movimientos" }, compras: { label: "Compras / gastos", q: "compras" },
     cajaapp: { label: "Caja", q: "caja" }, caja: { label: "Contabilidad", q: "contabilidad" }, numeros: { label: "Números", q: "menu&s=semana" }, costos: { label: "Costos y precios", q: "costos" },
-    chacra: { label: "Chacra", q: "chacra" }, mant: { label: "Mantenimiento", q: "mant" }, incidentes: { label: "Incidentes", q: "incidentes" }
+    chacra: { label: "Chacra", q: "chacra" }, mant: { label: "Mantenimiento", q: "mant" }, club: { label: "Club MermeLover", q: "clubadm" }, incidentes: { label: "Incidentes", q: "incidentes" }
   };
   var CORTO = { cobros: "Ferias", local: "Local", produccion: "Producción", horas: "Empleados", movimientos: "Envíos", stock: "Stock", cajaapp: "Caja", caja: "Contabilidad", costos: "Costos", numeros: "Números" };
-  var GRUPOS = [{ key: "g_ventas", label: "Ventas", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar"] }, { key: "g_stock", label: "Producción y stock", apps: ["produccion","stock","movimientos","comandas","roberto"] }, { key: "g_plata", label: "Plata", apps: ["cajaapp","caja","costos","compras"] }, { key: "g_equipo", label: "Empleados y chacra", apps: ["horas","chacra","mant"] }];   // 25/11: los mismos grupos y nombres del Inicio
-  var EMO = { cobros: "🎪", local: "🏪", mayoristas: "📦", revendedores: "🤝", minoristas: "🛍️", retirar: "📦", produccion: "🍯", comandas: "📋", horas: "⏱️", roberto: "👨‍🌾", stock: "📦", movimientos: "🚛", compras: "🧾", cajaapp: "💰", caja: "📒", numeros: "📊", costos: "💲", chacra: "🏡", mant: "🛠️", incidentes: "⚠️", g_ventas: "🛒", g_stock: "📦", g_plata: "💰", g_equipo: "👥" };
+  var GRUPOS = [{ key: "g_ventas", label: "Ventas", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar","club"] }, { key: "g_stock", label: "Producción y stock", apps: ["produccion","stock","movimientos","comandas","roberto"] }, { key: "g_plata", label: "Plata", apps: ["cajaapp","caja","costos","compras"] }, { key: "g_equipo", label: "Empleados y chacra", apps: ["horas","chacra","mant"] }];   // 25/11: los mismos grupos y nombres del Inicio
+  var EMO = { club: "⭐", cobros: "🎪", local: "🏪", mayoristas: "📦", revendedores: "🤝", minoristas: "🛍️", retirar: "📦", produccion: "🍯", comandas: "📋", horas: "⏱️", roberto: "👨‍🌾", stock: "📦", movimientos: "🚛", compras: "🧾", cajaapp: "💰", caja: "📒", numeros: "📊", costos: "💲", chacra: "🏡", mant: "🛠️", incidentes: "⚠️", g_ventas: "🛒", g_stock: "📦", g_plata: "💰", g_equipo: "👥" };
   // atajos: [texto, a qué botón entra (giaba_ir) o «@app» para otra pantalla]
   var SUBS = {
     cobros:     [["Mi feria de hoy (en curso o arrancar)","#homeSeguir,#homeArrancar"],["Dejar lista la de mañana","#homePrep"],["Resumen de ferias","#homeMis"],["Calendario de ferias","#homeCal"]],
@@ -1082,7 +1082,7 @@ html,body{background:var(--bg)}
     costos:     [["¿Cuánto sale?","[data-go=cuanto]"],["Calculadora","[data-go=calc]"],["Lista de precios para mandar","[data-go=lpre]"],["¿Cubrimos los fijos?","[data-go=cubrimos]"]],
     stock:      [["Productos","#goProds"],["Contar stock","#goContar"],["Salida sin venta","#goSalida"],["Hacer pedido de insumo","#goAP"]]
   };
-  var ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","g_stock","produccion","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","horas","chacra","mant","numeros","incidentes"];
+  var ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","club","g_stock","produccion","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","horas","chacra","mant","numeros","incidentes"];
   var ALIAS = { retiros: "caja", ventas: "cobros", ferias: "cobros", retirosadmin: "retirar" };
   var SV_HB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
   var SV_DN = '<svg class="gn-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -5742,7 +5742,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     el("socLine").hidden = !SOC;
     if (!SOC) return;
     const pr = socPremios(), d = socDesc(), pts = ptsDe(aCobrar(), selectedPay);
-    let h = '★ ' + esc(SOC.nombre) + ' · socio del Club ✓' + (pts ? '<span class="pp">+' + pts + '</span>' : '');
+    let h = (SOC.prueba ? '🧪 PRUEBA · ' : '★ ') + esc(SOC.nombre) + ' · socio del Club ✓' + (pts ? '<span class="pp">+' + pts + '</span>' : '');
+    if (SOC.prueba) h += '<small>Cobro de prueba: no se guarda la venta ni se toca el stock</small>';
     if (d) h += '<small>Descuento de ' + formatMoney(Number(d.pesos) || 0) + ' · ya está restado · suma puntos igual, por lo que paga</small>';
     if (pr.length) h += '<span class="pz">Entregale: ' + esc(pr.map(function(c){ return (c.items || []).map(function(i){ return i.cant + ' ' + i.nombre; }).join(', '); }).join(' · ')) + ' · premio, no se cobra</span>';
     if (SOC.offline) h += '<small>Sin señal: se suma solo cuando vuelva</small>';
@@ -5755,9 +5756,20 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     google.script.run.withSuccessHandler(function(r){
       if (!SOC || SOC.carnet !== carnet) return;
       if (!r || r.status !== "ok"){ SOC = null; showToast((r && r.msg) || "Ese carnet no es del Club", true); }
-      else SOC = { carnet: carnet, nombre: r.nombre, corto: String(r.nombre || "").split(" ")[0], listo: r.listo || [], pts: r.pts };
+      else SOC = { carnet: carnet, nombre: r.nombre, corto: String(r.nombre || "").split(" ")[0], listo: r.listo || [], pts: r.pts, prueba: !!r.prueba };
       updateAmount();
     }).withFailureHandler(function(){}).clubCarnet(a.nombre, a.pin, { carnet: carnet });
+  }
+  function cobroPrueba(){
+    const a = auth(), s = SOC; if (!s) return;
+    if (!gs() || !a){ showToast("Para el cobro de prueba hace falta señal", true); return; }
+    const m = aCobrar();
+    google.script.run.withSuccessHandler(function(r){
+      if (!r || r.status !== "ok"){ showToast((r && r.msg) || "No se pudo", true); return; }
+      showToast("🧪 Cobro de prueba hecho · +" + ((r.base || 0) + (r.extra || 0)) + " pts · no se guardó ninguna venta");
+      SOC = null; resetAmount(); updateAmount();
+    }).withFailureHandler(function(){ showToast("Sin señal. Probá de nuevo.", true); })
+      .clubCobroPrueba(a.nombre, a.pin, { carnet: s.carnet, monto: m, medio: selectedPay, canjes: socUsados(), feria: session && session.feria });
   }
   function clubEntregarSolo(){
     const a = auth(), s = SOC; if (!s) return;
@@ -5977,6 +5989,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     }
     ALTO_OK = false;
     if (SOC && socDesc() && !(aCobrar() > 0)){ showToast("El descuento es más que la compra: sumá algo más o sacá al socio", true); return; }
+    // 02/01 · Club, modo prueba: con el carnet del socio de prueba no se guarda la venta ni se toca el stock; solo suma los puntos de prueba
+    if (SOC && SOC.prueba){ cobroPrueba(); return; }
     const pay = { monto: SOC ? aCobrar() : parseInt(amount,10), medioPago: selectedPay, tipo: "Cobro" };
     const socEra = SOC;
     if (SOC) pay.club = { carnet: SOC.carnet, canjes: socUsados() };

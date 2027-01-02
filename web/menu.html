@@ -585,11 +585,11 @@ html,body{background:var(--bg)}
     roberto: { label: "Roberto", q: "roberto" }, stock: { label: "Stock", q: "stock" },
     movimientos: { label: "Envíos", q: "movimientos" }, compras: { label: "Compras / gastos", q: "compras" },
     cajaapp: { label: "Caja", q: "caja" }, caja: { label: "Contabilidad", q: "contabilidad" }, numeros: { label: "Números", q: "menu&s=semana" }, costos: { label: "Costos y precios", q: "costos" },
-    chacra: { label: "Chacra", q: "chacra" }, mant: { label: "Mantenimiento", q: "mant" }, incidentes: { label: "Incidentes", q: "incidentes" }
+    chacra: { label: "Chacra", q: "chacra" }, mant: { label: "Mantenimiento", q: "mant" }, club: { label: "Club MermeLover", q: "clubadm" }, incidentes: { label: "Incidentes", q: "incidentes" }
   };
   var CORTO = { cobros: "Ferias", local: "Local", produccion: "Producción", horas: "Empleados", movimientos: "Envíos", stock: "Stock", cajaapp: "Caja", caja: "Contabilidad", costos: "Costos", numeros: "Números" };
-  var GRUPOS = [{ key: "g_ventas", label: "Ventas", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar"] }, { key: "g_stock", label: "Producción y stock", apps: ["produccion","stock","movimientos","comandas","roberto"] }, { key: "g_plata", label: "Plata", apps: ["cajaapp","caja","costos","compras"] }, { key: "g_equipo", label: "Empleados y chacra", apps: ["horas","chacra","mant"] }];   // 25/11: los mismos grupos y nombres del Inicio
-  var EMO = { cobros: "🎪", local: "🏪", mayoristas: "📦", revendedores: "🤝", minoristas: "🛍️", retirar: "📦", produccion: "🍯", comandas: "📋", horas: "⏱️", roberto: "👨‍🌾", stock: "📦", movimientos: "🚛", compras: "🧾", cajaapp: "💰", caja: "📒", numeros: "📊", costos: "💲", chacra: "🏡", mant: "🛠️", incidentes: "⚠️", g_ventas: "🛒", g_stock: "📦", g_plata: "💰", g_equipo: "👥" };
+  var GRUPOS = [{ key: "g_ventas", label: "Ventas", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar","club"] }, { key: "g_stock", label: "Producción y stock", apps: ["produccion","stock","movimientos","comandas","roberto"] }, { key: "g_plata", label: "Plata", apps: ["cajaapp","caja","costos","compras"] }, { key: "g_equipo", label: "Empleados y chacra", apps: ["horas","chacra","mant"] }];   // 25/11: los mismos grupos y nombres del Inicio
+  var EMO = { club: "⭐", cobros: "🎪", local: "🏪", mayoristas: "📦", revendedores: "🤝", minoristas: "🛍️", retirar: "📦", produccion: "🍯", comandas: "📋", horas: "⏱️", roberto: "👨‍🌾", stock: "📦", movimientos: "🚛", compras: "🧾", cajaapp: "💰", caja: "📒", numeros: "📊", costos: "💲", chacra: "🏡", mant: "🛠️", incidentes: "⚠️", g_ventas: "🛒", g_stock: "📦", g_plata: "💰", g_equipo: "👥" };
   // atajos: [texto, a qué botón entra (giaba_ir) o «@app» para otra pantalla]
   var SUBS = {
     cobros:     [["Mi feria de hoy (en curso o arrancar)","#homeSeguir,#homeArrancar"],["Dejar lista la de mañana","#homePrep"],["Resumen de ferias","#homeMis"],["Calendario de ferias","#homeCal"]],
@@ -605,7 +605,7 @@ html,body{background:var(--bg)}
     costos:     [["¿Cuánto sale?","[data-go=cuanto]"],["Calculadora","[data-go=calc]"],["Lista de precios para mandar","[data-go=lpre]"],["¿Cubrimos los fijos?","[data-go=cubrimos]"]],
     stock:      [["Productos","#goProds"],["Contar stock","#goContar"],["Salida sin venta","#goSalida"],["Hacer pedido de insumo","#goAP"]]
   };
-  var ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","g_stock","produccion","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","horas","chacra","mant","numeros","incidentes"];
+  var ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","club","g_stock","produccion","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","horas","chacra","mant","numeros","incidentes"];
   var ALIAS = { retiros: "caja", ventas: "cobros", ferias: "cobros", retirosadmin: "retirar" };
   var SV_HB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
   var SV_DN = '<svg class="gn-cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
@@ -1140,6 +1140,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     chacra:     { label:"Chacra",           desc:"Visitas guiadas y compras",          query:"chacra",
                   icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.2 5 2.6 5 5.8"/></svg>' },
     mant:       { label:"Mantenimiento",    desc:"Vehículos, trámites y fábrica",      query:"mant", icon:"" },
+    club:       { label:"Club MermeLover",  desc:"Socios · canjes · cómo viene el Club", query:"clubadm", icon:"" },   // 02/01 (v5): solo Lucas y Adriana
     horas:      { label:"Fichaje y sueldos", desc:"Horas trabajadas · sueldos de empleados", query:"horas",
                   icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
     incidentes: { label:"Incidentes",       desc:"Ver abiertos y reportar",            query:"incidentes", red:true,
@@ -1148,7 +1149,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
 
   // grupos del menú: si la persona tiene 2 o más apps del grupo, se juntan en una tarjeta que se abre
   const GRUPOS = [
-    { key: "g_ventas", label: "Ventas", desc: "Ferias · Local · Mayoristas · Minoristas · Pedidos para retirar · Incidentes", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar"],
+    { key: "g_ventas", label: "Ventas", desc: "Ferias · Local · Mayoristas · Minoristas · Pedidos para retirar · Club", apps: ["cobros","local","mayoristas","revendedores","minoristas","retirar","club"],
       icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2l-2 4v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4z"/><path d="M4 6h16"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
     { key: "g_stock", label: "Producción y stock", desc: "Producción · Recursos humanos · Stock · Envíos · Comandas · Roberto", apps: ["produccion","horas","stock","movimientos","comandas","roberto"],   // 01/12 (Lucas): sueldos y fichaje van con Producción, no con la chacra
       icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8"/><path d="M7 17h10"/></svg>' },
@@ -1158,7 +1159,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   ];
   // 28/10 (Lucas: "me gustan mucho los logos"): dibujitos de color en vez de los íconos de línea
   const EMO = { cobros:"🎪", local:"🏪", mayoristas:"📦", revendedores:"🤝", minoristas:"🛍️", retirar:"📦", produccion:"🍯", comandas:"📋", horas:"👥", roberto:"👨‍🌾",
-    stock:"📦", movimientos:"🚛", compras:"🧾", caja:"📒", cajaapp:"💰", numeros:"📊", costos:"💲", chacra:"🏡", mant:"🛠️", incidentes:"⚠️", g_ventas:"🛒", g_stock:"📦", g_plata:"💰", g_equipo:"🏡" };
+    stock:"📦", movimientos:"🚛", compras:"🧾", caja:"📒", cajaapp:"💰", numeros:"📊", costos:"💲", chacra:"🏡", mant:"🛠️", club:"⭐", incidentes:"⚠️", g_ventas:"🛒", g_stock:"📦", g_plata:"💰", g_equipo:"🏡" };
   Object.keys(APPS).forEach(function(k){ if (EMO[k]) APPS[k].icon = '<span class="emo">' + EMO[k] + '</span>'; });
   GRUPOS.forEach(function(g){ if (EMO[g.key]) g.icon = '<span class="emo">' + EMO[g.key] + '</span>'; });
   // opciones de adentro de cada app: se abren como Ventas y entran directo a esa pantalla
@@ -1849,7 +1850,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
     const ALIAS = { retiros:"caja", ventas:"cobros", ferias:"cobros", retirosadmin:"retirar" };
     if (apps.indexOf("caja") !== -1 || apps.indexOf("retiros") !== -1) apps = apps.concat(["cajaapp"]);
     if (NM_VEN.indexOf(nombre) !== -1) apps = apps.concat(["numeros"]);   // 25/11: 📊 Números (Lucas y Adriana)   // 25/11: Caja y Contabilidad, dos botones (el mismo permiso)
-    const ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","g_stock","produccion","horas","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","chacra","mant","numeros","incidentes"];   // 25/11 (repaso aprobado): Ventas · Stock y producción · Plata · Equipo y lugar
+    const ORDEN = ["g_ventas","cobros","local","mayoristas","revendedores","minoristas","retirar","club","g_stock","produccion","horas","stock","movimientos","comandas","roberto","g_plata","cajaapp","caja","costos","compras","g_equipo","chacra","mant","numeros","incidentes"];   // 25/11 (repaso aprobado): Ventas · Stock y producción · Plata · Equipo y lugar
     // v3 Mi sueldo (02/11): quien ficha y no es Lucas ni Adriana ve «Mi fichaje y sueldo» (abre directo su sueldo)
     const SOCIO_M = ["Lucas","Adriana"].indexOf(nombre) !== -1;
     // 04/11: para la revendedora es «🏪 Ventas mayoristas» (sus clientes y comisiones); para Lucas y Adriana, «🤝 Revendedoras»

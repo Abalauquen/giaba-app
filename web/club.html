@@ -132,6 +132,7 @@ button,input,select{font-family:inherit}
 .nav .qrb{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:66px;height:66px;border-radius:50%;background:var(--bord);display:grid;place-items:center;box-shadow:0 6px 16px rgba(76,15,16,.35);min-width:0;padding:0}
 .nav .qrb.on{outline:3px solid var(--yel)}
 .aviso{background:#FFF4CC;border:1.5px solid #E0B800;border-radius:14px;padding:12px;font-size:14px}
+.prueba{position:sticky;top:0;z-index:50;background:repeating-linear-gradient(135deg,#FFD100 0 14px,#1a1305 14px 28px);padding:6px}.prueba div{background:#1a1305;color:#FFD100;font-weight:800;font-size:15px;text-align:center;border-radius:10px;padding:8px 10px}
 .msg{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;max-width:90%;z-index:20;text-align:center}
 .cargando{text-align:center;color:var(--mut);padding:40px 0}
 .fest{background:var(--bord);color:#fff;border-radius:22px;padding:18px;text-align:center}
@@ -168,6 +169,7 @@ button,input,select{font-family:inherit}
 </style>
 </head>
 <body>
+<div class="prueba" id="banda" hidden><div>🧪 MODO PRUEBA · nada de esto es real: no suma puntos de verdad ni crea cupones en la tienda</div></div>
 <div class="wrap" id="app"><div class="cargando">Cargando Mi Club…</div></div>
 <nav class="nav" id="nav" hidden><div class="in">
   <button data-ir="inicio"><i>🏠</i>Inicio</button>
@@ -194,6 +196,8 @@ const fecha = iso => { const d = new Date(iso); return isNaN(d) ? "" : String(d.
 const nro = n => String(n).padStart(4, "0");
 const S = { tok: null, yo: null, pantalla: null, premios: null, descuentos: null, tab: "Dulces", sel: {}, desc: null, entrega: "tienda", form: {}, pin: "" };
 try { S.tok = localStorage.getItem("club_tok") || sessionStorage.getItem("club_tok"); } catch (e) {}
+// 02/01 modo prueba: GIABA abre Mi Club del socio de prueba con el token en el # (no viaja a ningún servidor); queda solo en esta pestaña
+try { const m = /[#&]prueba=([0-9a-f]{16,80})/.exec(location.hash); if (m) { S.tok = m[1]; sessionStorage.setItem("club_tok", m[1]); history.replaceState(null, "", location.pathname + location.search); } } catch (e) {}
 
 function llamar(fn, p){ return new Promise((ok) => { google.script.run.withSuccessHandler(r => ok(r || {status: "error"})).withFailureHandler(() => ok({status: "error", msg: "No hay conexión. Probá de nuevo en un ratito."}))[fn](p); }); }
 function aviso(t){ const m = document.createElement("div"); m.className = "msg"; m.textContent = t; document.body.appendChild(m); setTimeout(() => m.remove(), 3200); }
@@ -209,6 +213,7 @@ async function cargar(){
 }
 function ir(p){
   S.pantalla = p; window.scrollTo(0, 0);
+  $("#banda").hidden = !(S.yo && S.yo.socio && S.yo.socio.prueba);
   $("#nav").hidden = !S.yo || ["alta","entrar"].indexOf(p) !== -1;
   document.querySelectorAll("#nav [data-ir]").forEach(b => b.classList.toggle("on", b.dataset.ir === p));
   ({alta: vAlta, entrar: vEntrar, inicio: vInicio, carnet: vCarnet, premios: vPremios, entrega: vEntrega, listo: vListo, movs: vMovs, reclamo: vReclamo, cumple: vCumple, perfil: vPerfil, pedido: vPedido, pin: vPin, baja: vBaja, amigo: vAmigo})[p]();

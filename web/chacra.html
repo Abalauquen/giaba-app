@@ -1378,7 +1378,8 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
         + '<span class="lbl">Meses</span><div class="mgrid">'+MES.map(function(m, j){ return '<button class="'+(p.meses.indexOf(j+1) !== -1 ? "on" : "")+'" data-m="'+(j+1)+'">'+m+'</button>'; }).join("")+'</div>'
         + '<span class="lbl">Días</span><div class="dgrid">'+DS.map(function(d, j){ return '<button class="'+(p.dias.indexOf(DSN[j]) !== -1 ? "on" : "")+'" data-d="'+DSN[j]+'">'+d+'</button>'; }).join("")+'</div>'
         + '<div class="row2"><div class="fl"><span class="lbl">Desde</span><input class="txt hora" type="time" data-k="desde" value="'+esc(hh2(p.desde))+'"></div><div class="fl"><span class="lbl">Hasta</span><input class="txt hora" type="time" data-k="hasta" value="'+esc(hh2(p.hasta))+'"></div></div>'
-        + '<span class="hint">'+(HT === "visita" ? "Turnos cada 1 hora; el último arranca 1 hora antes del cierre." : "Se ofrecen horarios cada 1 hora para avisar a qué hora vienen.")+'</span></div>';
+        + (HT === "visita" ? '<div class="fl"><span class="lbl">Último turno</span><input class="txt hora" type="time" data-k="ultimo" value="'+esc(hh2(p.ultimo))+'"></div>' : '')
+        + '<span class="hint">'+(HT === "visita" ? "Turnos cada 1 hora, hasta el «Último turno» (si lo dejás vacío, el último arranca 1 hora antes del cierre)." : "Se ofrecen horarios cada 1 hora para avisar a qué hora vienen.")+'</span></div>';
     }).join("") || '<div class="empty">Sin períodos: no se ofrece ningún día.</div>';
     Array.prototype.forEach.call(el("periodos").querySelectorAll("[data-p]"), function(c){
       const p = ps[+c.dataset.p];
@@ -1410,7 +1411,7 @@ button:active:not([disabled]), .btn:active, .chip:active, .tl:active { transform
   el("horOk").addEventListener("click", function(){
     const re = /^\d{1,2}:\d{2}$/;
     for (const t of ["visita","compra"]) for (const p of H[t]){
-      p.desde = normHora(p.desde); p.hasta = normHora(p.hasta);
+      p.desde = normHora(p.desde); p.hasta = normHora(p.hasta); if (t === "visita"){ p.ultimo = normHora(p.ultimo); if (!p.ultimo) delete p.ultimo; }
       if (!p.meses.length || !p.dias.length){ toast('"'+p.nombre+'": elegí meses y días', true); return; }
       if (!re.test(p.desde) || !re.test(p.hasta)){ toast('"'+p.nombre+'": horario tipo 11:00', true); return; }
     }
